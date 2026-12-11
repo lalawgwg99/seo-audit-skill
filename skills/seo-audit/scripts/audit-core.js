@@ -1,0 +1,524 @@
+// audit-core.js — shared SEO audit engine (browser + Node, zero dependencies)
+// analyze(html, ctx) -> { score, grade, dimensions[], checks[], priorities[] }
+// ctx: { url, finalUrl, status, redirectCount, loadMs, htmlBytes,
+//        robotsTxt: {found, text} | null, sitemap: {found, url} | null,
+//        viaProxy: boolean }
+// A check is pass | warn | fail | unknown. Unknown checks are excluded
+// from the denominator so a limited fetch path never inflates or deflates
+// the score silently; the report states how many checks were unknown.
+
+export const DIMENSIONS = [
+  { id: "crawl", weight: 30, en: "Crawlable & indexable", zh: "可抓取與可索引" },
+  { id: "content", weight: 25, en: "Page structure & content", zh: "頁面結構與內容" },
+  { id: "performance", weight: 20, en: "Performance & mobile", zh: "效能與行動體驗" },
+  { id: "structured", weight: 15, en: "Structured data & trust", zh: "結構化資料與信任" },
+  { id: "ai", weight: 10, en: "AI search & social readiness", zh: "AI 搜尋與社群就緒" },
+];
+
+// points = max points inside its dimension; dimension weights sum to 100.
+// Weights are a calibrated heuristic (see docs/architecture.md), not a
+// ranking formula. Every rule carries scope / severity / evidence_level:
+// verified = directly observable fact, heuristic = widely used threshold,
+// experimental = reported for information, never scored.
+// Deliberately NOT checked (anti-inflation): meta keywords, keyword
+// density, text-to-HTML ratio, forced single H1.
+export const CHECK_DEFS = [
+  { id: "https", dim: "crawl", points: 5, scope: "site", severity: "critical", evidence: "verified" },
+  { id: "status", dim: "crawl", points: 6, scope: "page", severity: "critical", evidence: "verified" },
+  { id: "redirects", dim: "crawl", points: 3, scope: "page", severity: "minor", evidence: "verified" },
+  { id: "canonical", dim: "crawl", points: 5, scope: "page", severity: "major", evidence: "verified" },
+  { id: "robots-meta", dim: "crawl", points: 5, scope: "page", severity: "critical", evidence: "verified" },
+  { id: "robots-txt", dim: "crawl", points: 3, scope: "site", severity: "major", evidence: "verified" },
+  { id: "sitemap", dim: "crawl", points: 3, scope: "site", severity: "major", evidence: "verified" },
+  { id: "title", dim: "content", points: 6, scope: "page", severity: "major", evidence: "heuristic" },
+  { id: "meta-description", dim: "content", points: 5, scope: "page", severity: "major", evidence: "heuristic" },
+  { id: "h1", dim: "content", points: 4, scope: "page", severity: "major", evidence: "verified" },
+  { id: "heading-order", dim: "content", points: 3, scope: "page", severity: "minor", evidence: "heuristic" },
+  { id: "content-length", dim: "content", points: 4, scope: "page", severity: "major", evidence: "heuristic" },
+  { id: "internal-links", dim: "content", points: 3, scope: "page", severity: "minor", evidence: "heuristic" },
+  { id: "load-time", dim: "performance", points: 7, scope: "page", severity: "major", evidence: "heuristic" },
+  { id: "html-size", dim: "performance", points: 4, scope: "page", severity: "minor", evidence: "heuristic" },
+  { id: "mixed-content", dim: "performance", points: 4, scope: "page", severity: "major", evidence: "verified" },
+  { id: "viewport", dim: "performance", points: 5, scope: "page", severity: "major", evidence: "verified" },
+  { id: "json-ld", dim: "structured", points: 7, scope: "page", severity: "major", evidence: "verified" },
+  { id: "lang", dim: "structured", points: 3, scope: "page", severity: "minor", evidence: "verified" },
+  { id: "img-alt", dim: "structured", points: 3, scope: "page", severity: "minor", evidence: "verified" },
+  { id: "landmarks", dim: "structured", points: 2, scope: "page", severity: "minor", evidence: "heuristic" },
+  { id: "og-basic", dim: "ai", points: 3, scope: "page", severity: "minor", evidence: "verified" },
+  { id: "og-image", dim: "ai", points: 2, scope: "page", severity: "minor", evidence: "verified" },
+  { id: "twitter-card", dim: "ai", points: 1, scope: "page", severity: "minor", evidence: "verified" },
+  { id: "ai-search-bots", dim: "ai", points: 3, scope: "site", severity: "major", evidence: "verified" },
+  { id: "jsonld-visible", dim: "ai", points: 1, scope: "page", severity: "minor", evidence: "heuristic" },
+  { id: "ai-training-bots", dim: "ai", points: 0, scope: "site", severity: "info", evidence: "experimental" },
+  { id: "llms-txt", dim: "ai", points: 0, scope: "site", severity: "info", evidence: "experimental" },
+];
+
+const TEXT = {
+  https: {
+    en: ["HTTPS", "Serve the site over HTTPS with a valid certificate and redirect http to https."],
+    zh: ["HTTPS 安全連線", "全站改用 HTTPS 並把 http 重新導向到 https。"],
+  },
+  status: {
+    en: ["HTTP status", "The page should return 200. Fix server errors or broken routes."],
+    zh: ["HTTP 狀態碼", "頁面應回傳 200，修復伺服器錯誤或失效路由。"],
+  },
+  redirects: {
+    en: ["Redirect chain", "Keep redirects to at most one hop; link directly to the final URL."],
+    zh: ["重導向鏈", "重導向最多一跳，連結直接指向最終網址。"],
+  },
+  canonical: {
+    en: ["Canonical URL", 'Add <link rel="canonical"> pointing to the preferred URL of this page.'],
+    zh: ["Canonical 標準網址", '加上 <link rel="canonical"> 指向此頁的首選網址。'],
+  },
+  "robots-meta": {
+    en: ["Indexable (robots meta)", "Remove noindex if this page should appear in search results."],
+    zh: ["可被索引（robots meta）", "若此頁要出現在搜尋結果，移除 noindex。"],
+  },
+  "robots-txt": {
+    en: ["robots.txt", "Publish /robots.txt and reference your sitemap inside it."],
+    zh: ["robots.txt", "在網站根目錄放 robots.txt，並在裡面指向 sitemap。"],
+  },
+  sitemap: {
+    en: ["XML sitemap", "Publish /sitemap.xml listing your important pages and submit it in Search Console."],
+    zh: ["XML Sitemap", "發布 /sitemap.xml 列出重要頁面，並提交到 Search Console。"],
+  },
+  title: {
+    en: ["Title tag", "Write a unique title of roughly 30–60 characters with the main keyword near the front."],
+    zh: ["Title 標題", "寫一個獨一無二、約 15–30 個中文字（英文 30–60 字元）的標題，主關鍵字放前面。"],
+  },
+  "meta-description": {
+    en: ["Meta description", "Add a meta description of roughly 70–160 characters that sells the click."],
+    zh: ["Meta description 描述", "加上約 50–80 個中文字（英文 70–160 字元）的描述，寫給想點進來的人看。"],
+  },
+  h1: {
+    en: ["H1 heading", "Add an H1 that states what the page is about (more than one is not penalised)."],
+    zh: ["H1 標題", "加一個 H1 講清楚這頁在講什麼（多個 H1 不扣分）。"],
+  },
+  "heading-order": {
+    en: ["Heading hierarchy", "Nest headings in order (H2 under H1, H3 under H2) without skipping levels."],
+    zh: ["標題階層", "標題依序巢狀（H1 下 H2、H2 下 H3），不要跳級。"],
+  },
+  "content-length": {
+    en: ["Content depth", "Thin pages rarely rank. Aim for at least ~300 words of useful, original content."],
+    zh: ["內容深度", "內容太薄很難排名，至少寫約 300 字有用、原創的內容。"],
+  },
+  "internal-links": {
+    en: ["Internal links", "Link to related pages on your own site so crawlers and readers can go deeper."],
+    zh: ["內部連結", "連到自己站內相關頁面，讓爬蟲和讀者都能往下看。"],
+  },
+  "og-basic": {
+    en: ["Open Graph title/description", "Add og:title and og:description so shared links show a proper preview."],
+    zh: ["Open Graph 標題/描述", "加上 og:title 與 og:description，分享連結時才有像樣的預覽。"],
+  },
+  "og-image": {
+    en: ["Open Graph image", "Add og:image (1200×630 recommended) for share previews."],
+    zh: ["Open Graph 圖片", "加上 og:image（建議 1200×630）作為分享預覽圖。"],
+  },
+  "twitter-card": {
+    en: ["Twitter/X card", 'Add <meta name="twitter:card" content="summary_large_image">.'],
+    zh: ["Twitter/X 卡片", '加上 <meta name="twitter:card" content="summary_large_image">。'],
+  },
+  "json-ld": {
+    en: ["Structured data (JSON-LD)", "Add valid JSON-LD (Organization, WebSite, Article, Product…) so search engines understand the page."],
+    zh: ["結構化資料 JSON-LD", "加上有效的 JSON-LD（Organization、WebSite、Article、Product 等），讓搜尋引擎看懂這頁。"],
+  },
+  "load-time": {
+    en: ["Load time (rough)", "Slow pages lose rankings and readers. Compress images, cache, and trim scripts."],
+    zh: ["載入時間（粗測）", "慢的頁面同時掉排名和讀者：壓縮圖片、開快取、減少 script。"],
+  },
+  "html-size": {
+    en: ["HTML size", "Keep the HTML document lean; move heavy inline data/scripts out."],
+    zh: ["HTML 大小", "HTML 本體保持輕量，大型 inline 資料與 script 移出去。"],
+  },
+  "mixed-content": {
+    en: ["No mixed content", "Load every resource over https; http resources on an https page get blocked."],
+    zh: ["無混合內容", "所有資源都用 https 載入，https 頁面裡的 http 資源會被瀏覽器擋下。"],
+  },
+  viewport: {
+    en: ["Mobile viewport", 'Add <meta name="viewport" content="width=device-width, initial-scale=1">.'],
+    zh: ["手機 viewport", '加上 <meta name="viewport" content="width=device-width, initial-scale=1">。'],
+  },
+  lang: {
+    en: ["Language attribute", 'Set <html lang="..."> so search engines and screen readers know the language.'],
+    zh: ["語言屬性", '設定 <html lang="...">，讓搜尋引擎與螢幕閱讀器知道語言。'],
+  },
+  "img-alt": {
+    en: ["Image alt text", "Give every meaningful image a short alt text; decorative images get alt=\"\"."],
+    zh: ["圖片 alt 文字", "每張有意義的圖片給簡短 alt，裝飾圖用 alt=\"\"。"],
+  },
+  landmarks: {
+    en: ["Semantic landmarks", "Use header/nav/main/footer elements so the page structure is machine-readable."],
+    zh: ["語意地標", "用 header/nav/main/footer 元素，讓頁面結構能被機器讀懂。"],
+  },
+  "ai-search-bots": {
+    en: ["AI search crawlers allowed", "OAI-SearchBot, Claude-SearchBot, PerplexityBot and Applebot feed AI search answers. A named robots.txt group overrides the * group — if you name them, repeat your Allow rules there."],
+    zh: ["AI 搜尋爬蟲未被誤擋", "OAI-SearchBot、Claude-SearchBot、PerplexityBot、Applebot 負責 AI 搜尋答案。robots.txt 具名群組會覆蓋 * 群組——有具名就要在該群組重寫 Allow 規則。"],
+  },
+  "jsonld-visible": {
+    en: ["Structured data matches visible text", "Names/headlines in JSON-LD should also appear in the visible page text; mismatched structured data can be ignored or treated as spammy."],
+    zh: ["結構化資料與可見文字一致", "JSON-LD 裡的名稱/標題也應出現在頁面可見文字中；不一致的結構化資料可能被忽略或視為作弊。"],
+  },
+  "ai-training-bots": {
+    en: ["AI training crawlers (info only)", "GPTBot, ClaudeBot, Google-Extended, Applebot-Extended and CCBot are training/dataset controls, separate from AI search. Blocking them is a policy choice and does not change this score."],
+    zh: ["AI 訓練爬蟲（僅資訊）", "GPTBot、ClaudeBot、Google-Extended、Applebot-Extended、CCBot 是訓練/資料集控制，與 AI 搜尋分開。擋不擋是政策選擇，不影響分數。"],
+  },
+  "llms-txt": {
+    en: ["llms.txt (experimental, info only)", "llms.txt is an emerging convention, not a ranking factor. Missing it costs nothing; if present, keep its links alive."],
+    zh: ["llms.txt（實驗性，僅資訊）", "llms.txt 是新興慣例、不是排名因素。沒有不扣分；有放就保持連結有效。"],
+  },
+};
+
+function stripTags(html) {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function attr(tag, name) {
+  const m = tag.match(new RegExp(name + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", "i"));
+  return m ? (m[1] ?? m[2] ?? m[3] ?? "") : null;
+}
+
+function metaContent(html, key, kind = "name") {
+  const tags = html.match(/<meta\b[^>]*>/gi) || [];
+  for (const t of tags) {
+    const v = attr(t, kind);
+    if (v && v.toLowerCase() === key.toLowerCase()) return attr(t, "content") ?? "";
+  }
+  return null;
+}
+
+// --- robots.txt parsing (RFC 9309 group semantics, simplified) ---
+export function parseRobots(text) {
+  const groups = [];
+  let current = null;
+  for (const raw of String(text || "").split(/\r?\n/)) {
+    const line = raw.replace(/#.*$/, "").trim();
+    const m = line.match(/^([a-z-]+)\s*:\s*(.*)$/i);
+    if (!m) continue;
+    const key = m[1].toLowerCase(), val = m[2].trim();
+    if (key === "user-agent") {
+      if (!current || current.rules.length) { current = { agents: [], rules: [] }; groups.push(current); }
+      current.agents.push(val.toLowerCase());
+    } else if (current && (key === "allow" || key === "disallow")) {
+      current.rules.push({ type: key, path: val });
+    }
+  }
+  return groups;
+}
+
+// Is `path` blocked for `agent`? A group naming the agent replaces the *
+// group entirely. Longest matching rule wins; Allow wins ties.
+export function robotsBlocked(groups, agent, path = "/") {
+  const named = groups.filter((g) => g.agents.includes(agent.toLowerCase()));
+  const applicable = named.length ? named : groups.filter((g) => g.agents.includes("*"));
+  let best = null;
+  for (const g of applicable) for (const r of g.rules) {
+    if (!r.path) continue;
+    const pat = r.path.replace(/\*$/, "");
+    if (path.startsWith(pat) || r.path === "/") {
+      if (!best || r.path.length > best.path.length ||
+          (r.path.length === best.path.length && r.type === "allow")) best = r;
+    }
+  }
+  return best?.type === "disallow";
+}
+
+export const AI_SEARCH_BOTS = ["OAI-SearchBot", "Claude-SearchBot", "PerplexityBot", "Applebot"];
+export const AI_TRAINING_BOTS = ["GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended", "CCBot"];
+
+export function detectStack(html) {
+  const gen = (html.match(/<meta[^>]*name=["']generator["'][^>]*content=["']([^"']+)/i) || [])[1] || "";
+  if (/wp-content|wp-includes/i.test(html) || /wordpress/i.test(gen)) return "WordPress";
+  if (/cdn\.shopify\.com|Shopify\.theme/i.test(html)) return "Shopify";
+  if (/__NEXT_DATA__|\/_next\//.test(html)) return "Next.js";
+  if (/__NUXT__|\/_nuxt\//.test(html)) return "Nuxt";
+  if (/astro-island|data-astro-/i.test(html) || /astro/i.test(gen)) return "Astro";
+  if (/hugo/i.test(gen)) return "Hugo";
+  if (/jekyll/i.test(gen)) return "Jekyll";
+  if (/sveltekit|__sveltekit/i.test(html)) return "SvelteKit";
+  return gen ? gen.split(" ")[0] : "unknown/static";
+}
+
+export function analyze(html, ctx = {}) {
+  const finalUrl = ctx.finalUrl || ctx.url || "";
+  let host = "";
+  try { host = new URL(finalUrl).hostname; } catch { /* keep empty */ }
+  const results = {};
+  const set = (id, status, evidence) => { results[id] = { status, evidence }; };
+
+  // technical
+  if (finalUrl.startsWith("https://")) set("https", "pass", "https");
+  else if (finalUrl.startsWith("http://")) set("https", "fail", "http only");
+  else set("https", "unknown", "no URL");
+
+  if (typeof ctx.status === "number") {
+    if (ctx.status === 200) set("status", "pass", "200");
+    else if (ctx.status >= 300 && ctx.status < 400) set("status", "warn", String(ctx.status));
+    else set("status", "fail", String(ctx.status));
+  } else set("status", "unknown", "not fetched directly");
+
+  if (typeof ctx.redirectCount === "number") {
+    if (ctx.redirectCount <= 1) set("redirects", "pass", `${ctx.redirectCount} redirect(s)`);
+    else if (ctx.redirectCount === 2) set("redirects", "warn", "2 redirects");
+    else set("redirects", "fail", `${ctx.redirectCount} redirects`);
+  } else set("redirects", "unknown", "not measured");
+
+  const linkTags = html.match(/<link\b[^>]*>/gi) || [];
+  const canonical = linkTags.find((t) => /rel\s*=\s*["']?canonical/i.test(t));
+  if (canonical) set("canonical", "pass", attr(canonical, "href") || "present");
+  else set("canonical", "fail", "missing");
+
+  const robotsMeta = (metaContent(html, "robots") || "").toLowerCase();
+  if (robotsMeta.includes("noindex")) set("robots-meta", "fail", robotsMeta);
+  else set("robots-meta", "pass", robotsMeta || "indexable (default)");
+
+  if (ctx.robotsTxt == null) set("robots-txt", "unknown", "not checked");
+  else if (ctx.robotsTxt.found) set("robots-txt", "pass", ctx.robotsTxt.hasSitemapRef ? "found, references sitemap" : "found");
+  else set("robots-txt", "fail", "not found");
+
+  if (ctx.sitemap == null) set("sitemap", "unknown", "not checked");
+  else if (ctx.sitemap.found) set("sitemap", "pass", ctx.sitemap.url || "found");
+  else set("sitemap", "fail", "not found");
+
+  // onpage
+  const titleM = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const title = titleM ? stripTags(titleM[1]) : "";
+  // CJK glyphs render ~2x wider than Latin; weight them so zh/ja/ko titles
+  // are not judged by Latin character counts.
+  const effLen = (t) => t.length + (t.match(/[一-鿿぀-ヿ가-힯]/g) || []).length;
+  if (!title) set("title", "fail", "missing");
+  else if (effLen(title) < 12) set("title", "warn", `${title.length} chars: ${title}`);
+  else if (effLen(title) > 70) set("title", "warn", `${title.length} chars (long): ${title.slice(0, 80)}…`);
+  else set("title", "pass", `${title.length} chars: ${title}`);
+
+  const desc = metaContent(html, "description");
+  if (!desc) set("meta-description", "fail", "missing");
+  else if (effLen(desc) < 60) set("meta-description", "warn", `${desc.length} chars (short)`);
+  else if (effLen(desc) > 180) set("meta-description", "warn", `${desc.length} chars (long)`);
+  else set("meta-description", "pass", `${desc.length} chars`);
+
+  const h1s = html.match(/<h1\b[^>]*>/gi) || [];
+  if (h1s.length >= 1) set("h1", "pass", `${h1s.length} H1`);
+  else set("h1", "fail", "no H1");
+
+  const headings = [...html.matchAll(/<h([1-6])\b[^>]*>/gi)].map((m) => Number(m[1]));
+  let skip = false;
+  for (let i = 1; i < headings.length; i++) if (headings[i] > headings[i - 1] + 1) skip = true;
+  if (headings.length === 0) set("heading-order", "fail", "no headings");
+  else if (skip) set("heading-order", "warn", `levels: ${headings.slice(0, 12).join(">")}`);
+  else set("heading-order", "pass", `${headings.length} headings, no skipped levels`);
+
+  const text = stripTags(html);
+  const cjk = (text.match(/[一-鿿぀-ヿ가-힯]/g) || []).length;
+  const words = text.split(/\s+/).filter(Boolean).length + Math.floor(cjk / 2);
+  if (words >= 150) set("content-length", "pass", `~${words} words of static text`);
+  else if (words >= 50) set("content-length", "warn", `~${words} words of static text (thin)`);
+  else set("content-length", "fail", `~${words} words of static text (near-empty shell?)`);
+
+  const anchors = [...html.matchAll(/<a\b[^>]*href\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)]
+    .map((m) => m[1] ?? m[2] ?? "");
+  const internal = anchors.filter((h) => {
+    if (!h || h.startsWith("#") || h.startsWith("mailto:") || h.startsWith("tel:") || h.startsWith("javascript:")) return false;
+    if (h.startsWith("/") || h.startsWith("./") || h.startsWith("../")) return true;
+    try { return new URL(h).hostname === host; } catch { return false; }
+  }).length;
+  if (internal >= 5) set("internal-links", "pass", `${internal} internal links`);
+  else if (internal >= 1) set("internal-links", "warn", `${internal} internal link(s)`);
+  else set("internal-links", "fail", "0 internal links");
+
+  // social
+  const ogTitle = metaContent(html, "og:title", "property");
+  const ogDesc = metaContent(html, "og:description", "property");
+  if (ogTitle && ogDesc) set("og-basic", "pass", "og:title + og:description");
+  else if (ogTitle || ogDesc) set("og-basic", "warn", ogTitle ? "og:description missing" : "og:title missing");
+  else set("og-basic", "fail", "missing");
+
+  const ogImage = metaContent(html, "og:image", "property");
+  if (ogImage) set("og-image", "pass", ogImage.slice(0, 90));
+  else set("og-image", "fail", "missing");
+
+  const twitter = metaContent(html, "twitter:card");
+  if (twitter) set("twitter-card", "pass", twitter);
+  else set("twitter-card", "warn", "missing (falls back to Open Graph)");
+
+  const ldBlocks = [...html.matchAll(/<script[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+  if (ldBlocks.length === 0) set("json-ld", "fail", "no JSON-LD");
+  else {
+    let valid = 0; const types = [];
+    for (const b of ldBlocks) {
+      try {
+        const data = JSON.parse(b[1].trim());
+        valid++;
+        const items = Array.isArray(data) ? data : (data["@graph"] || [data]);
+        for (const it of items) if (it && it["@type"]) types.push(String(it["@type"]));
+      } catch { /* invalid block */ }
+    }
+    if (valid === ldBlocks.length) set("json-ld", "pass", `${valid} block(s): ${[...new Set(types)].join(", ") || "typed"}`);
+    else if (valid > 0) set("json-ld", "warn", `${valid}/${ldBlocks.length} blocks parse`);
+    else set("json-ld", "fail", "JSON-LD present but invalid JSON");
+  }
+
+  // performance
+  if (typeof ctx.loadMs === "number") {
+    if (ctx.loadMs <= 1500) set("load-time", "pass", `${ctx.loadMs} ms (HTML fetch)`);
+    else if (ctx.loadMs <= 3500) set("load-time", "warn", `${ctx.loadMs} ms (HTML fetch)`);
+    else set("load-time", "fail", `${ctx.loadMs} ms (HTML fetch)`);
+  } else set("load-time", "unknown", "not measured");
+
+  const bytes = typeof ctx.htmlBytes === "number" ? ctx.htmlBytes : new TextEncoder().encode(html).length;
+  const kb = Math.round(bytes / 1024);
+  if (kb <= 150) set("html-size", "pass", `${kb} KB HTML`);
+  else if (kb <= 400) set("html-size", "warn", `${kb} KB HTML`);
+  else set("html-size", "fail", `${kb} KB HTML`);
+
+  const mixed = [...html.matchAll(/<(?:img|script|link|iframe|source|video|audio)\b[^>]*(?:src|href)\s*=\s*["'](http:\/\/[^"']+)["']/gi)];
+  if (!finalUrl.startsWith("https://")) set("mixed-content", "unknown", "page itself is http");
+  else if (mixed.length === 0) set("mixed-content", "pass", "no http resources");
+  else set("mixed-content", "fail", `${mixed.length} http resource(s), e.g. ${mixed[0][1].slice(0, 70)}`);
+
+  // accessibility
+  const viewport = metaContent(html, "viewport");
+  if (viewport && /width\s*=\s*device-width/i.test(viewport)) set("viewport", "pass", viewport);
+  else if (viewport) set("viewport", "warn", viewport);
+  else set("viewport", "fail", "missing");
+
+  const htmlTag = (html.match(/<html\b[^>]*>/i) || [""])[0];
+  const lang = attr(htmlTag, "lang");
+  if (lang) set("lang", "pass", lang);
+  else set("lang", "fail", "missing");
+
+  const imgs = html.match(/<img\b[^>]*>/gi) || [];
+  if (imgs.length === 0) set("img-alt", "pass", "no images");
+  else {
+    const withAlt = imgs.filter((t) => attr(t, "alt") !== null).length;
+    const pct = Math.round((withAlt / imgs.length) * 100);
+    if (pct === 100) set("img-alt", "pass", `${withAlt}/${imgs.length} images have alt`);
+    else if (pct >= 70) set("img-alt", "warn", `${withAlt}/${imgs.length} images have alt (${pct}%)`);
+    else set("img-alt", "fail", `${withAlt}/${imgs.length} images have alt (${pct}%)`);
+  }
+
+  const landmarks = ["header", "nav", "main", "footer"].filter((t) => new RegExp(`<${t}\\b`, "i").test(html));
+  if (landmarks.length >= 3) set("landmarks", "pass", landmarks.join(", "));
+  else if (landmarks.length >= 1) set("landmarks", "warn", landmarks.join(", ") || "none");
+  else set("landmarks", "fail", "no semantic landmarks");
+
+  // AI search / training crawler policy (robots.txt)
+  const robotsGroups = ctx.robotsTxt?.text ? parseRobots(ctx.robotsTxt.text) : null;
+  let pagePath = "/";
+  try { pagePath = new URL(finalUrl).pathname || "/"; } catch { /* keep / */ }
+  if (!robotsGroups) {
+    set("ai-search-bots", "unknown", "robots.txt not fetched");
+    set("ai-training-bots", "unknown", "robots.txt not fetched");
+  } else {
+    const blockedSearch = AI_SEARCH_BOTS.filter((b) => robotsBlocked(robotsGroups, b, pagePath));
+    if (blockedSearch.length === 0) set("ai-search-bots", "pass", "none blocked");
+    else if (blockedSearch.length < AI_SEARCH_BOTS.length) set("ai-search-bots", "warn", `blocked: ${blockedSearch.join(", ")}`);
+    else set("ai-search-bots", "fail", `all blocked: ${blockedSearch.join(", ")}`);
+    const blockedTraining = AI_TRAINING_BOTS.filter((b) => robotsBlocked(robotsGroups, b, pagePath));
+    set("ai-training-bots", "info",
+      blockedTraining.length ? `blocked: ${blockedTraining.join(", ")}` : "none blocked (training allowed)");
+  }
+
+  // llms.txt — experimental, info only, never scored
+  if (ctx.llmsTxt == null) set("llms-txt", "unknown", "not checked");
+  else if (ctx.llmsTxt.found) set("llms-txt", "info", `present, ${ctx.llmsTxt.linkCount ?? 0} link(s)`);
+  else set("llms-txt", "info", "absent (no penalty)");
+
+  // JSON-LD vs visible text consistency
+  {
+    const names = [];
+    for (const b of ldBlocks) {
+      try {
+        const data = JSON.parse(b[1].trim());
+        const items = Array.isArray(data) ? data : (data["@graph"] || [data]);
+        for (const it of items) {
+          if (it?.name) names.push(String(it.name));
+          if (it?.headline) names.push(String(it.headline));
+        }
+      } catch { /* counted in json-ld check */ }
+    }
+    if (names.length === 0) set("jsonld-visible", "unknown", "no name/headline in JSON-LD");
+    else {
+      const visible = text.toLowerCase();
+      const missing = names.filter((n) => {
+        const full = n.toLowerCase();
+        const head = full.split(/[|｜\-–—:：]/)[0].trim();
+        return !visible.includes(full.slice(0, 40)) && !(head.length >= 3 && visible.includes(head));
+      });
+      if (missing.length === 0) set("jsonld-visible", "pass", `${names.length} name(s) match visible text`);
+      else set("jsonld-visible", "warn", `not in visible text: ${missing[0].slice(0, 60)}`);
+    }
+  }
+
+  // scoring
+  const factor = { pass: 1, warn: 0.5, fail: 0 };
+  const checks = CHECK_DEFS.map((def) => {
+    const r = results[def.id] || { status: "unknown", evidence: "" };
+    const earned = (r.status === "unknown" || r.status === "info") ? null : def.points * factor[r.status];
+    return {
+      id: def.id, dimension: def.dim, points: def.points, earned,
+      scope: def.scope, severity: def.severity, evidenceLevel: def.evidence,
+      status: r.status, evidence: r.evidence,
+      title: { en: TEXT[def.id].en[0], zh: TEXT[def.id].zh[0] },
+      fix: { en: TEXT[def.id].en[1], zh: TEXT[def.id].zh[1] },
+    };
+  });
+
+  const dimensions = DIMENSIONS.map((d) => {
+    const inDim = checks.filter((c) => c.dimension === d.id && c.earned !== null);
+    const max = inDim.reduce((s, c) => s + c.points, 0);
+    const got = inDim.reduce((s, c) => s + c.earned, 0);
+    return {
+      id: d.id, weight: d.weight, en: d.en, zh: d.zh,
+      score: max === 0 ? null : Math.round((got / max) * 100),
+    };
+  });
+
+  const known = dimensions.filter((d) => d.score !== null);
+  const weightSum = known.reduce((s, d) => s + d.weight, 0);
+  let score = weightSum === 0 ? 0
+    : Math.round(known.reduce((s, d) => s + d.score * d.weight, 0) / weightSum);
+
+  // Hard caps: fatal problems ceiling the total no matter how pretty
+  // the rest is. Caps are reported, never silent.
+  const caps = [];
+  const cap = (limit, reason) => { if (score > limit) { caps.push({ limit, reason }); score = limit; } };
+  if (typeof ctx.status === "number" && ctx.status >= 400) cap(30, `HTTP ${ctx.status}`);
+  if (robotsMeta.includes("noindex")) cap(30, "noindex");
+  if (robotsGroups && robotsBlocked(robotsGroups, "Googlebot", pagePath)) cap(35, "robots.txt blocks Googlebot");
+  if (finalUrl.startsWith("http://")) cap(50, "no HTTPS");
+  const scriptCount = (html.match(/<script\b/gi) || []).length;
+  if (words < 40 && scriptCount >= 3) cap(60, "near-empty static HTML (CSR shell?)");
+
+  // WAF / bot-wall: a 401/403/429 to our fetcher says nothing about the
+  // site's SEO. Report no score instead of a fake low one.
+  const blockedByWaf = [401, 403, 429].includes(ctx.status);
+  if (blockedByWaf) score = null;
+  const grade = score === null ? "—" : score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 55 ? "D" : "F";
+
+  const priorities = checks
+    .filter((c) => c.status === "fail" || c.status === "warn")
+    .map((c) => ({ ...c, lost: c.points - c.earned }))
+    .sort((a, b) => b.lost - a.lost);
+
+  return {
+    url: ctx.url || finalUrl, finalUrl, score, grade, dimensions, checks, priorities,
+    unknownCount: checks.filter((c) => c.status === "unknown").length,
+    caps, blockedByWaf, stack: detectStack(html),
+    viaProxy: Boolean(ctx.viaProxy),
+    auditedAt: new Date().toISOString(),
+  };
+}
+
+export function gradeLabel(score, lang = "en") {
+  const en = score >= 90 ? "Excellent" : score >= 80 ? "Good" : score >= 70 ? "Fair" : score >= 55 ? "Needs work" : "Critical";
+  const zh = score >= 90 ? "優秀" : score >= 80 ? "良好" : score >= 70 ? "普通" : score >= 55 ? "需要改善" : "嚴重不足";
+  return lang === "zh" ? zh : en;
+}

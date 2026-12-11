@@ -1,0 +1,35 @@
+# Copy to .github/workflows/seo-audit.yml in your site repo.
+# Fails CI if the deployed page drops below the score threshold or hits a
+# fatal cap (accidental noindex, robots blocking Googlebot, 4xx, no HTTPS).
+name: SEO audit
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: URL to audit
+        required: true
+jobs:
+  audit:
+    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch audit engine
+        run: git clone --depth 1 https://github.com/lalawgwg99/seo-audit-skill.git /tmp/seo-audit-skill
+      - name: Audit
+        env:
+          AUDIT_URL: ${{ inputs.url || github.event.deployment_status.target_url }}
+          MIN_SCORE: "80"
+        run: |
+          node /tmp/seo-audit-skill/bin/seo-audit.mjs "$AUDIT_URL" --md | tee report.md
+          node /tmp/seo-audit-skill/bin/seo-audit.mjs "$AUDIT_URL" --json > report.json
+          SCORE=$(node -e "console.log(require('./report.json').score ?? -1)")
+          CAPS=$(node -e "console.log((require('./report.json').caps||[]).length)")
+          echo "score=$SCORE caps=$CAPS"
+          if [ "$SCORE" -lt "$MIN_SCORE" ] || [ "$CAPS" -gt 0 ]; then
+            echo "::error::SEO audit failed (score $SCORE < $MIN_SCORE or fatal cap hit)"
+            exit 1
+          fi

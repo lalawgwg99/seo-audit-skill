@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO Audit — score any website, see what to fix first</title>
+<meta name="description" content="Free SEO checker: paste a URL and get a 0–100 score, five dimension scores, and a prioritised fix list with evidence. English and Traditional Chinese.">
+<link rel="canonical" href="https://lalawgwg99.github.io/seo-audit-skill/">
+<meta property="og:title" content="SEO Audit — score any website">
+<meta property="og:description" content="Paste a URL, get a 0–100 SEO score and the exact list of what is missing and what to fix first.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lalawgwg99.github.io/seo-audit-skill/">
+<meta property="og:image" content="https://lalawgwg99.github.io/seo-audit-skill/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"SEO Audit","applicationCategory":"BusinessApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free SEO checker that scores any URL and lists prioritised fixes with evidence."}
+</script>
+</head>
+<body>
+<header class="top">
+  <span class="brand">SEO·AUDIT</span>
+  <span class="top-links">
+    <a href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener">GitHub</a>
+    <button id="lang-toggle" type="button" aria-label="Switch language">繁中</button>
+  </span>
+</header>
+
+<main>
+  <p class="kicker" data-i18n="kicker">FREE WEBSITE SEO CHECKER</p>
+  <h1 data-i18n="h1">What is your site missing?</h1>
+  <p class="lede" data-i18n="lede">Paste a URL. You get a 0–100 score, five dimension scores, and the fix list in the order that matters — every item with the evidence we found.</p>
+
+  <form id="audit-form" autocomplete="off">
+    <label class="sr" for="url-input" data-i18n="urlLabel">Website URL</label>
+    <div class="input-row">
+      <input id="url-input" type="text" inputmode="url" placeholder="example.com" required>
+      <button id="run-btn" type="submit" data-i18n="run">Run audit</button>
+    </div>
+  </form>
+  <p class="hint" data-i18n="hint">Checks title, meta, canonical, robots, sitemap, headings, Open Graph, JSON-LD, alt text, internal links, speed signals and more. Nothing is stored.</p>
+
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <section id="result" hidden>
+    <div class="score-block">
+      <div class="score-num"><span id="score">–</span><span class="score-max">/100</span></div>
+      <div class="score-side">
+        <p class="grade" id="grade"></p>
+        <p class="audited-url" id="audited-url"></p>
+        <p class="fetch-note" id="fetch-note"></p>
+        <button id="copy-btn" type="button" data-i18n="copy">Copy report</button>
+        <button id="fixprompt-btn" type="button" data-i18n="fixPrompt">Copy AI fix prompt</button>
+      </div>
+    </div>
+
+    <h2 data-i18n="dims">Dimension scores</h2>
+    <div id="dimensions"></div>
+
+    <h2 data-i18n="fixFirst">Fix first</h2>
+    <ol id="priorities" class="priorities"></ol>
+    <p id="all-pass" class="all-pass" hidden data-i18n="allPass">Nothing to fix in this check set. Keep publishing.</p>
+
+    <div id="recommendations" hidden>
+      <h2 data-i18n="recTitle">Tools that help with the gaps above</h2>
+      <p class="disclosure" data-i18n="disclosure">Affiliate disclosure: links below may earn us a commission at no extra cost to you. Scores are never adjusted for commission.</p>
+      <div id="rec-list"></div>
+    </div>
+
+    <h2 data-i18n="allChecks">All checks</h2>
+    <div id="checks"></div>
+
+    <div class="cta">
+      <h2 data-i18n="ctaTitle">Want the full-site version?</h2>
+      <p data-i18n="ctaBody">This page checks one URL. A deep audit crawls the whole site, compares competitors, and hands you a fix plan you can give to a developer. Tell us your site and we will reply with scope and price.</p>
+      <a class="cta-link" id="cta-mail" href="mailto:mumu9988@muse.ai?subject=Deep%20SEO%20audit%20request" data-i18n="ctaBtn">Request a deep audit</a>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2 data-i18n="howTitle">How the score works</h2>
+    <p data-i18n="howBody">25 scored checks in five dimensions — crawlable &amp; indexable 30, page structure &amp; content 25, performance &amp; mobile 20, structured data &amp; trust 15, AI search &amp; social 10 — plus fatal-error hard caps. Pass earns full points, warn half, fail zero. Anything we cannot verify on the fetch path is excluded and labelled, never silently scored. The same engine runs in the open-source CLI and agent skill on GitHub.</p>
+  </section>
+  <section class="how">
+    <h2 data-i18n="missTitle">What site owners usually miss</h2>
+    <p data-i18n="missBody">The same gaps show up again and again: a title written for the owner instead of the searcher, no meta description so Google invents one, sharing links with no preview image, a sitemap that was never submitted, headings chosen for font size instead of structure, and images with no alt text. None of these need a rebuild. Most take minutes once you can see them listed with evidence, which is exactly what the audit above does. Fix the top three items, re-run the check, and watch the score move before spending money on ads or a redesign.</p>
+    <p><a href="docs/architecture.md">Scoring formula</a> · <a href="docs/monetization.md">Monetization plan</a> · <a href="skills/seo-audit/SKILL.md">Agent skill</a> · <a href="README.md">README</a> · <a href="evidence/audit-example.md">Sample report</a></p>
+  </section>
+</main>
+
+<footer>
+  <span>SEO·AUDIT</span>
+  <span data-i18n="footer">Open source (MIT). Scores are a diagnostic, not a ranking guarantee.</span>
+  <a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a>
+</footer>
+
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
