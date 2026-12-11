@@ -410,7 +410,7 @@ export function analyze(html, ctx = {}) {
   else set("landmarks", "fail", "no semantic landmarks");
 
   // AI search / training crawler policy (robots.txt)
-  const robotsGroups = ctx.robotsTxt?.text ? parseRobots(ctx.robotsTxt.text) : null;
+  const robotsGroups = ctx.robotsTxt ? parseRobots(ctx.robotsTxt.text || "") : null;
   let pagePath = "/";
   try { pagePath = new URL(finalUrl).pathname || "/"; } catch { /* keep / */ }
   if (!robotsGroups) {

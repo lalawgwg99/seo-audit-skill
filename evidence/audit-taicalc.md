@@ -30,7 +30,7 @@
 - ✓ Heading hierarchy: 18 headings, no skipped levels
 - ✓ Content depth: ~3305 words of static text
 - ✓ Internal links: 114 internal links
-- ✓ Load time (rough): 721 ms (HTML fetch)
+- ✓ Load time (rough): 717 ms (HTML fetch)
 - ✓ HTML size: 100 KB HTML
 - ✓ No mixed content: no http resources
 - ✓ Mobile viewport: width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover

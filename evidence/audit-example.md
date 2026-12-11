@@ -1,6 +1,6 @@
 # SEO audit — https://example.com/
 
-**SEO score: 52/100 (F · Critical)** · stack: unknown/static
+**SEO score: 55/100 (D · Needs work)** · stack: unknown/static
 
 ## Dimensions
 
@@ -8,7 +8,7 @@
 - Page structure & content: 24/100 (weight 25%)
 - Performance & mobile: 100/100 (weight 20%)
 - Structured data & trust: 40/100 (weight 15%)
-- AI search & social readiness: 8/100 (weight 10%)
+- AI search & social readiness: 39/100 (weight 10%)
 
 ## Fix first (by lost points)
 
@@ -54,7 +54,7 @@
 - ✗ Heading hierarchy: no headings
 - ✗ Content depth: ~27 words of static text (near-empty shell?)
 - ✗ Internal links: 0 internal links
-- ✓ Load time (rough): 538 ms (HTML fetch)
+- ✓ Load time (rough): 704 ms (HTML fetch)
 - ✓ HTML size: 1 KB HTML
 - ✓ No mixed content: no http resources
 - ✓ Mobile viewport: width=device-width,initial-scale=1
@@ -65,9 +65,9 @@
 - ✗ Open Graph title/description: missing
 - ✗ Open Graph image: missing
 - ! Twitter/X card: missing (falls back to Open Graph)
-- ? AI search crawlers allowed: robots.txt not fetched
+- ✓ AI search crawlers allowed: none blocked
 - ? Structured data matches visible text: no name/headline in JSON-LD
-- ? AI training crawlers (info only): robots.txt not fetched
+- undefined AI training crawlers (info only): none blocked (training allowed)
 - undefined llms.txt (experimental, info only): absent (no penalty)
 
-> 3 checks could not be verified on this fetch path and were excluded from scoring.
+> 1 checks could not be verified on this fetch path and were excluded from scoring.

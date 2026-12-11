@@ -60,7 +60,7 @@ never silently scored. The fix list is sorted by lost points, so the
 first item is the one worth doing first. Full formula:
 [docs/architecture.md](docs/architecture.md).
 
-Sample (real run, 2026-12-12): `example.com` scores **52/100** —
+Sample (real run, 2026-12-12): `example.com` scores **55/100** —
 no meta description, no Open Graph, no JSON-LD, no sitemap, thin
 content. A well-built site scores in the 90s. Evidence:
 [evidence/](evidence/).
