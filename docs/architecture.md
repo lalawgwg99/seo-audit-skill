@@ -41,7 +41,8 @@ skills/seo-audit/       agent skill (bundled copy of the engine in scripts/)
 
 ## Scoring formula
 
-25 scored checks (+2 info-only) in 5 dimensions. Weights: crawlable &
+26 scored checks (+2 info-only: AI training crawlers and llms.txt)
+in 5 dimensions. Weights: crawlable &
 indexable 30, page structure & content 25, performance & mobile 20,
 structured data & trust 15, AI search & social readiness 10 (sum 100).
 Weights are a calibrated heuristic, not a ranking formula. First
@@ -62,7 +63,7 @@ density, text-to-HTML ratio, forced single H1, hard word-count gates.
 
 | Condition | Cap |
 |---|---|
-| HTTP 4xx/5xx or `noindex` | 30 |
+| HTTP 4xx/5xx or `noindex` (except 401/403/429, see below) | 30 |
 | robots.txt blocks Googlebot on the audited path | 35 |
 | No HTTPS | 50 |
 | Near-empty static HTML with scripts (CSR shell) | 60 |

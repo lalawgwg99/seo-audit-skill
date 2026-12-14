@@ -94,5 +94,7 @@ Instrument first: `audit_start`, `audit_complete`, `affiliate_click`
 
 Stop-loss: 300+ audits but <2% affiliate clicks and zero paid reports →
 rewrite recommendation placement and the deep-audit offer, run 30 more
-days. Still flat → keep it as a free tool with footer-level affiliate
-links and stop investing in paid features.
+days. Still flat → keep it as a free tool with affiliate links
+demoted to a low-key placement (disclosure still sits next to each
+link, per the rules above — demotion changes prominence, never
+disclosure) and stop investing in paid features.

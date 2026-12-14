@@ -38,7 +38,8 @@ node bin/seo-audit.mjs https://example.com --fix-plan  # FIX_PLAN + AI fix promp
 
 ## What it checks
 
-24 checks, five dimensions, every result with the evidence found:
+26 scored checks (+2 info-only) in five dimensions, every result
+with the evidence found:
 
 | Dimension | Weight | Checks |
 |---|---|---|
@@ -46,11 +47,12 @@ node bin/seo-audit.mjs https://example.com --fix-plan  # FIX_PLAN + AI fix promp
 | Page structure & content | 25 | title, meta description, H1, heading hierarchy, static content depth, internal links |
 | Performance & mobile | 20 | HTML fetch time, HTML size, mixed content, viewport |
 | Structured data & trust | 15 | JSON-LD validity, html lang, image alt coverage, semantic landmarks |
-| AI search & social | 10 | Open Graph, og:image, Twitter card, AI search crawlers not blocked, JSON-LD matches visible text |
+| AI search & social readiness | 10 | Open Graph, og:image, Twitter card, AI search crawlers not blocked, JSON-LD matches visible text |
 
-Fatal errors cap the total (noindex/4xx → 30, robots blocking
-Googlebot → 35, no HTTPS → 50, CSR shell → 60), a WAF block returns
-no score instead of a fake low one, and AI training-crawler policy
+Fatal errors cap the total (HTTP 4xx/5xx or noindex → 30, robots
+blocking Googlebot → 35, no HTTPS → 50, CSR shell → 60); the
+exception is a WAF/bot-wall response (401/403/429), which returns
+no score at all instead of a fake low one. AI training-crawler policy
 plus llms.txt are reported info-only. No meta-keywords, keyword-density
 or text-ratio inflation checks.
 
@@ -72,8 +74,13 @@ content. A well-built site scores in the 90s. Evidence:
   This engine is plain code: same page in, same score out, every claim
   tied to a fetched value.
 - **One engine everywhere.** The skill, the CLI, the web page and the
-  Cloudflare backend share `src/audit-core.js`, so the number your
-  agent quotes is the number the web page shows.
+  Cloudflare backend share `src/audit-core.js`, so given the same
+  fetched page and measurements they produce the same score. Fetch
+  paths differ, though: through the CORS-proxy fallback, load time
+  and redirect count cannot be measured, so those checks are
+  excluded as `unknown` and the total can differ — the report says
+  how many checks were excluded, and a WAF block (401/403/429)
+  returns no score on any surface.
 - **Agent-native fix loop.** `--fix-plan` emits a stack-aware
   (WordPress/Next.js/Astro/Nuxt/Shopify/…) fix plan plus a copy-paste
   prompt for AI coding tools, and a GitHub Actions template fails CI

@@ -44,14 +44,20 @@ Or copy the `skills/seo-audit/` folder into your agent's skills directory.
 4. For several pages, run the CLI once per URL and summarise the pattern
    (e.g. "every page is missing og:image") instead of pasting every report.
 
-What it checks (24 checks, weights in parentheses):
-technical (25) HTTPS, HTTP status, redirect chain, canonical, robots
-meta, robots.txt, XML sitemap · on-page (30) title, meta description,
-single H1, heading hierarchy, content depth, internal links · social &
-structured data (20) Open Graph, og:image, Twitter card, JSON-LD
-validity · performance signals (15) HTML fetch time, HTML size, mixed
-content · accessibility & mobile (10) viewport, html lang, image alt
-coverage, semantic landmarks.
+What it checks (26 scored checks + 2 info-only, dimension weights in
+parentheses): crawlable & indexable (30) HTTPS, HTTP status, redirect
+chain, canonical, robots meta, robots.txt, XML sitemap · page
+structure & content (25) title, meta description, H1, heading
+hierarchy, content depth, internal links · performance & mobile (20)
+HTML fetch time, HTML size, mixed content, viewport · structured
+data & trust (15) JSON-LD validity, html lang, image alt coverage,
+semantic landmarks · AI search & social readiness (10) Open Graph,
+og:image, Twitter card, AI search crawlers not blocked, JSON-LD
+matches visible text. Info-only, never scored: AI training-crawler
+policy and llms.txt. Fatal errors cap the total (HTTP 4xx/5xx or
+noindex → 30, robots blocking Googlebot → 35, no HTTPS → 50, CSR
+shell → 60), except a WAF/bot-wall response (401/403/429), which
+returns no score at all.
 Pass = full points, warn = half, fail = zero. Checks that cannot be
 verified on the fetch path are excluded from scoring and labelled
 `unknown` — say so when reporting.

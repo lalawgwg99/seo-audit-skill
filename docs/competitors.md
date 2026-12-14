@@ -16,7 +16,13 @@ are as documented then; check each project for current versions.
 - **Deterministic engine, evidence per finding.** Same page in, same
   score out; every check reports the observed value.
 - **One engine everywhere.** Skill, CLI, web page and backend share
-  `src/audit-core.js`, so numbers never disagree between surfaces.
+  `src/audit-core.js`, so the same fetched page and measurements give
+  the same score on every surface. The honest exception is the fetch
+  path: through the web page's CORS-proxy fallback, load time and
+  redirect count cannot be measured, those checks are excluded as
+  `unknown`, and the total can differ from a direct CLI run — the
+  report discloses the excluded count, and a WAF block (401/403/429)
+  yields no score anywhere instead of a misleading low one.
 - **Transparent scoring.** Weights, point table, hard caps and
   unknown-check exclusion are published in `docs/architecture.md`;
   warnings count (half points), unlike error-only health scores.
