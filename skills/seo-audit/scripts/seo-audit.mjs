@@ -27,7 +27,14 @@ async function resolveCheck(hostname) {
   }
 }
 
-const report = await auditUrl(target, { resolveCheck });
+let report;
+try {
+  report = await auditUrl(target, { resolveCheck });
+} catch (err) {
+  console.error(`Audit failed for ${target}: ${err?.message || err}`);
+  console.error("The site may be unreachable, too slow, or blocking this fetcher. No score was produced.");
+  process.exit(1);
+}
 
 if (asJson) {
   console.log(JSON.stringify(report, null, 2));

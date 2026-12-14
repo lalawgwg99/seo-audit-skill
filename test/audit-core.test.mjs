@@ -109,3 +109,44 @@ test("WAF block yields no score, stack is detected", () => {
   const wp = analyze(goodHtml.replace("</body>", '<link href="/wp-content/themes/x/style.css"></body>'), ctx);
   assert.equal(wp.stack, "WordPress");
 });
+
+test("calibration 2026-12-15: unquoted and relative hrefs count as internal links", () => {
+  const html = goodHtml.replace(
+    "<main>",
+    "<main><a href=/articles/>a</a><a href=WhatIs.html>b</a><a href=../up>c</a><a href='https://other.example/x'>d</a>"
+  );
+  const r = analyze(html, ctx);
+  assert.equal(r.checks.find((c) => c.id === "internal-links").status, "pass");
+  assert.match(r.checks.find((c) => c.id === "internal-links").evidence, /9 internal/);
+});
+
+test("calibration: old-style <HEADER> head element is not a landmark", () => {
+  const html = "<html lang=en><HEADER><title>Old page title here ok</title></HEADER><body><h1>Hi</h1></body></html>";
+  const r = analyze(html, ctx);
+  assert.equal(r.checks.find((c) => c.id === "landmarks").status, "fail");
+});
+
+test("calibration: content-length pass line matches the ~300-word advice", () => {
+  const thin = analyze(goodHtml.replace("useful original content ".repeat(120), "word ".repeat(170)), ctx);
+  assert.equal(thin.checks.find((c) => c.id === "content-length").status, "warn");
+});
+
+test("calibration: load-time pass line survives cold-fetch baseline", () => {
+  const r = analyze(goodHtml, { ...ctx, loadMs: 2400 });
+  assert.equal(r.checks.find((c) => c.id === "load-time").status, "pass");
+  const slow = analyze(goodHtml, { ...ctx, loadMs: 6000 });
+  assert.equal(slow.checks.find((c) => c.id === "load-time").status, "fail");
+});
+
+test("calibration: JSON-LD name tokens all visible counts as match", () => {
+  const html = goodHtml
+    .replace('"name":"x"', '"name":"TaiCalc 生活計算工具"')
+    .replace("<h1>Heading</h1>", "<h1>TaiCalc｜台灣生活計算工具</h1>");
+  const r = analyze(html, ctx);
+  assert.equal(r.checks.find((c) => c.id === "jsonld-visible").status, "pass");
+});
+
+test("calibration: empty canonical href warns instead of passing", () => {
+  const r = analyze(goodHtml.replace('href="https://example.com/page"', 'href=""'), ctx);
+  assert.equal(r.checks.find((c) => c.id === "canonical").status, "warn");
+});

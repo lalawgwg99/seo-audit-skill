@@ -95,6 +95,10 @@ export async function fetchPage(rawUrl, { resolveCheck } = {}) {
   }
 }
 
+// Distinguish "absent" (404/410) from "could not verify" (403/429/5xx,
+// timeout, network error): a WAF blocking our fetcher must not be scored
+// as a missing robots.txt/sitemap (Wikipedia's declared sitemap 403s
+// this UA; it exists). Returns { text } | { absent: true } | { error }.
 async function fetchText(url, resolveCheck) {
   try {
     const u = validateUrl(url);
@@ -104,30 +108,40 @@ async function fetchText(url, resolveCheck) {
       headers: { "user-agent": UA },
       signal: AbortSignal.timeout(8000),
     });
-    if (!resp.ok) return null;
+    if (resp.status === 404 || resp.status === 410) return { absent: true };
+    if (!resp.ok) return { error: `HTTP ${resp.status}` };
     const { text } = await readCapped(resp, 512_000);
-    return text;
-  } catch { return null; }
+    return { text };
+  } catch (err) { return { error: String(err?.name || err) }; }
 }
 
 export async function auditUrl(rawUrl, opts = {}) {
   const page = await fetchPage(rawUrl, opts);
   const origin = new URL(page.finalUrl).origin;
-  const robotsText = await fetchText(`${origin}/robots.txt`, opts.resolveCheck);
-  const robotsTxt = robotsText == null
-    ? { found: false, text: "" }
-    : { found: true, text: robotsText, hasSitemapRef: /^\s*sitemap\s*:/im.test(robotsText) };
+  const robotsRes = await fetchText(`${origin}/robots.txt`, opts.resolveCheck);
+  // SPA fallbacks answer /robots.txt with index.html and HTTP 200; that
+  // is not a robots.txt.
+  const robotsIsHtml = robotsRes.text && /<html[\s>]/i.test(robotsRes.text.slice(0, 512));
+  const robotsTxt = robotsRes.error
+    ? null // unverifiable -> unknown, excluded from scoring
+    : (robotsRes.absent || robotsIsHtml)
+      ? { found: false, text: "" }
+      : { found: true, text: robotsRes.text, hasSitemapRef: /^\s*sitemap\s*:/im.test(robotsRes.text) };
+  const robotsText = robotsTxt?.found ? robotsTxt.text : null;
 
   let sitemap = { found: false };
+  let sitemapUnverifiable = false;
   const declared = robotsText?.match(/^\s*sitemap\s*:\s*(\S+)/im)?.[1];
   for (const candidate of [declared, `${origin}/sitemap.xml`, `${origin}/sitemap_index.xml`].filter(Boolean)) {
-    const body = await fetchText(candidate, opts.resolveCheck);
-    if (body && /<(urlset|sitemapindex)[\s>]/i.test(body)) { sitemap = { found: true, url: candidate }; break; }
+    const res = await fetchText(candidate, opts.resolveCheck);
+    if (res.text && /<(urlset|sitemapindex)[\s>]/i.test(res.text)) { sitemap = { found: true, url: candidate }; break; }
+    if (res.error) sitemapUnverifiable = true;
   }
+  if (!sitemap.found && sitemapUnverifiable) sitemap = null; // unknown
 
-  const llmsText = await fetchText(`${origin}/llms.txt`, opts.resolveCheck);
-  const llmsTxt = llmsText && !/<html/i.test(llmsText.slice(0, 200))
-    ? { found: true, linkCount: (llmsText.match(/https?:\/\//g) || []).length }
+  const llmsRes = await fetchText(`${origin}/llms.txt`, opts.resolveCheck);
+  const llmsTxt = llmsRes.text && !/<html/i.test(llmsRes.text.slice(0, 200))
+    ? { found: true, linkCount: (llmsRes.text.match(/https?:\/\//g) || []).length }
     : { found: false };
 
   return analyze(page.html, {

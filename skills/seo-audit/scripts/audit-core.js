@@ -36,10 +36,10 @@ export const CHECK_DEFS = [
   { id: "heading-order", dim: "content", points: 3, scope: "page", severity: "minor", evidence: "heuristic" },
   { id: "content-length", dim: "content", points: 4, scope: "page", severity: "major", evidence: "heuristic" },
   { id: "internal-links", dim: "content", points: 3, scope: "page", severity: "minor", evidence: "heuristic" },
-  { id: "load-time", dim: "performance", points: 7, scope: "page", severity: "major", evidence: "heuristic" },
-  { id: "html-size", dim: "performance", points: 4, scope: "page", severity: "minor", evidence: "heuristic" },
-  { id: "mixed-content", dim: "performance", points: 4, scope: "page", severity: "major", evidence: "verified" },
-  { id: "viewport", dim: "performance", points: 5, scope: "page", severity: "major", evidence: "verified" },
+  { id: "load-time", dim: "performance", points: 4, scope: "page", severity: "major", evidence: "heuristic" },
+  { id: "html-size", dim: "performance", points: 5, scope: "page", severity: "minor", evidence: "heuristic" },
+  { id: "mixed-content", dim: "performance", points: 5, scope: "page", severity: "major", evidence: "verified" },
+  { id: "viewport", dim: "performance", points: 6, scope: "page", severity: "major", evidence: "verified" },
   { id: "json-ld", dim: "structured", points: 7, scope: "page", severity: "major", evidence: "verified" },
   { id: "lang", dim: "structured", points: 3, scope: "page", severity: "minor", evidence: "verified" },
   { id: "img-alt", dim: "structured", points: 3, scope: "page", severity: "minor", evidence: "verified" },
@@ -272,8 +272,13 @@ export function analyze(html, ctx = {}) {
 
   const linkTags = html.match(/<link\b[^>]*>/gi) || [];
   const canonical = linkTags.find((t) => /rel\s*=\s*["']?canonical/i.test(t));
-  if (canonical) set("canonical", "pass", attr(canonical, "href") || "present");
-  else set("canonical", "fail", "missing");
+  if (canonical) {
+    const href = attr(canonical, "href") || "";
+    let ok = false;
+    if (href) { try { ok = ["http:", "https:"].includes(new URL(href, finalUrl || undefined).protocol); } catch { ok = false; } }
+    if (ok) set("canonical", "pass", href);
+    else set("canonical", "warn", href ? `unparseable href: ${href.slice(0, 70)}` : "present but href empty");
+  } else set("canonical", "fail", "missing");
 
   const robotsMeta = (metaContent(html, "robots") || "").toLowerCase();
   if (robotsMeta.includes("noindex")) set("robots-meta", "fail", robotsMeta);
@@ -318,16 +323,19 @@ export function analyze(html, ctx = {}) {
   const text = stripTags(html);
   const cjk = (text.match(/[一-鿿぀-ヿ가-힯]/g) || []).length;
   const words = text.split(/\s+/).filter(Boolean).length + Math.floor(cjk / 2);
-  if (words >= 150) set("content-length", "pass", `~${words} words of static text`);
-  else if (words >= 50) set("content-length", "warn", `~${words} words of static text (thin)`);
+  if (words >= 300) set("content-length", "pass", `~${words} words of static text`);
+  else if (words >= 100) set("content-length", "warn", `~${words} words of static text (thin)`);
   else set("content-length", "fail", `~${words} words of static text (near-empty shell?)`);
 
-  const anchors = [...html.matchAll(/<a\b[^>]*href\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)]
-    .map((m) => m[1] ?? m[2] ?? "");
+  // href may be unquoted (href=/articles/) and relative without a leading
+  // slash (href="WhatIs.html") — both are valid HTML and common on
+  // hand-written or minified pages; resolve against the page URL.
+  const anchors = [...html.matchAll(/<a\b[^>]*href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)]
+    .map((m) => m[1] ?? m[2] ?? m[3] ?? "");
   const internal = anchors.filter((h) => {
-    if (!h || h.startsWith("#") || h.startsWith("mailto:") || h.startsWith("tel:") || h.startsWith("javascript:")) return false;
-    if (h.startsWith("/") || h.startsWith("./") || h.startsWith("../")) return true;
-    try { return new URL(h).hostname === host; } catch { return false; }
+    if (!h || h.startsWith("#") || /^(mailto|tel|javascript|data):/i.test(h)) return false;
+    try { return new URL(h, finalUrl || undefined).hostname === host && host !== ""; }
+    catch { return h.startsWith("/") || h.startsWith("./") || h.startsWith("../"); }
   }).length;
   if (internal >= 5) set("internal-links", "pass", `${internal} internal links`);
   else if (internal >= 1) set("internal-links", "warn", `${internal} internal link(s)`);
@@ -367,8 +375,13 @@ export function analyze(html, ctx = {}) {
 
   // performance
   if (typeof ctx.loadMs === "number") {
-    if (ctx.loadMs <= 1500) set("load-time", "pass", `${ctx.loadMs} ms (HTML fetch)`);
-    else if (ctx.loadMs <= 3500) set("load-time", "warn", `${ctx.loadMs} ms (HTML fetch)`);
+    // Points cut 7->4 in the same calibration: single-sample fetch
+    // time swung one site 1962-6298ms across runs, so it must not
+    // dominate the dimension. Thresholds calibrated 2026-12-15: one cold fetch (DNS+TLS+TTFB)
+    // took 1.2-1.8s even for the 577-byte example.com, so the old
+    // 1500ms pass line failed 11 of 12 real sites on network noise.
+    if (ctx.loadMs <= 2500) set("load-time", "pass", `${ctx.loadMs} ms (HTML fetch)`);
+    else if (ctx.loadMs <= 5000) set("load-time", "warn", `${ctx.loadMs} ms (HTML fetch)`);
     else set("load-time", "fail", `${ctx.loadMs} ms (HTML fetch)`);
   } else set("load-time", "unknown", "not measured");
 
@@ -404,7 +417,8 @@ export function analyze(html, ctx = {}) {
     else set("img-alt", "fail", `${withAlt}/${imgs.length} images have alt (${pct}%)`);
   }
 
-  const landmarks = ["header", "nav", "main", "footer"].filter((t) => new RegExp(`<${t}\\b`, "i").test(html));
+  const bodyHtml = html.split(/<body\b[^>]*>/i)[1] ?? html.replace(/<head[\s\S]*?<\/head>/i, " ");
+  const landmarks = ["header", "nav", "main", "footer"].filter((t) => new RegExp(`<${t}\\b`, "i").test(bodyHtml));
   if (landmarks.length >= 3) set("landmarks", "pass", landmarks.join(", "));
   else if (landmarks.length >= 1) set("landmarks", "warn", landmarks.join(", ") || "none");
   else set("landmarks", "fail", "no semantic landmarks");
@@ -449,8 +463,11 @@ export function analyze(html, ctx = {}) {
       const visible = text.toLowerCase();
       const missing = names.filter((n) => {
         const full = n.toLowerCase();
-        const head = full.split(/[|｜\-–—:：]/)[0].trim();
-        return !visible.includes(full.slice(0, 40)) && !(head.length >= 3 && visible.includes(head));
+        if (visible.includes(full.slice(0, 40))) return false;
+        // "TaiCalc 生活計算工具" vs visible "TaiCalc｜台灣生活計算工具":
+        // every significant token present counts as a match.
+        const tokens = full.split(/[\s|｜\-–—:：·・,，、/]+/).filter((x) => x.length >= 2);
+        return !(tokens.length > 0 && tokens.every((x) => visible.includes(x)));
       });
       if (missing.length === 0) set("jsonld-visible", "pass", `${names.length} name(s) match visible text`);
       else set("jsonld-visible", "warn", `not in visible text: ${missing[0].slice(0, 60)}`);

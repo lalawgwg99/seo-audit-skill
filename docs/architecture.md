@@ -44,9 +44,10 @@ skills/seo-audit/       agent skill (bundled copy of the engine in scripts/)
 25 scored checks (+2 info-only) in 5 dimensions. Weights: crawlable &
 indexable 30, page structure & content 25, performance & mobile 20,
 structured data & trust 15, AI search & social readiness 10 (sum 100).
-Weights are a calibrated heuristic, not a ranking formula; they were
-reviewed against real sites and should be re-calibrated as more audits
-accumulate. Each check owns points inside its dimension and carries
+Weights are a calibrated heuristic, not a ranking formula. First
+calibration pass: 2026-12-15, 12 sites, weights unchanged, six
+misjudgements fixed — see [calibration-2026-12-15.md](calibration-2026-12-15.md).
+Re-calibrate as more audits accumulate. Each check owns points inside its dimension and carries
 `scope` (page/site), `severity` (critical/major/minor/info) and
 `evidenceLevel` (verified = directly observable, heuristic = threshold
 judgement, experimental = info only, never scored). The rule table
