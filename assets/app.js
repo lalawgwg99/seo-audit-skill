@@ -506,11 +506,20 @@ function renderMatrix(el, items) {
   const y = (v) => T + (1 - v / maxImpact) * (H - T - B);
   const midX = x(1.5), midY = y(maxImpact / 2);
   const color = { P0: "var(--fail)", P1: "var(--warn)", P2: "var(--muted)" };
-  const dots = list.slice(0, 24).map((c) => `
-    <g><circle cx="${x(c.effortHours || 1).toFixed(1)}" cy="${y(c.impact).toFixed(1)}" r="11"
+  const seenAt = new Map();
+  const dots = list.slice(0, 24).map((c) => {
+    // Deterministic jitter so identical impact/effort jobs stay readable.
+    const key = `${c.effortHours}|${c.impact}`;
+    const dup = seenAt.get(key) || 0;
+    seenAt.set(key, dup + 1);
+    const cx = x(c.effortHours || 1) + (dup % 3 - 1) * 13;
+    const cy = y(c.impact) + Math.floor(dup / 3) * 13;
+    return `
+    <g><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="11"
       fill="none" stroke="${color[c.tier] || "var(--muted)"}" stroke-width="1.6"/>
-    <text x="${x(c.effortHours || 1).toFixed(1)}" y="${(y(c.impact) + 3.5).toFixed(1)}"
-      text-anchor="middle" font-size="8.5" fill="var(--ink)" font-family="var(--mono)">${esc((c.jobId || "").replace("J0", "J"))}</text></g>`).join("");
+    <text x="${cx.toFixed(1)}" y="${(cy + 3.5).toFixed(1)}"
+      text-anchor="middle" font-size="8.5" fill="var(--ink)" font-family="var(--mono)">${esc((c.jobId || "").replace("J0", "J"))}</text></g>`;
+  }).join("");
   el.innerHTML = `<svg class="matrix-svg" viewBox="0 0 ${W} ${H}" role="img"
       aria-label="${esc(I18N[lang].matrixTitle)}">
     <rect x="${L}" y="${T}" width="${midX - L}" height="${midY - T}" fill="rgba(157,255,87,.07)"/>
