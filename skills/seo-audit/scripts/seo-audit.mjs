@@ -2,9 +2,9 @@
 // seo-audit CLI — zero dependencies, Node >= 18
 // Usage: node bin/seo-audit.mjs <url> [--lang en|zh] [--json] [--md] [--fix-plan] [--rendered metrics.json]
 import { lookup } from "node:dns/promises";
-import { auditUrl, isPrivateIp } from "../src/fetch-audit.js";
-import { gradeLabel } from "../src/audit-core.js";
-import { mergeRenderedMetrics } from "../src/health.js";
+import { auditUrl, isPrivateIp } from "./fetch-audit.js";
+import { gradeLabel } from "./audit-core.js";
+import { mergeRenderedMetrics } from "./health.js";
 import { readFileSync } from "node:fs";
 
 const args = process.argv.slice(2);

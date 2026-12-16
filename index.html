@@ -42,6 +42,12 @@
           <button id="run-btn" type="submit" data-i18n="run">Run audit</button>
         </div>
       </form>
+      <p class="example-row"><button id="example-btn" type="button" data-i18n="exampleBtn">No site handy? See an example report (example.com)</button></p>
+      <ol id="progress-steps" class="progress-steps" hidden>
+        <li data-step="fetch"><span data-i18n="stepFetch">Fetching the page</span></li>
+        <li data-step="check"><span data-i18n="stepCheck">Running the checks</span></li>
+        <li data-step="plan"><span data-i18n="stepPlan">Sorting what to fix first</span></li>
+      </ol>
       <p class="hint" data-i18n="hint">Single-page check: SEO (26 checks) + design signals from HTML/CSS + site type + monetization gate, for the one URL you paste. Design here is a static estimate, not a render; run the deep-render CLI for real 390px/1440px measurements and import its JSON below. Nothing is stored.</p>
       <p id="status" class="status" role="status" aria-live="polite"></p>
     </div>
@@ -81,8 +87,14 @@
         <p class="grade" id="grade"></p>
         <p class="audited-url" id="audited-url"></p>
         <p class="fetch-note" id="fetch-note"></p>
+        <p id="compare-line" class="compare-line" hidden></p>
+        <div class="result-actions">
         <button id="copy-btn" type="button" data-i18n="copy">Copy report</button>
         <button id="fixprompt-btn" type="button" data-i18n="fixPrompt">Copy AI fix prompt</button>
+        <button id="share-btn" type="button" data-i18n="shareLink">Copy result link</button>
+        <button id="download-md-btn" type="button" data-i18n="downloadMd">Download report (Markdown)</button>
+        <button id="download-json-btn" type="button" data-i18n="downloadJson">Download data (JSON)</button>
+        </div>
       </div>
     </div>
 
@@ -118,6 +130,7 @@
     <div id="design-checks"></div>
 
     <h2 data-i18n="moneyTitle">Monetization</h2>
+    <p class="design-note" data-i18n="moneyDisclosure">This report contains no affiliate links of ours. Monetization paths below are judgement from page signals, shown with their reasoning; if tool recommendations with affiliate links ever appear, they are labelled as such and scores are never adjusted for commission.</p>
     <div id="monetization"></div>
 
     <h2 data-i18n="trafficTitle">Traffic readiness (not traffic numbers)</h2>
@@ -145,7 +158,15 @@
   <div class="how-grid">
   <section class="how">
     <h2 data-i18n="howTitle">How the score works</h2>
+    <div id="weight-chart" class="weight-chart" role="img" aria-label="Dimension weights: crawlable 30, structure 25, performance 20, trust 15, AI search 10">
+      <div class="dim-row"><span class="dim-name" data-i18n="dimCrawl">Crawlable &amp; indexable</span><span class="dim-score">30</span><div class="dim-bar"><div class="dim-fill" style="width:100%"></div></div></div>
+      <div class="dim-row"><span class="dim-name" data-i18n="dimStructure">Page structure &amp; content</span><span class="dim-score">25</span><div class="dim-bar"><div class="dim-fill" style="width:83%"></div></div></div>
+      <div class="dim-row"><span class="dim-name" data-i18n="dimPerf">Performance &amp; mobile</span><span class="dim-score">20</span><div class="dim-bar"><div class="dim-fill" style="width:67%"></div></div></div>
+      <div class="dim-row"><span class="dim-name" data-i18n="dimTrust">Structured data &amp; trust</span><span class="dim-score">15</span><div class="dim-bar"><div class="dim-fill" style="width:50%"></div></div></div>
+      <div class="dim-row"><span class="dim-name" data-i18n="dimAi">AI search &amp; social readiness</span><span class="dim-score">10</span><div class="dim-bar"><div class="dim-fill" style="width:33%"></div></div></div>
+    </div>
     <p data-i18n="howBody">SEO: 26 scored checks (+2 info-only) in five dimensions — crawlable &amp; indexable 30, page structure &amp; content 25, performance &amp; mobile 20, structured data &amp; trust 15, AI search &amp; social readiness 10 — plus fatal-error hard caps (HTTP 4xx/5xx or noindex caps at 30; a WAF block, 401/403/429, returns no score). Pass earns full points, warn half, fail zero. Anything we cannot verify on the fetch path is excluded and labelled, never silently scored. The same engine runs in the open-source CLI and agent skill on GitHub.</p>
+    <p data-i18n="perfNote">About the performance dimension: it looks at HTML fetch time, HTML size, mixed content and the viewport tag. It does not measure real-user experience metrics such as LCP or CLS — pair this check with PageSpeed Insights for those numbers.</p>
   </section>
   <section class="how">
     <h2 data-i18n="missTitle">What site owners usually miss</h2>
@@ -159,6 +180,7 @@
   <span>SITE·HEALTH</span>
   <span data-i18n="footer">Open source (MIT). Scores are a diagnostic, not a ranking guarantee.</span>
   <a href="privacy.html">Privacy · 隱私</a>
+  <a href="https://github.com/lalawgwg99/seo-audit-skill/issues" rel="noopener" data-i18n="feedback">Feedback · 意見回饋</a>
   <a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a>
 </footer>
 

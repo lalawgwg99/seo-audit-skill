@@ -17,7 +17,7 @@ readiness 20) — the same numbers the live checker returns.*
 🌐 Web checker: https://seo-audit-skill.pages.dev ·
 mirror: https://lalawgwg99.github.io/seo-audit-skill/
 
-繁體中文摘要在下方。
+繁體中文完整版：[README.zh-TW.md](README.zh-TW.md)（摘要也在下方）。
 
 ## Install the agent skill
 
@@ -25,9 +25,12 @@ mirror: https://lalawgwg99.github.io/seo-audit-skill/
 npx skills add lalawgwg99/seo-audit-skill --skill seo-audit
 ```
 
-Works with agents that read `SKILL.md` (Claude Code, Codex, Cursor,
-Gemini CLI, Muse, …). Or copy `skills/seo-audit/` into your agent's
-skills folder manually.
+Format-compatible with agents that read `SKILL.md` (Claude Code,
+Codex, Cursor, Gemini CLI, Muse, …). Honest status: the engine and
+CLI are tested here on every change; each agent host above is
+format-compatible but not yet verified end-to-end by us — if you run
+it in one, an issue report either way is welcome. Or copy
+`skills/seo-audit/` into your agent's skills folder manually.
 
 Then ask your agent: *"Audit the SEO of https://example.com and tell me
 what to fix first."*
@@ -99,6 +102,11 @@ no score at all instead of a fake low one. AI training-crawler policy
 plus llms.txt are reported info-only. No meta-keywords, keyword-density
 or text-ratio inflation checks.
 
+Performance boundary, stated plainly: the performance dimension
+looks at HTML fetch time, HTML size, mixed content and the viewport
+tag. It does not measure real-user experience metrics such as LCP or
+CLS — pair this checker with PageSpeed Insights for those numbers.
+
 Pass = full points, warn = half, fail = zero. Anything that cannot be
 verified on the fetch path is excluded from scoring and labelled —
 never silently scored. The fix list is sorted by lost points, so the
@@ -149,11 +157,27 @@ content. A well-built site scores in the 90s. Evidence:
 
 ## Monetization
 
-Free diagnosis, paid delivery: contextual affiliate slots that only
-render when the audit found a matching gap (fill in your own links in
-`assets/config.js` — empty slots show nothing), plus a deep-audit
-request flow. Plan, disclosure rules and 30-day validation criteria:
-[docs/monetization.md](docs/monetization.md).
+Disclosure, plainly: the live checker currently contains no
+affiliate links of ours — every recommendation slot in
+`assets/config.js` is empty, and empty slots render nothing. The
+monetization paths in a report are judgement from page signals, shown
+with their reasoning, not measured fact. If affiliate links are ever
+filled in, they render only next to a matching gap, labelled, and
+scores are never adjusted for commission.
+
+Free diagnosis, paid delivery: contextual affiliate slots (above),
+plus a deep-audit request flow. Plan, disclosure rules and 30-day
+validation criteria: [docs/monetization.md](docs/monetization.md).
+
+## Catch regressions in CI
+
+[`templates/github-actions/seo-audit.yml`](templates/github-actions/seo-audit.yml)
+is a ready-to-copy GitHub Actions workflow for your own site repo:
+copy it to `.github/workflows/seo-audit.yml`, and every successful
+deployment (or a manual run with a URL) gets audited; CI fails if the
+score drops below the threshold or a fatal cap is hit — the classic
+"deploy accidentally shipped noindex / blocked Googlebot / broke the
+page" accidents get caught before users do.
 
 ## Tests
 
@@ -170,7 +194,7 @@ P0/P1/P2 施工單、站型與分潤閘門建議。SEO 與設計量測附檢查�
 網頁版設計
 檢查是 HTML/CSS 靜態估計（明標示）；要 390px/1440px 實測，跑
 `node bin/design-deep.mjs <網址>` 用本機 Chrome 量測再匯入報告。
-流量不猜：沒有 GA/Search Console 授權看不到真流量，只審流量承接體質。報告支援英文與繁體中文；中文標題與描述
+流量不猜：沒有 GA/Search Console 授權看不到真流量，只審流量承接體質。效能維度看 HTML 抓取時間與大小，不含 LCP／CLS 實際體驗指標，請搭配 PageSpeed Insights。變現揭露：目前沒有放我們自己的推廣連結，變現路徑是判斷建議、附判斷依據。報告支援英文與繁體中文；中文標題與描述
 用加權長度判斷，不拿英文標準硬套。無法驗證的項目排除計分並明示，
 不灌水、不猜測。安裝：`npx skills add lalawgwg99/seo-audit-skill
 --skill seo-audit`。變現規劃見

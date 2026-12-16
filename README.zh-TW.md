@@ -1,0 +1,168 @@
+# 網站健檢 — SEO 檢測 Skill + 網頁檢測器
+
+**貼上網址，看先改哪裡最有用：SEO 分數、設計訊號、站型、
+變現閘門，還有 P0/P1/P2 施工單——同一個引擎，三個入口：
+AI agent skill、零依賴 CLI、網頁檢測器。** SEO 與設計量測附檢查
+證據；站型與變現是依頁面訊號的判斷建議，附判斷依據，不寫成
+檢測事實。
+
+![網站健檢首頁（桌機）：貼網址、四個步驟](evidence/web-1440-health.png)
+
+![範例報告卡：example.com 得分 55/100，附各維度條](assets/share-report-example.png)
+
+*上圖是 example.com 的真實報告卡（SEO 55、設計 70、流量承接
+20），和線上檢測器回傳的數字相同。*
+
+🌐 網頁檢測器：https://seo-audit-skill.pages.dev ·
+鏡像：https://lalawgwg99.github.io/seo-audit-skill/
+
+English version: [README.md](README.md)
+
+## 安裝 agent skill
+
+```bash
+npx skills add lalawgwg99/seo-audit-skill --skill seo-audit
+```
+
+格式相容於會讀 `SKILL.md` 的 agent（Claude Code、Codex、Cursor、
+Gemini CLI、Muse 等）。老實說：引擎與 CLI 每次改版都在這裡
+跑測試；上面每個 agent 宿主是格式相容、尚未由我們逐一實測，
+你在哪個裡面跑過，歡迎開 issue 回報結果。也可以手動把
+`skills/seo-audit/` 複製到你的 agent skills 資料夾。
+
+裝好後跟你的 agent 說：「檢測 https://example.com 的 SEO，
+告訴我先改哪裡。」
+
+## 直接用 CLI
+
+檢測 CLI 需要 Node.js ≥ 18，零依賴、不用安裝。深度渲染 CLI
+（`bin/design-deep.mjs`）另外需要 Node.js ≥ 22 與本機
+Chrome/Chromium：
+
+```bash
+git clone https://github.com/lalawgwg99/seo-audit-skill.git
+cd seo-audit-skill
+node bin/seo-audit.mjs https://example.com --zh     # 繁體中文報告
+node bin/seo-audit.mjs https://example.com          # English report
+node bin/seo-audit.mjs https://example.com --md     # Markdown
+node bin/seo-audit.mjs https://example.com --json   # audit.json
+node bin/seo-audit.mjs https://example.com --fix-plan  # P0/P1/P2 施工單 + AI 修復提示
+node bin/design-deep.mjs https://example.com           # 深度渲染：390px/1440px 截圖 + metrics.json
+node bin/seo-audit.mjs https://example.com --rendered design-deep-out/metrics.json
+```
+
+## 全站健檢層
+
+除了 SEO 分數，每份報告還包含：
+
+- **體質判定 + 先改這三件**——白話講：先止血、先修、還是值得
+  繼續投入。
+- **P0/P1/P2 施工單**——SEO 與設計問題合併，依「影響 ÷ 預估
+  工時」排序，每項附證據、修法、工時與驗證方式。網頁版可一鍵
+  複製成貼給 AI 編輯器的規格包。
+- **設計訊號**——字級、行高、響應式斷點、觸控目標宣告、固定
+  寬度溢出風險、對比組合、首屏價值。網頁版是讀 HTML/CSS 的
+  **靜態估計**（明標示，絕不假裝渲染過）。要真實量測，跑
+  `bin/design-deep.mjs` 用你本機的 headless Chrome 量 390px 與
+  1440px、存截圖、產 `metrics.json` 再匯入網頁報告。風格檢核
+  （框中框、AI 模板味）可開關，永遠不進硬分數。
+- **站型 + 變現閘門**——工具／內容／電商／占卜／旅遊／其他，
+  追蹤偵測（GA4/GTM/AdSense/Cloudflare Web Analytics/分潤，
+  含同源 JS 注入的標籤），以及附版位規則的變現路徑——但只有
+  過閘門才給。沒過門檻，報告會說先補基本功、不顯示變現路徑。
+  佣金數字永遠不寫死。
+- **流量承接體質，不是流量猜測**——沒有你的 GA/Search Console
+  授權，誰都看不到真實流量，所以報告改審網站能不能接住並
+  量測流量。
+
+## 檢查什麼（SEO）
+
+26 項計分檢查（另 2 項僅供參考），五個維度，每項附查到的證據：
+
+| 維度 | 權重 | 檢查項目 |
+|---|---|---|
+| 可抓取與可索引 | 30 | HTTPS、HTTP 狀態、重導向鏈、canonical、robots meta、robots.txt、XML sitemap |
+| 頁面結構與內容 | 25 | 標題、meta description、H1、標題階層、靜態內容深度、內部連結 |
+| 效能與行動體驗 | 20 | HTML 抓取時間、HTML 大小、混合內容、viewport |
+| 結構化資料與信任 | 15 | JSON-LD 有效性、html lang、圖片 alt 覆蓋、語意地標 |
+| AI 搜尋與社群就緒 | 10 | Open Graph、og:image、Twitter card、AI 搜尋爬蟲未被擋、JSON-LD 與可見文字一致 |
+
+致命錯誤封頂總分（HTTP 4xx/5xx 或 noindex → 30、robots 擋
+Googlebot → 35、無 HTTPS → 50、CSR 空殼 → 60）；例外是被
+WAF/機器人防護擋下（401/403/429），那會不給分，而不是給一個
+假的低分。AI 訓練爬蟲政策與 llms.txt 僅供參考。不查 meta
+keywords、關鍵字密度、文字比例這類灌水項目。
+
+效能邊界講清楚：效能維度看的是 HTML 抓取時間、HTML 大小、
+混合內容與 viewport 設定，不量 LCP、CLS 這類真實使用者體驗
+指標——要看那些數字，請搭配 PageSpeed Insights。
+
+通過拿滿分、警告拿一半、失敗零分。抓取路徑無法驗證的項目
+排除計分並標示，絕不偷偷給分。施工單依遺失分數排序，第一項
+就是最值得先修的。完整公式：[docs/architecture.md](docs/architecture.md)。
+
+範例（真實檢測，2026-12-12）：`example.com` 得 **55/100**——
+沒有 meta description、沒有 Open Graph、沒有 JSON-LD、沒有
+sitemap、內容單薄。做得好的網站會在 90 分以上。證據：
+[evidence/](evidence/)。
+
+## 為什麼再做一個 SEO 檢測器？
+
+- **確定性，不是感覺。** Lighthouse 的 SEO 類別很淺；純 LLM 的
+  檢測 skill 產出流暢但無法重現的報告。這個引擎是純程式：
+  同一頁進、同分出，每個宣稱都綁一個抓到的值。
+- **一個引擎到處跑。** skill、CLI、網頁與 Cloudflare 後端共用
+  `src/audit-core.js`，抓到同一頁、同樣量測，就給同樣的分。
+  但抓取路徑不同：走 CORS 代理備援時，載入時間與重導向次數
+  量不到，那些檢查標 `unknown` 排除，總分可能不同——報告會
+  講排除幾項；被 WAF 擋下（401/403/429）在任何入口都不給分。
+- **agent 原生修復迴圈。** `--fix-plan` 產出依技術棧
+  （WordPress/Next.js/Astro/Nuxt/Shopify…）調整的施工單，加上
+  可複製貼上的 AI 修復提示；GitHub Actions 範本能在部署不小心
+  上了 noindex 或擋了 Googlebot 時讓 CI 失敗。
+- **對限制誠實。** 載入時間明標是粗略抓取量測，JS 渲染空殼在
+  skill 裡會指出，無法驗證的檢查排除而不是用猜的。
+- **CJK 友善。** 中日韓標題與描述用加權長度判斷，不拿拉丁字元
+  數硬套；報告有英文與繁體中文。
+- **可安全託管。** 後端擋內網/localhost/metadata 目標，限制
+  重導向、時間與回應大小（[docs/architecture.md](docs/architecture.md)）。
+
+## 自己部署一個檢測器
+
+- **Cloudflare Pages**（推薦）：連上這個 repo，不用 build 指令，
+  輸出目錄 `/`。`functions/api/audit.js` 讓頁面有真正的伺服器端
+  抓取。
+- **GitHub Pages**：在 `main` / 根目錄啟用 Pages。靜態版會呼叫
+  上面的公開 Pages 後端，最後手段是公開 CORS 代理（那時載入
+  時間排除計分，頁面會明說）。
+
+## 變現
+
+揭露講清楚：線上檢測器目前沒有放我們自己的推廣連結——
+`assets/config.js` 裡每個推薦欄位都是空的，空欄位什麼都不
+顯示。報告裡的變現路徑是依頁面訊號的判斷建議，附判斷依據，
+不是量測事實。如果之後填入推廣連結，只會出現在對應缺口旁、
+清楚標示，分數絕不因佣金調整。
+
+免費診斷、付費交付：情境式推廣欄位（同上），加上深度審查
+申請流程。計畫、揭露規則與 30 天驗證判準：
+[docs/monetization.md](docs/monetization.md)。
+
+## 在 CI 抓退步
+
+[`templates/github-actions/seo-audit.yml`](templates/github-actions/seo-audit.yml)
+是給你自己網站 repo 的 GitHub Actions 範本：複製到
+`.github/workflows/seo-audit.yml`，每次部署成功（或手動輸入
+網址）就自動檢測；分數低於門檻或踩到致命封頂，CI 就失敗——
+「部署不小心上了 noindex／擋了 Googlebot／把頁面弄壞」這類
+事故，在使用者發現前先被抓到。
+
+## 測試
+
+```bash
+npm test
+```
+
+## License
+
+MIT

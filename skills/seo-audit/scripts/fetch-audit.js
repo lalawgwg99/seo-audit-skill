@@ -14,6 +14,13 @@ const MAX_BYTES = 2_000_000;
 const TIMEOUT_MS = 12_000;
 const UA = "seo-audit-skill/1.0 (+https://github.com/lalawgwg99/seo-audit-skill)";
 
+// Coded errors so the web UI can show a plain-language message per failure
+// kind (invalid / blocked / timeout / unreachable / not-html) in both
+// languages instead of a raw English exception.
+export class AuditError extends Error {
+  constructor(code, message) { super(message); this.code = code; }
+}
+
 export function isPrivateIp(ip) {
   if (!ip) return true;
   const v4 = ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
@@ -24,27 +31,41 @@ export function isPrivateIp(ip) {
     if (a === 192 && b === 168) return true;
     if (a === 169 && b === 254) return true; // link-local incl. cloud metadata
     if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
+    if (a === 192 && b === 0) return true; // 192.0.0.0/24 protocol assignments
+    if (a === 192 && b === 88) return true; // 6to4 relay (deprecated)
     if (a >= 224) return true; // multicast / reserved
     return false;
   }
   const lower = ip.toLowerCase().replace(/^\[|\]$/g, "");
   if (lower === "::1" || lower === "::") return true;
   if (lower.startsWith("fe80:") || lower.startsWith("fc") || lower.startsWith("fd")) return true;
-  if (lower.startsWith("::ffff:")) return isPrivateIp(lower.slice(7));
+  if (lower.startsWith("::ffff:")) {
+    const rest = lower.slice(7);
+    if (rest.includes(".")) return isPrivateIp(rest);
+    // Hex form, e.g. ::ffff:7f00:1 == 127.0.0.1 (URL parsers normalise to this)
+    const parts = rest.split(":");
+    if (parts.length === 2) {
+      const hi = parseInt(parts[0], 16), lo = parseInt(parts[1], 16);
+      if (Number.isFinite(hi) && Number.isFinite(lo)) {
+        return isPrivateIp(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
+      }
+    }
+    return true;
+  }
   return false;
 }
 
 export function validateUrl(raw) {
   let u;
-  try { u = new URL(raw); } catch { throw new Error("Invalid URL"); }
-  if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error("Only http/https URLs are allowed");
-  if (u.username || u.password) throw new Error("URLs with credentials are not allowed");
+  try { u = new URL(raw); } catch { throw new AuditError("invalid-url", "Invalid URL"); }
+  if (u.protocol !== "http:" && u.protocol !== "https:") throw new AuditError("blocked-url", "Only http/https URLs are allowed");
+  if (u.username || u.password) throw new AuditError("blocked-url", "URLs with credentials are not allowed");
   const host = u.hostname.toLowerCase();
   if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) {
-    throw new Error("Local hostnames are not allowed");
+    throw new AuditError("blocked-url", "Local hostnames are not allowed");
   }
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":")) {
-    if (isPrivateIp(host)) throw new Error("Private or reserved IP addresses are not allowed");
+    if (isPrivateIp(host)) throw new AuditError("blocked-url", "Private or reserved IP addresses are not allowed");
   }
   return u;
 }
@@ -76,14 +97,22 @@ export async function fetchPage(rawUrl, { resolveCheck } = {}) {
   const started = Date.now();
   for (;;) {
     if (resolveCheck) await resolveCheck(url.hostname);
-    const resp = await fetch(url.toString(), {
-      redirect: "manual",
-      headers: { "user-agent": UA, accept: "text/html,application/xhtml+xml" },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
+    let resp;
+    try {
+      resp = await fetch(url.toString(), {
+        redirect: "manual",
+        headers: { "user-agent": UA, accept: "text/html,application/xhtml+xml" },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+    } catch (err) {
+      if (err?.name === "TimeoutError" || err?.name === "AbortError") {
+        throw new AuditError("timeout", `Timed out after ${TIMEOUT_MS / 1000}s fetching the page`);
+      }
+      throw new AuditError("unreachable", "Could not reach that site (DNS or connection failed)");
+    }
     if (resp.status >= 300 && resp.status < 400 && resp.headers.get("location")) {
       redirectCount++;
-      if (redirectCount > MAX_REDIRECTS) throw new Error(`Too many redirects (>${MAX_REDIRECTS})`);
+      if (redirectCount > MAX_REDIRECTS) throw new AuditError("unreachable", `Too many redirects (>${MAX_REDIRECTS})`);
       url = validateUrl(new URL(resp.headers.get("location"), url).toString());
       continue;
     }
@@ -102,13 +131,20 @@ export async function fetchPage(rawUrl, { resolveCheck } = {}) {
 // this UA; it exists). Returns { text } | { absent: true } | { error }.
 async function fetchText(url, resolveCheck) {
   try {
-    const u = validateUrl(url);
-    if (resolveCheck) await resolveCheck(u.hostname);
-    const resp = await fetch(u.toString(), {
-      redirect: "follow",
-      headers: { "user-agent": UA },
-      signal: AbortSignal.timeout(8000),
-    });
+    let u = validateUrl(url);
+    let resp;
+    for (let hop = 0; ; hop++) {
+      if (resolveCheck) await resolveCheck(u.hostname);
+      resp = await fetch(u.toString(), {
+        redirect: "manual",
+        headers: { "user-agent": UA },
+        signal: AbortSignal.timeout(8000),
+      });
+      const loc = resp.headers.get("location");
+      if (resp.status < 300 || resp.status >= 400 || !loc) break;
+      if (hop >= MAX_REDIRECTS) return { error: "too many redirects" };
+      u = validateUrl(new URL(loc, u).toString()); // re-validate every hop
+    }
     if (resp.status === 404 || resp.status === 410) return { absent: true };
     if (!resp.ok) return { error: `HTTP ${resp.status}` };
     const { text } = await readCapped(resp, 512_000);
@@ -118,6 +154,17 @@ async function fetchText(url, resolveCheck) {
 
 export async function auditUrl(rawUrl, opts = {}) {
   const page = await fetchPage(rawUrl, opts);
+  // A PDF/image/download URL is not a web page: say so plainly instead of
+  // scoring binary bytes as a broken page. Trust the body over a wrong
+  // content-type header when the body clearly is HTML.
+  const ct = (page.contentType || "").toLowerCase();
+  const bodyIsHtml = /<!doctype html|<html[\s>]/i.test(page.html.slice(0, 1024));
+  if (!bodyIsHtml && /^(application\/(pdf|zip|octet-stream|msword|vnd\.)|image\/|video\/|audio\/|font\/)/.test(ct)) {
+    throw new AuditError("not-html", `That URL is a ${ct.split(";")[0]} file, not a web page`);
+  }
+  if (!page.html.trim()) {
+    throw new AuditError("unreachable", "That URL returned an empty response");
+  }
   const origin = new URL(page.finalUrl).origin;
   const robotsRes = await fetchText(`${origin}/robots.txt`, opts.resolveCheck);
   // SPA fallbacks answer /robots.txt with index.html and HTTP 200; that

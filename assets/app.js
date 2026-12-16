@@ -45,6 +45,22 @@ const I18N = {
     proxyNote: "Fetched through a public CORS proxy (static hosting has no backend), so load time and redirect count could not be measured and were excluded from scoring.",
     apiNote: "Fetched directly by the audit backend.",
     unknownNote: (n) => `${n} check(s) could not be verified and were excluded from scoring.`,
+    exampleBtn: "No site handy? See an example report (example.com)",
+    stepFetch: "Fetching the page", stepCheck: "Running the checks", stepPlan: "Sorting what to fix first",
+    shareLink: "Copy result link", downloadMd: "Download report (Markdown)", downloadJson: "Download data (JSON)",
+    feedback: "Feedback",
+    dimCrawl: "Crawlable & indexable", dimStructure: "Page structure & content",
+    dimPerf: "Performance & mobile", dimTrust: "Structured data & trust", dimAi: "AI search & social readiness",
+    perfNote: "About the performance dimension: it looks at HTML fetch time, HTML size, mixed content and the viewport tag. It does not measure real-user experience metrics such as LCP or CLS — pair this check with PageSpeed Insights for those numbers.",
+    moneyDisclosure: "This report contains no affiliate links of ours. Monetization paths below are judgement from page signals, shown with their reasoning; if tool recommendations with affiliate links ever appear, they are labelled as such and scores are never adjusted for commission.",
+    compareLine: (prev, now, date) => `Last time (${date}): ${prev} → this time: ${now}`,
+    notFoundNote: "This URL returned 404 (page not found), so the score is capped at 30. Check the address, or audit a page that exists.",
+    errInvalid: "That does not look like a valid URL. Check for typos and try again, e.g. example.com.",
+    errBlocked: "That address cannot be audited here (local, private or non-web addresses are blocked for safety). Paste a public website URL.",
+    errTimeout: "The site took too long to respond (over 12 seconds), so the audit stopped. Try again, or check whether the site is up.",
+    errNotHtml: "That link points to a file (PDF, image or download), not a web page. Paste the address of a web page instead.",
+    errRate: "Too many audits from this address. Wait a minute and try again.",
+    errUnreachable: "Could not reach that site — the address may be wrong or the site may be down. Check it opens in your browser, then try again.",
   },
   zh: {
     kicker: "免費網站全站健檢", h1: "先改哪裡最有用？",
@@ -88,11 +104,28 @@ const I18N = {
     proxyNote: "經公開 CORS 代理抓取（靜態託管沒有後端），載入時間與重導向次數無法量測，已排除計分。",
     apiNote: "由審查後端直接抓取。",
     unknownNote: (n) => `${n} 項檢查無法驗證，已排除計分。`,
+    exampleBtn: "手邊沒網站？先看範例報告（example.com）",
+    stepFetch: "抓取頁面", stepCheck: "逐項檢查", stepPlan: "整理先改哪幾件",
+    shareLink: "複製結果連結", downloadMd: "下載報告（Markdown）", downloadJson: "下載資料（JSON）",
+    feedback: "意見回饋",
+    dimCrawl: "可抓取與可索引", dimStructure: "頁面結構與內容",
+    dimPerf: "效能與行動體驗", dimTrust: "結構化資料與信任", dimAi: "AI 搜尋與社群就緒",
+    perfNote: "效能這一維看的是：HTML 抓取時間、HTML 大小、混合內容（http 資源）、viewport 設定。它不量 LCP、CLS 這類真實使用者體驗指標——要看那些數字，請搭配 PageSpeed Insights 一起用。",
+    moneyDisclosure: "這份報告沒有放我們自己的推廣連結。下面的變現路徑是依頁面訊號做的判斷建議，附判斷依據；如果之後出現帶推廣連結的工具推薦，會清楚標示，分數絕不因佣金調整。",
+    compareLine: (prev, now, date) => `上次（${date}）：${prev} 分 → 這次：${now} 分`,
+    notFoundNote: "這個網址回 404（找不到頁面），所以分數封頂 30。確認網址有沒有打錯，或改檢測一個存在的頁面。",
+    errInvalid: "這看起來不像正確的網址，檢查一下有沒有打錯再試，例如 example.com。",
+    errBlocked: "這個位址不能在這裡檢測（本機、內網或非網頁位址為了安全會擋下）。請貼公開網站的網址。",
+    errTimeout: "網站回應太久（超過 12 秒），檢測先停了。稍後再試，或確認網站是不是掛了。",
+    errNotHtml: "這個連結是檔案（PDF、圖片或下載檔），不是網頁。請改貼網頁的網址。",
+    errRate: "這個位址檢測太頻繁了，等一分鐘再試。",
+    errUnreachable: "連不到這個網站——網址可能打錯，或網站目前掛了。先確認瀏覽器打得開，再試一次。",
   },
 };
 
 let lang = (navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en";
 let lastReport = null;
+let compareInfo = null; // { prev, date } from localStorage, set once per audit
 const $ = (id) => document.getElementById(id);
 
 function applyLang() {
@@ -139,11 +172,18 @@ async function auditViaApi(url) {
   for (const base of API_ENDPOINTS) {
     try {
       const resp = await fetch(`${base}?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(30000) });
-      if (!resp.ok) throw new Error(`api ${resp.status}`);
-      const data = await resp.json();
-      if (data.error) throw new Error(data.error);
+      const data = await resp.json().catch(() => null);
+      if (!resp.ok || data?.error) {
+        const err = new Error(data?.error || `api ${resp.status}`);
+        // A coded error is a verdict about the target URL (invalid,
+        // blocked, timeout, not a page…), not an API outage: surface it
+        // as-is and never retry through the CORS proxy, which would
+        // bypass the backend's SSRF guards.
+        if (data?.code) err.code = data.code;
+        throw err;
+      }
       return { report: data, viaProxy: false };
-    } catch (err) { lastErr = err; }
+    } catch (err) { if (err.code) throw err; lastErr = err; }
   }
   throw lastErr || new Error("api unavailable");
 }
@@ -219,6 +259,12 @@ function render(report) {
     report.caps.map((c) => `${c.reason} → max ${c.limit}`).join("; "));
   if (report.unknownCount) notes.push(I18N[lang].unknownNote(report.unknownCount));
   if (report.scope?.note) notes.push(report.scope.note[lang]);
+  if (report.status === 404) notes.push(I18N[lang].notFoundNote);
+  const cmp = $("compare-line");
+  if (compareInfo && report.score !== null) {
+    cmp.hidden = false;
+    cmp.textContent = I18N[lang].compareLine(compareInfo.prev, report.score, compareInfo.date);
+  } else cmp.hidden = true;
   $("fetch-note").textContent = notes.join(" ");
 
   $("dimensions").innerHTML = report.dimensions.map((d) => `
@@ -371,6 +417,86 @@ $("copy-btn").addEventListener("click", async () => {
   setTimeout(() => { $("copy-btn").textContent = I18N[lang].copy; }, 2000);
 });
 
+const ERROR_KEY = {
+  "invalid-url": "errInvalid", "blocked-url": "errBlocked", "timeout": "errTimeout",
+  "not-html": "errNotHtml", "rate-limited": "errRate", "unreachable": "errUnreachable",
+};
+
+function setProgress(step) {
+  const box = $("progress-steps");
+  box.hidden = step === null;
+  if (step === null) return;
+  const order = ["fetch", "check", "plan"];
+  box.querySelectorAll("li").forEach((li) => {
+    const i = order.indexOf(li.dataset.step);
+    li.dataset.state = i < step ? "done" : i === step ? "active" : "todo";
+  });
+}
+
+// Before/after: remember the last score per URL in this browser only
+// (localStorage, never sent anywhere) so a re-check shows the movement.
+function rememberScore(report) {
+  compareInfo = null;
+  if (report.score === null || !report.finalUrl) return;
+  const key = `site-health:last:${report.finalUrl}`;
+  try {
+    const prev = JSON.parse(localStorage.getItem(key) || "null");
+    if (prev && typeof prev.score === "number") {
+      compareInfo = { prev: prev.score, date: new Date(prev.at).toLocaleDateString(lang === "zh" ? "zh-TW" : "en") };
+    }
+    localStorage.setItem(key, JSON.stringify({ score: report.score, at: Date.now() }));
+  } catch { /* private mode etc. — comparison is optional */ }
+}
+
+$("example-btn").addEventListener("click", () => {
+  $("url-input").value = "example.com";
+  $("audit-form").requestSubmit();
+});
+
+$("share-btn").addEventListener("click", async () => {
+  if (!lastReport) return;
+  const link = `${location.origin}${location.pathname}?url=${encodeURIComponent(lastReport.finalUrl)}`;
+  await navigator.clipboard.writeText(link);
+  $("share-btn").textContent = I18N[lang].copied;
+  setTimeout(() => { $("share-btn").textContent = I18N[lang].shareLink; }, 2000);
+});
+
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+function reportMarkdown(r) {
+  const lines = [
+    `# Site Health Check — ${r.finalUrl}`,
+    "",
+    `SEO score: ${r.score ?? "—"}/100 (${r.grade}) · Design: ${r.design?.score ?? "—"}/100 · Traffic readiness: ${r.trafficReadiness?.score ?? "—"}/100`,
+    "",
+    "## Dimension scores",
+    ...r.dimensions.map((d) => `- ${d[lang]}: ${d.score ?? "—"}/100`),
+    "",
+    `## ${I18N[lang].top3Title}`,
+    ...(r.actionPlan?.top3 || []).map((c, i) =>
+      `${i + 1}. [${c.tier}] ${c.title[lang]} — ${evText(c)}\n   ${c.fix[lang]}`),
+    "",
+    `## ${I18N[lang].allChecks}`,
+    ...r.checks.map((c) => `- ${icon[c.status]} ${c.title[lang]} — ${evText(c)}`),
+    "",
+    "Generated by https://seo-audit-skill.pages.dev (single-page check).",
+  ];
+  return lines.join("\n");
+}
+
+$("download-md-btn").addEventListener("click", () => {
+  if (lastReport) download("site-health-report.md", reportMarkdown(lastReport), "text/markdown");
+});
+$("download-json-btn").addEventListener("click", () => {
+  if (lastReport) download("site-health-report.json", JSON.stringify(lastReport, null, 2), "application/json");
+});
+
 $("audit-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   let url = $("url-input").value.trim();
@@ -379,21 +505,30 @@ $("audit-form").addEventListener("submit", async (e) => {
   const btn = $("run-btn");
   btn.disabled = true;
   btn.textContent = I18N[lang].running;
-  $("status").textContent = I18N[lang].fetching;
+  $("status").textContent = "";
+  setProgress(0);
+  const stepTimer = setTimeout(() => setProgress(1), 1200);
   try {
     let outcome;
     try { outcome = await auditViaApi(url); }
-    catch { outcome = await auditViaProxy(url); }
-    $("status").textContent = "";
+    catch (err) {
+      if (err.code) throw err; // verdict about the URL, not an outage
+      outcome = await auditViaProxy(url);
+    }
+    clearTimeout(stepTimer);
+    setProgress(2);
+    rememberScore(outcome.report);
     render(outcome.report);
     // Analytics marker: Cloudflare Web Analytics counts pageviews, so a
     // completed audit pushes a distinct URL (no audited URL is included)
     // that shows up separately from the landing pageview.
     try { history.pushState(null, "", "#audit-complete"); } catch { /* file:// etc. */ }
     $("result").scrollIntoView({ behavior: "smooth", block: "start" });
-  } catch {
-    $("status").textContent = I18N[lang].error;
+  } catch (err) {
+    clearTimeout(stepTimer);
+    $("status").textContent = I18N[lang][ERROR_KEY[err.code] || "error"];
   } finally {
+    setProgress(null);
     btn.disabled = false;
     btn.textContent = I18N[lang].run;
   }

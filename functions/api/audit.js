@@ -2,13 +2,23 @@
 // Same engine as the CLI (SEO + static design signals + site type +
 // monetization gate + P0/P1/P2 action plan). SSRF guards live in
 // src/fetch-audit.js. Abuse guards here: per-IP rate limit (best-effort,
-// per isolate) and a 5-minute public cache so repeat audits of the same
-// URL do not re-fetch the target.
+// per isolate, generous so normal use never trips it) and a 5-minute
+// public cache so repeat audits of the same URL do not re-fetch the target.
+// Errors carry a machine-readable `code` so the web UI can show a
+// plain-language message per failure kind in English or Traditional Chinese.
 import { auditUrl } from "../../src/fetch-audit.js";
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, OPTIONS" };
 const RATE_LIMIT = 30; // audits per IP per minute
 const hits = new Map();
+
+const STATUS_BY_CODE = {
+  "invalid-url": 400,
+  "blocked-url": 400,
+  "not-html": 422,
+  "timeout": 504,
+  "unreachable": 502,
+};
 
 function rateLimited(request) {
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
@@ -28,11 +38,18 @@ export async function onRequestOptions() {
 export async function onRequestGet({ request }) {
   const url = new URL(request.url).searchParams.get("url");
   if (!url) {
-    return Response.json({ error: "Missing ?url= parameter" }, { status: 400, headers: CORS });
+    return Response.json(
+      { error: "Missing ?url= parameter", code: "invalid-url" },
+      { status: 400, headers: CORS },
+    );
   }
   if (rateLimited(request)) {
     return Response.json(
-      { error: "Too many audits from this address. Wait a minute and try again." },
+      {
+        error: "Too many audits from this address. Wait a minute and try again.",
+        errorZh: "這個位址檢測太頻繁了，等一分鐘再試。",
+        code: "rate-limited",
+      },
       { status: 429, headers: { ...CORS, "retry-after": "60" } },
     );
   }
@@ -42,6 +59,10 @@ export async function onRequestGet({ request }) {
       headers: { ...CORS, "cache-control": "public, max-age=300" },
     });
   } catch (err) {
-    return Response.json({ error: String(err?.message || err) }, { status: 422, headers: CORS });
+    const code = err?.code || "unreachable";
+    return Response.json(
+      { error: String(err?.message || err), code },
+      { status: STATUS_BY_CODE[code] || 422, headers: CORS },
+    );
   }
 }

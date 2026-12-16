@@ -17,9 +17,9 @@ import { existsSync, mkdirSync, writeFileSync, mkdtempSync, rmSync } from "node:
 import { tmpdir, homedir } from "node:os";
 import { join } from "node:path";
 import { lookup } from "node:dns/promises";
-import { validateUrl, isPrivateIp } from "../src/fetch-audit.js";
-import { METRICS_SCRIPT, VIEWPORTS } from "../src/render-metrics.js";
-import { analyzeRenderedMetrics, designScore } from "../src/design-signals.js";
+import { validateUrl, isPrivateIp } from "./fetch-audit.js";
+import { METRICS_SCRIPT, VIEWPORTS } from "./render-metrics.js";
+import { analyzeRenderedMetrics, designScore } from "./design-signals.js";
 
 const args = process.argv.slice(2);
 const urlArg = args.find((a) => !a.startsWith("--"));
