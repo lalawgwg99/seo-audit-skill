@@ -22,10 +22,17 @@ All notable changes to this project. Format follows
   for deeper pages of large sections so templates actually repeat.
 - Client PDF via print stylesheet (zero dependencies, free, no
   watermark): three scores, summary, fix plan with job ids.
-- Optional CLI PageSpeed Insights (`--pagespeed [--psi-key KEY]`,
-  key also from `PSI_API_KEY`): measured LCP/CLS/INP with lab vs
-  field (CrUX) labelled; keyless quota exhaustion says a free key is
-  needed instead of inventing numbers. Web checker unchanged.
+- Optional Google checks in the CLI with the user's own free key
+  (`--psi-key` / `GOOGLE_API_KEY`, never written to reports):
+  PageSpeed Insights lab LCP/CLS/INP (`--pagespeed`), CrUX real-user
+  p75 (`--crux`, 404 = too little traffic, stated plainly), Safe
+  Browsing Lookup (`--safe-browsing`, hit = P0 with cleanup/review
+  next steps; free tier is non-commercial only), and SPF/DMARC
+  existence via Google DNS-over-HTTPS (`--dns-checks`, no key).
+  Keyless PageSpeed quota is usually exhausted (429) — the CLI says
+  a free key is needed instead of inventing numbers. README carries
+  the key application steps. Web checker unchanged (static estimate,
+  no embedded key). Search Console/GA4 remain planned, not built.
 - Error states explain what happened and the next step in plain
   language (check the URL, retry, use the CLI/skill, contact email);
   technical detail folded away, no raw codes up front.

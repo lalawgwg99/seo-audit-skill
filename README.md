@@ -58,6 +58,43 @@ node bin/seo-audit.mjs https://example.com --pagespeed  # measured CWV via Googl
 node bin/seo-audit.mjs --compare old.json new.json      # diff two saved JSON reports
 ```
 
+## Optional Google checks (your own free key)
+
+The CLI can add measured data from Google APIs with **your own** key —
+the web checker never embeds anyone's key and stays a static estimate:
+
+```bash
+node bin/seo-audit.mjs https://example.com --pagespeed      # Lighthouse lab + CrUX field
+node bin/seo-audit.mjs https://example.com --crux           # real-user p75 only
+node bin/seo-audit.mjs https://example.com --safe-browsing  # phishing/malware listing
+node bin/seo-audit.mjs https://example.com --dns-checks     # SPF/DMARC via DNS-over-HTTPS (no key)
+```
+
+- **PageSpeed Insights API** (`--pagespeed`): Lighthouse lab LCP/CLS/INP,
+  labelled as lab data. Keyless requests share a tiny quota that is
+  usually exhausted (HTTP 429) — in practice you need a key.
+- **CrUX API** (included with `--pagespeed`, or `--crux`): real Chrome
+  users, last 28 days, p75, labelled separately from lab data. Sites
+  with too little traffic return 404 and the report says so plainly —
+  never scored as zero.
+- **Safe Browsing Lookup API** (`--safe-browsing`): a listing lands in
+  P0 with cleanup + Search Console review next steps. **Free for
+  non-commercial use only**; commercial use requires Google Web Risk.
+- **SPF/DMARC** (`--dns-checks`): existence check via Google
+  DNS-over-HTTPS, no key needed.
+
+Getting a free key (no billing account required for these APIs):
+1. Open Google Cloud Console, create or pick a project.
+2. APIs & Services > Library: enable **PageSpeed Insights API**,
+   **Chrome UX Report API** and **Safe Browsing API**.
+3. APIs & Services > Credentials > Create credentials > API key.
+4. Restrict the key: API restrictions = only those three APIs.
+5. Pass it per run (`--psi-key KEY`) or set `GOOGLE_API_KEY` in your
+   environment. The key is never written into reports or logs.
+
+Planned later (after the 30-day validation): Search Console / GA4
+authorised integration. Not implemented yet — no traffic guessing.
+
 ## Full-site health layer
 
 Beyond the SEO score, every report now includes:

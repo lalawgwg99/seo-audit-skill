@@ -55,6 +55,42 @@ node bin/seo-audit.mjs https://example.com --pagespeed --zh  # Google PageSpeed 
 node bin/seo-audit.mjs --compare old.json new.json --zh      # 兩份 JSON 報告差異
 ```
 
+## 可選 Google 實測（用你自己的免費 key）
+
+CLI 可以用**你自己的** key 加上 Google API 實測數據；網頁版不放
+任何人的 key，維持靜態估計標註：
+
+```bash
+node bin/seo-audit.mjs https://example.com --pagespeed --zh      # Lighthouse 實驗室 + CrUX 真實使用者
+node bin/seo-audit.mjs https://example.com --crux --zh           # 只看真實使用者 p75
+node bin/seo-audit.mjs https://example.com --safe-browsing --zh  # 釣魚／惡意列管查詢
+node bin/seo-audit.mjs https://example.com --dns-checks --zh     # SPF/DMARC（免 key）
+```
+
+- **PageSpeed Insights API**（`--pagespeed`）：Lighthouse 實驗室
+  LCP/CLS/INP，明示實驗室性質。無 key 的共用配額幾乎總是耗盡
+  （回 429），實務上需要 key。
+- **CrUX API**（`--pagespeed` 內含，或 `--crux`）：過去 28 天真實
+  Chrome 使用者 p75，與實驗室數據分開標示。流量太少回 404 時
+  明說「訪客太少、Google 還沒有真實數據」，不當 0 分。
+- **Safe Browsing Lookup API**（`--safe-browsing`）：命中列 P0，
+  附清站＋Search Console 複查申訴下一步。**免費限非商業用途**，
+  將來收費需改用 Google Web Risk。
+- **SPF/DMARC**（`--dns-checks`）：Google DNS-over-HTTPS 查 TXT
+  紀錄存在性，免 key，白話說明信件防偽。
+
+免費 key 申請步驟（這三個 API 不用綁帳單）：
+1. 開 Google Cloud Console，建立或選一個專案。
+2. API 和服務 > 程式庫：啟用 **PageSpeed Insights API**、
+   **Chrome UX Report API**、**Safe Browsing API**。
+3. API 和服務 > 憑證 > 建立憑證 > API 金鑰。
+4. 限制 key 用途：API 限制只勾上面三個 API。
+5. 執行時帶 `--psi-key KEY`，或設環境變數 `GOOGLE_API_KEY`。
+   key 絕不寫進報告或日誌。
+
+規劃中（30 天判準後再做）：Search Console／GA4 授權整合。
+本輪未實作，不猜流量。
+
 ## 全站健檢層
 
 除了 SEO 分數，每份報告還包含：

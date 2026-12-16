@@ -8,6 +8,11 @@ import { gradeLabel } from "./audit-core.js";
 import { mergeRenderedMetrics } from "./health.js";
 import { compareReports } from "./compare.js";
 import { fetchPageSpeed } from "./pagespeed.js";
+import { fetchCrux } from "./crux.js";
+import { fetchSafeBrowsing, safeBrowsingCheck } from "./safebrowsing.js";
+import { checkEmailDns } from "./dns-checks.js";
+import { buildActionPlan } from "./priority.js";
+import { securityScore } from "./security.js";
 import { readFileSync } from "node:fs";
 
 const args = process.argv.slice(2);
@@ -50,7 +55,11 @@ const asCrawl = args.includes("--crawl");
 const asPageSpeed = args.includes("--pagespeed");
 const psiKey = args.includes("--psi-key")
   ? args[args.indexOf("--psi-key") + 1]
-  : (process.env.PSI_API_KEY || process.env.PAGESPEED_API_KEY || null);
+  : (process.env.GOOGLE_API_KEY || process.env.PSI_API_KEY
+    || process.env.PAGESPEED_API_KEY || null);
+const asCrux = args.includes("--crux") || asPageSpeed;
+const asSafeBrowsing = args.includes("--safe-browsing");
+const asDnsChecks = args.includes("--dns-checks");
 const psiStrategy = args.includes("--psi-strategy")
   ? args[args.indexOf("--psi-strategy") + 1] : "mobile";
 const maxPages = args.includes("--max-pages")
@@ -58,7 +67,7 @@ const maxPages = args.includes("--max-pages")
   : 500;
 
 if (!url) {
-  console.error("Usage: seo-audit <url> [--lang en|zh] [--json] [--md] [--fix-plan] [--crawl [--max-pages N]] [--rendered metrics.json] [--pagespeed [--psi-key KEY]]");
+  console.error("Usage: seo-audit <url> [--lang en|zh] [--json] [--md] [--fix-plan] [--crawl [--max-pages N]] [--rendered metrics.json] [--pagespeed] [--crux] [--safe-browsing] [--dns-checks] [--psi-key KEY]");
   console.error("       seo-audit --compare old-report.json new-report.json [--lang en|zh] [--json]");
   process.exit(2);
 }
@@ -95,6 +104,44 @@ try {
       report.pageSpeed = null;
       report.pageSpeedError = err?.message || String(err);
       if (!asJson) console.error(`PageSpeed: ${report.pageSpeedError}`);
+    }
+  }
+  if (asCrux) {
+    try {
+      report.crux = await fetchCrux(report.finalUrl || target,
+        { key: psiKey, formFactor: psiStrategy === "desktop" ? "DESKTOP" : "PHONE" });
+    } catch (err) {
+      report.crux = null;
+      report.cruxError = err?.message || String(err);
+      if (!asJson) console.error(`CrUX: ${report.cruxError}`);
+    }
+  }
+  if (asSafeBrowsing) {
+    try {
+      report.safeBrowsing = await fetchSafeBrowsing(report.finalUrl || target,
+        { key: psiKey });
+      const item = safeBrowsingCheck(report.safeBrowsing);
+      if (item && report.security) {
+        report.security.checks = [...report.security.checks, item];
+        report.security.score = securityScore(report.security.checks);
+        report.actionPlan = buildActionPlan({
+          report, designChecks: report.design?.checks || [],
+          securityChecks: report.security.checks,
+        });
+      }
+    } catch (err) {
+      report.safeBrowsing = null;
+      report.safeBrowsingError = err?.message || String(err);
+      if (!asJson) console.error(`Safe Browsing: ${report.safeBrowsingError}`);
+    }
+  }
+  if (asDnsChecks) {
+    try {
+      report.emailDns = await checkEmailDns(new URL(report.finalUrl || target).hostname);
+    } catch (err) {
+      report.emailDns = null;
+      report.emailDnsError = err?.message || String(err);
+      if (!asJson) console.error(`DNS checks: ${report.emailDnsError}`);
     }
   }
   const renderedPath = args.includes("--rendered") ? args[args.indexOf("--rendered") + 1] : null;
@@ -230,6 +277,23 @@ function healthLines(L) {
   lines.push(`${L === "zh" ? "站型" : "Site type"}: ${report.siteType.label[L]} (${report.siteType.confidence}) · ${L === "zh" ? "設計分數" : "Design score"}: ${report.design.score ?? "—"}/100 (${report.design.mode})`);
   if (report.scope?.note) lines.push(report.scope.note[L]);
   lines.push(...pageSpeedLines(L));
+  if (report.crux) {
+    const c = report.crux;
+    if (c.available) {
+      lines.push(`CrUX ${L === "zh" ? "真實使用者" : "field"} (${c.source}, ${c.formFactor}): LCP ${c.lcpMs ?? "—"}ms · CLS ${c.cls ?? "—"} · INP ${c.inpMs ?? "—"}ms`);
+      lines.push(`  ${c.period[L]}`);
+    } else lines.push(`CrUX: ${c.note[L]}`);
+  }
+  if (report.safeBrowsing) {
+    lines.push(report.safeBrowsing.listed
+      ? (L === "zh" ? "Safe Browsing：被列管（釣魚／惡意）— 見施工單 P0" : "Safe Browsing: LISTED (phishing/malware) — see P0 in the fix plan")
+      : (L === "zh" ? "Safe Browsing：未被列管" : "Safe Browsing: not listed"));
+  }
+  if (report.emailDns) {
+    const d = report.emailDns;
+    lines.push(`SPF: ${d.spf.found ? d.spf.record : (L === "zh" ? "查不到" : "not found")} — ${d.spf.note[L]}`);
+    lines.push(`DMARC: ${d.dmarc.found ? d.dmarc.record : (L === "zh" ? "查不到" : "not found")} — ${d.dmarc.note[L]}`);
+  }
   lines.push(`${L === "zh" ? "流量承接體質" : "Traffic readiness"}: ${report.trafficReadiness.score}/100`);
   if (report.security) {
     lines.push(`${L === "zh" ? "安全分" : "Security score"}: ${report.security.score}/100 — ${report.security.boundary[L]}`);

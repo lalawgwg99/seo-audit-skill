@@ -248,6 +248,10 @@ export const CONSEQUENCES = {
     zh: "敏感檔案外露，裡面的密鑰或設定可能已被人看見。立刻移除並輪替密鑰。",
     en: "Exposed sensitive files may already have leaked secrets. Remove immediately and rotate keys.",
   },
+  "sec-safe-browsing": {
+    zh: "Chrome 會跳整頁紅色警告，客人幾乎全部被嚇跑，搜尋結果也可能被標記。這是最優先處理的一件。",
+    en: "Chrome shows a full-page red warning; nearly every visitor turns back. Fix this before anything else.",
+  },
 };
 
 export function consequenceFor(id) {

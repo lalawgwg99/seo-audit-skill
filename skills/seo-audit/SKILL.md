@@ -45,6 +45,8 @@ Or copy the `skills/seo-audit/` folder into your agent's skills directory.
    node scripts/seo-audit.mjs https://example.com --crawl --max-pages 50 --md
    node scripts/seo-audit.mjs https://example.com --pagespeed   # measured CWV (Google PageSpeed Insights; optional --psi-key / PSI_API_KEY)
    node scripts/seo-audit.mjs --compare old.json new.json       # diff two saved JSON reports
+   node scripts/seo-audit.mjs https://example.com --safe-browsing  # phishing/malware listing (own free key)
+   node scripts/seo-audit.mjs https://example.com --dns-checks     # SPF/DMARC via DNS-over-HTTPS (no key)
    ```
 
 2. Report the verdict, the top-3 fixes, the SEO total + dimension
@@ -53,6 +55,11 @@ Or copy the `skills/seo-audit/` folder into your agent's skills directory.
    evidence values; do not invent numbers the tool did not produce.
    Never present static design signals as rendered measurements, and
    never guess traffic numbers — traffic readiness is not traffic.
+   Google measured data is opt-in CLI only (`--pagespeed` lab + CrUX
+   field, `--safe-browsing`, `--dns-checks` SPF/DMARC) with the user's
+   own free key (`--psi-key` / `GOOGLE_API_KEY`); keyless PageSpeed
+   quota is usually exhausted, so say a free key is needed instead of
+   inventing numbers. Safe Browsing Lookup is non-commercial only.
 3. If the user wants fixes applied and you have access to the site's
    source, fix in priority order, then re-run the audit and report the
    score change.
