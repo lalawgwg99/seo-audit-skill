@@ -702,10 +702,10 @@ function render(report) {
     <ul class="weight-legend">${report.dimensions.map((d) => {
       const lost = d.score === null || d.score === undefined ? null
         : Math.round((100 - d.score) * d.weight / 100 * 10) / 10;
-      return `<li><i class="swatch seg-${d.id}"></i><span>${esc(d[lang])}</span>` +
+      return `<li><i class="swatch seg-${d.id}"></i><span>${esc(d[lang])}` +
         `<span class="dim-weight">${esc(I18N[lang].dimWeight(d.weight))}</span>` +
         (lost > 0 ? `<span class="dim-lost">${esc(I18N[lang].dimLost(lost))}</span>` : "") +
-        `<strong>${d.score ?? "—"}</strong></li>`;
+        `</span><strong>${d.score ?? "—"}</strong></li>`;
     }).join("")}</ul>
   </div><p class="contrib-note">${esc(I18N[lang].contribNote)}</p>`;
   $("dimensions").innerHTML = pieHtml + report.dimensions.map((d) => `

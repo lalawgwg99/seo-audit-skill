@@ -186,7 +186,8 @@ footer a{color:var(--muted);display:inline-flex;align-items:center;min-height:44
 .pie-center-num{fill:var(--ink);font-family:var(--mono);font-size:30px;font-weight:800;text-anchor:middle}
 .pie-center-label{fill:var(--muted);font-size:11px;text-anchor:middle}
 .weight-legend{list-style:none;margin:0;padding:0;display:grid;gap:10px;flex:1;min-width:220px}
-.weight-legend li{display:flex;align-items:center;gap:10px;font-size:15px;min-height:24px}
+.weight-legend li{display:flex;align-items:center;gap:8px 10px;font-size:15px;min-height:24px;flex-wrap:wrap}
+.weight-legend li>span:first-of-type{flex:1 1 150px;line-height:1.45}
 .weight-legend strong{margin-left:auto;font-family:var(--mono)}
 .weight-legend .swatch,.dim-name .swatch{width:14px;height:14px;flex:none;display:inline-block}
 .dim-name .swatch{margin-right:8px;vertical-align:-1px}
