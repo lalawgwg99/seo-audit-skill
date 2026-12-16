@@ -41,8 +41,8 @@ test("moat1: impact x effort matrix chart on result pages", () => {
   const app = read("assets/app.js");
   assert.match(html, /id="matrix-chart"/);
   assert.match(html, /id="crawl-matrix-chart"/);
-  assert.match(app, /影響 × 工時/);
-  assert.match(app, /先做左上角|top-left/);
+  assert.match(app, /先修哪個最划算（圖）/);
+  assert.match(app, /左上角的最划算|Top-left/);
 });
 
 test("moat2: compareReports diffs scores and issues (single page)", () => {

@@ -85,6 +85,11 @@ const I18N = {
     toolTrackPrivacy: "We store only your email, the tracked URL and last scores. Nothing is sent until you click the confirm link; unsubscribe deletes everything immediately.",
     toolApiName: "Public API", toolApiDesc: "Call the checks from your own code: parameters, responses, rate limits, examples.",
     toolApiLink: "Read the API docs",
+    devZone: "For developers",
+    toolDevName: "Webhook, MCP, GitHub Actions",
+    toolDevDesc: "Send results to Slack or your own endpoint (webhook), let an AI call the checks (MCP server), or re-check weekly in CI and open an issue when the score drops (GitHub Actions template). All in the open-source repo.",
+    toolDevLink: "See how, in the API docs",
+    unlockAfterBasic: "Run the basic check first. After you see the score, the whole-site deep check unlocks by sharing.",
     chartSecurity: "Security", securityTitle: "Security check (public info only)",
     securityBoundary: "We only read what the site shows publicly: security headers, page HTML, and whether common sensitive files exist. This is not a hacker test (penetration test); finding nothing does not mean there are no holes.",
     crawlWorstTitle: "Lowest-scoring pages in the sample", crawlIssuesTitle: "Most common issues",
@@ -118,7 +123,7 @@ const I18N = {
     deepCtaBody: "Share the link with a friend who runs a site to unlock the deep check free: a 20-page whole-site sample plus the security check. No sign-up, no verification.",
     deepCtaBtn: "Share and unlock the deep check",
     worstNote: "Every sampled page scored high — these are simply the relatively lowest ones, not problem pages.",
-    matrixTitle: "Impact × effort — start at the top-left",
+    matrixTitle: "Which fix pays off first (chart)",
     matrixNote: "Each dot is one job (J01, J02…). Higher = bigger impact, further right = more hours (estimated). Top-left jobs pay off fastest.",
     quadFirst: "Do first", quadPlan: "Schedule", quadLater: "When free", quadLast: "Last",
     axisEffort: "Effort (estimated hours) →", axisImpact: "Impact ↑",
@@ -232,6 +237,11 @@ const I18N = {
     toolTrackPrivacy: "只存你的信箱、追蹤網址和上次分數。點確認連結前什麼都不寄；退訂立刻全部刪除。",
     toolApiName: "公開 API", toolApiDesc: "用你自己的程式呼叫檢測：參數、回應、限流、範例。",
     toolApiLink: "看 API 說明",
+    devZone: "給開發者",
+    toolDevName: "Webhook、MCP、GitHub Actions",
+    toolDevDesc: "結果送到 Slack 或自己的端點（Webhook）、讓 AI 呼叫檢測（MCP server）、每週在 CI 重測、分數掉了自動開 issue（GitHub Actions 範本）。都在開源倉庫裡。",
+    toolDevLink: "作法看 API 文件",
+    unlockAfterBasic: "先做一次基本檢測。看到分數之後，全站深度檢測分享就能解鎖。",
     chartSecurity: "安全", securityTitle: "安全檢查（只看公開資訊）",
     securityBoundary: "我們只看網站公開的回應：安全標頭、頁面內容、常見敏感檔案在不在。這不是駭客測試（滲透測試）；沒查出問題，不代表一定沒漏洞。",
     crawlWorstTitle: "抽樣中相對最低的頁面", crawlIssuesTitle: "最常見的問題",
@@ -265,7 +275,7 @@ const I18N = {
     deepCtaBody: "把連結分享給也在做網站的朋友，就能免費解鎖深度檢測：全站抽樣 20 頁＋安全檢查。不登入、不驗證。",
     deepCtaBtn: "分享連結，免費解鎖深度檢測",
     worstNote: "抽樣頁面分數都很高——這幾頁只是相對最低，不是問題頁面。",
-    matrixTitle: "影響 × 工時 — 先做左上角",
+    matrixTitle: "先修哪個最划算（圖）",
     matrixNote: "每個點是一件工作（J01、J02…）。越上面影響越大，越右邊工時越久（估計）。左上角的最划算，先做。",
     quadFirst: "先做", quadPlan: "排時間做", quadLater: "有空再做", quadLast: "最後再說",
     axisEffort: "工時（估計小時）→", axisImpact: "影響 ↑",
@@ -372,8 +382,9 @@ $("mode-single").addEventListener("click", () => { setMode("single"); $("pk-row"
 $("mode-pk").addEventListener("click", () => { setMode("pk"); $("pk-row").hidden = false; $("pk-hint").hidden = false; $("url-input-b").focus(); });
 $("mode-crawl").addEventListener("click", () => {
   if (isUnlocked()) { setMode("crawl"); $("pk-row").hidden = true; $("pk-hint").hidden = true; return; }
-  $("unlock-panel").hidden = false;
-  $("unlock-panel").scrollIntoView({ behavior: "smooth", block: "center" });
+  // Unlock panel lives in the result, after the score — never mid-flow.
+  $("status").textContent = I18N[lang].unlockAfterBasic;
+  $("url-input").focus();
 });
 
 $("lang-toggle").addEventListener("click", () => {
@@ -541,7 +552,7 @@ function showError(code, techDetail) {
   $("error-next").innerHTML = next.map((s) => `<li>${esc(s)}</li>`).join("");
   $("error-tech").textContent = techDetail || code || "";
   $("error-panel").hidden = false;
-  $("error-panel").scrollIntoView({ behavior: "smooth", block: "center" });
+  $("error-panel").scrollIntoView({ behavior: scrollBehavior(), block: "center" });
 }
 
 // Older API responses may lack job ids; number them client-side in
@@ -598,7 +609,7 @@ function renderMatrix(el, items) {
 
 function renderDiff(report) {
   const box = $("diff-block");
-  if (!compareInfo?.summary) { box.hidden = true; box.innerHTML = ""; return; }
+  if (!compareInfo?.summary) { box.hidden = true; return; }
   const prev = compareInfo.summary;
   // Compare like with like: if one side included the (unlocked)
   // security layer and the other did not, drop security ids from both
@@ -625,13 +636,41 @@ function renderDiff(report) {
     items.length ? "：" + items.slice(0, 8).map((i) => esc(i.title[lang] || i.id)).join("、")
       : "：" + I18N[lang].diffNone}</p>`;
   box.hidden = false;
-  box.innerHTML = `<p class="diff-title">${esc(I18N[lang].diffTitle(compareInfo.date))}</p>
-    <p class="diff-line">${esc(scoreLine)}</p>
+  $("diff-summary").textContent = I18N[lang].diffTitle(compareInfo.date);
+  $("diff-body").innerHTML = `<p class="diff-line">${esc(scoreLine)}</p>
     ${list(I18N[lang].diffFixed, fixed)}${list(I18N[lang].diffNew, fresh)}${list(I18N[lang].diffStill, still)}`;
 }
 
 const scoreColor = (s) => s === null || s === undefined ? "var(--warn)"
   : s >= 80 ? "var(--signal)" : s >= 55 ? "var(--warn)" : "var(--fail)";
+
+// Motion (2026-12-17): count-up scores, pie slices grow in order, bars
+// grow, panels fade. prefers-reduced-motion gets the static version:
+// final numbers immediately, no animation (CSS kills the rest).
+const reducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const scrollBehavior = () => reducedMotion() ? "auto" : "smooth";
+function animateCount(el, value) {
+  if (!el) return;
+  if (typeof value !== "number" || reducedMotion()) {
+    el.textContent = value ?? "—";
+    return;
+  }
+  if (el._countRaf) cancelAnimationFrame(el._countRaf);
+  const dur = 750, start = performance.now();
+  el.textContent = "0";
+  const tick = (now) => {
+    const t = Math.min(1, (now - start) / dur);
+    el.textContent = Math.round(value * (1 - Math.pow(1 - t, 3)));
+    if (t < 1) el._countRaf = requestAnimationFrame(tick);
+    else el.textContent = value;
+  };
+  el._countRaf = requestAnimationFrame(tick);
+}
+function animateCounts(root) {
+  root?.querySelectorAll("[data-count]").forEach((el) =>
+    animateCount(el, Number(el.dataset.count)));
+}
 
 function render(report) {
   lastReport = report;
@@ -643,8 +682,8 @@ function render(report) {
   $("audited-url-top").textContent = report.finalUrl;
   const trio = (id, value) => {
     const el = $(id);
-    el.textContent = value ?? "—";
     el.style.color = scoreColor(value);
+    animateCount(el, value);
   };
   trio("trio-seo", report.score);
   trio("trio-design", report.design?.score);
@@ -660,6 +699,7 @@ function render(report) {
   $("print-meta").textContent = I18N[lang].printMeta(
     report.finalUrl, new Date().toLocaleDateString(lang === "zh" ? "zh-TW" : "en"));
   $("deep-cta").hidden = isUnlocked();
+  $("unlock-panel").hidden = isUnlocked();
   $("grade").textContent = report.blockedByWaf
     ? (lang === "zh" ? "無法檢測：被網站防護擋下了" : "Cannot audit: blocked by the site's protection")
     : `${report.grade} · ${gradeLabel(report.score, lang)} · ${report.stack}`;
@@ -683,20 +723,21 @@ function render(report) {
   // centre = the total score; rows below carry score, share and points lost.
   const pieC = 2 * Math.PI * 52;
   let pieOff = 0;
-  const pieSegs = report.dimensions.map((d) => {
+  const pieSegs = report.dimensions.map((d, i) => {
     const seg = (d.weight / 100) * pieC;
     const mid = -90 + (pieOff / pieC) * 360 + d.weight * 1.8;
     const lx = 70 + 52 * Math.cos(mid * Math.PI / 180);
     const ly = 70 + 52 * Math.sin(mid * Math.PI / 180);
-    const s = `<circle class="pie-seg stroke-${d.id}" transform="rotate(-90 70 70)" cx="70" cy="70" r="52" stroke-dasharray="${Math.max(seg - 2, 0).toFixed(1)} ${(pieC - seg + 2).toFixed(1)}" stroke-dashoffset="${(-pieOff).toFixed(1)}"/>` +
-      `<text class="pie-pct" x="${lx.toFixed(0)}" y="${ly.toFixed(0)}">${d.weight}%</text>`;
+    const dash = `${Math.max(seg - 2, 0).toFixed(1)} ${(pieC - seg + 2).toFixed(1)}`;
+    const s = `<circle class="pie-seg stroke-${d.id} pie-seg-anim" style="--i:${i};--dash:${dash}" transform="rotate(-90 70 70)" cx="70" cy="70" r="52" stroke-dasharray="${dash}" stroke-dashoffset="${(-pieOff).toFixed(1)}"/>` +
+      `<text class="pie-pct pie-pct-anim" style="--i:${i}" x="${lx.toFixed(0)}" y="${ly.toFixed(0)}">${d.weight}%</text>`;
     pieOff += seg;
     return s;
   }).join("");
   const pieHtml = `<div class="weight-pie-wrap result-pie-wrap">
-    <svg class="weight-pie" viewBox="0 0 140 140" role="img" aria-label="${esc(report.dimensions.map((d) => `${d[lang]} ${d.weight}%`).join(", "))}">
+    <svg class="weight-pie pie-anim" viewBox="0 0 140 140" role="img" aria-label="${esc(report.dimensions.map((d) => `${d[lang]} ${d.weight}%`).join(", "))}">
       ${pieSegs}
-      <text class="pie-center-num" x="70" y="72">${report.score ?? "—"}</text>
+      <text class="pie-center-num" x="70" y="72"${typeof report.score === "number" ? ` data-count="${report.score}"` : ""}>${report.score ?? "—"}</text>
       <text class="pie-center-label" x="70" y="90">${esc(I18N[lang].pieCenter)}</text>
     </svg>
     <ul class="weight-legend">${report.dimensions.map((d) => {
@@ -705,15 +746,16 @@ function render(report) {
       return `<li><i class="swatch seg-${d.id}"></i><span>${esc(d[lang])}` +
         `<span class="dim-weight">${esc(I18N[lang].dimWeight(d.weight))}</span>` +
         (lost > 0 ? `<span class="dim-lost">${esc(I18N[lang].dimLost(lost))}</span>` : "") +
-        `</span><strong>${d.score ?? "—"}</strong></li>`;
+        `</span><strong${typeof d.score === "number" ? ` data-count="${d.score}"` : ""}>${d.score ?? "—"}</strong></li>`;
     }).join("")}</ul>
   </div><p class="contrib-note">${esc(I18N[lang].contribNote)}</p>`;
   $("dimensions").innerHTML = pieHtml + report.dimensions.map((d) => `
     <div class="dim-row">
       <span class="dim-name"><i class="swatch seg-${d.id}"></i>${esc(d[lang])}<span class="dim-weight">${esc(I18N[lang].dimWeight(d.weight))}</span></span>
-      <span class="dim-score">${d.score ?? "—"}</span>
+      <span class="dim-score"${typeof d.score === "number" ? ` data-count="${d.score}"` : ""}>${d.score ?? "—"}</span>
       <div class="dim-bar"><div class="dim-fill" style="width:${d.score ?? 0}%"></div></div>
     </div>`).join("");
+  animateCounts($("dimensions"));
 
   // Visual summary: design + traffic bars join the dimension bars above
   // (same row pattern, numbers always shown — never colour alone), plus
@@ -721,13 +763,14 @@ function render(report) {
   const barRow = (label, score, cls) => `
     <div class="dim-row">
       <span class="dim-name">${esc(label)}</span>
-      <span class="dim-score">${score ?? "—"}</span>
+      <span class="dim-score"${typeof score === "number" ? ` data-count="${score}"` : ""}>${score ?? "—"}</span>
       <div class="dim-bar"><div class="dim-fill ${cls}" style="width:${score ?? 0}%"></div></div>
     </div>`;
   $("summary-chart").innerHTML =
     barRow(I18N[lang].chartDesign, report.design?.score, "fill-design") +
     barRow(I18N[lang].chartSecurity, isUnlocked() ? report.security?.score : null, "fill-security") +
     barRow(I18N[lang].chartTraffic, report.trafficReadiness?.score, "fill-traffic");
+  animateCounts($("summary-chart"));
   $("security-checks").innerHTML = !isUnlocked()
     ? `<p class="fix-body">${I18N[lang].securityLocked}</p>
        <p><button type="button" id="security-unlock-btn" class="unlock-inline-btn">${I18N[lang].unlockShare}</button></p>`
@@ -764,8 +807,8 @@ function render(report) {
       (report.design ? ` · ${I18N[lang].designScoreLabel}: ${report.design.score ?? "—"}/100` : "")
     : "";
 
-  const itemHtml = (c) => `
-    <li>
+  const itemHtml = (c, i = 0) => `
+    <li class="anim-item" style="--i:${Math.min(i, 8)}">
       <span class="job-tag">${esc(c.jobId || "")}</span><span class="tier tier-${c.tier}">${c.tier}</span>
       <span class="fix-head">${esc(c.title[lang])}</span>
       <span class="evidence"> — ${esc(evText(c))}</span>
@@ -791,7 +834,7 @@ function render(report) {
   $("action-plan").innerHTML = ["P0", "P1", "P2"].map((tier) => {
     const items = plan?.tiers?.[tier] || [];
     if (!items.length) return "";
-    return `<p class="check-group">${tier} · ${items.length}</p><ol class="priorities">${items.map(itemHtml).join("")}</ol>`;
+    return `<div class="tier-group"><button type="button" class="tier-toggle" aria-expanded="true">${tier} · ${items.length}<span class="tier-chevron" aria-hidden="true">▾</span></button><div class="tier-body"><div class="tier-inner"><ol class="priorities">${items.map(itemHtml).join("")}</ol></div></div></div>`;
   }).join("");
 
   const showStyle = $("style-toggle").checked;
@@ -896,8 +939,8 @@ function renderCrawl(r) {
     ? Math.round(designScores.reduce((a, b) => a + b, 0) / designScores.length) : null;
   for (const [id, value] of [["crawl-score", r.averageScore], ["crawl-design", designAvg],
       ["crawl-security", r.security?.score]]) {
-    $(id).textContent = value ?? "—";
     $(id).style.color = scoreColor(value);
+    animateCount($(id), value);
   }
   $("crawl-scope-tags").textContent = I18N[lang].scopeTagsCrawl(r.auditedPages, r.totalDiscovered);
   const crawlP0 = r.actionPlan?.tiers?.P0 || [];
@@ -910,16 +953,17 @@ function renderCrawl(r) {
   $("crawl-worst").innerHTML = r.worstPages.map((pg) => `
     <div class="dim-row">
       <span class="dim-name">${pageBtn(pg.url)}</span>
-      <span class="dim-score">${pg.score}</span>
+      <span class="dim-score" data-count="${pg.score}">${pg.score}</span>
       <div class="dim-bar"><div class="dim-fill" style="width:${pg.score}%"></div></div>
     </div>`).join("");
+  animateCounts($("crawl-worst"));
   $("crawl-issues").innerHTML = r.issues.slice(0, 15).map((i) => `<div class="check-row">
       <span class="st-${i.failPages ? "fail" : "warn"}">${i.failPages ? "✗" : "!"}</span>
       <span>${esc(i.title[lang])}</span>
       <span class="evidence">${I18N[lang].affectedPages(i.affectedPages)}</span>
     </div>`).join("");
-  const itemHtml = (c) => `
-    <li>
+  const itemHtml = (c, i = 0) => `
+    <li class="anim-item" style="--i:${Math.min(i, 8)}">
       <span class="job-tag">${esc(c.jobId || "")}</span><span class="tier tier-${c.tier}">${c.tier}</span>
       <span class="fix-head">${esc(c.title[lang])}</span>
       <span class="affected"> ${I18N[lang].affectedPages(c.affectedPages)}</span>
@@ -951,7 +995,7 @@ function renderCrawl(r) {
   $("crawl-plan").innerHTML = ["P0", "P1", "P2"].map((tier) => {
     const items = r.actionPlan?.tiers?.[tier] || [];
     if (!items.length) return "";
-    return `<p class="check-group">${tier} · ${items.length}</p><ol class="priorities">${items.map(itemHtml).join("")}</ol>`;
+    return `<div class="tier-group"><button type="button" class="tier-toggle" aria-expanded="true">${tier} · ${items.length}<span class="tier-chevron" aria-hidden="true">▾</span></button><div class="tier-body"><div class="tier-inner"><ol class="priorities">${items.map(itemHtml).join("")}</ol></div></div></div>`;
   }).join("");
   $("crawl-pages").innerHTML = r.pages.map((pg) => `<div class="check-row">
       <span class="st-${pg.score === null ? "fail" : pg.score >= 80 ? "pass" : "warn"}">${pg.score ?? "✗"}</span>
@@ -1075,6 +1119,10 @@ function rememberScore(report) {
   } catch { /* private mode etc. — comparison is optional */ }
 }
 
+window.addEventListener("beforeprint", () =>
+  document.querySelectorAll("details.fold-block").forEach((d) => { d.dataset.wasOpen = d.open ? "1" : ""; d.open = true; }));
+window.addEventListener("afterprint", () =>
+  document.querySelectorAll("details.fold-block").forEach((d) => { d.open = d.dataset.wasOpen === "1"; }));
 $("print-btn").addEventListener("click", () => window.print());
 $("crawl-print-btn").addEventListener("click", () => window.print());
 $("example-btn").addEventListener("click", () => {
@@ -1161,7 +1209,7 @@ $("audit-form").addEventListener("submit", async (e) => {
     if (outcome.report.kind === "site-crawl") {
       renderCrawl(outcome.report);
       try { history.pushState(null, "", "#audit-complete"); } catch { /* file:// etc. */ }
-      $("crawl-result").scrollIntoView({ behavior: "smooth", block: "start" });
+      $("crawl-result").scrollIntoView({ behavior: scrollBehavior(), block: "start" });
       return;
     }
     rememberScore(outcome.report);
@@ -1170,7 +1218,7 @@ $("audit-form").addEventListener("submit", async (e) => {
     // completed audit pushes a distinct URL (no audited URL is included)
     // that shows up separately from the landing pageview.
     try { history.pushState(null, "", "#audit-complete"); } catch { /* file:// etc. */ }
-    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("result").scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   } catch (err) {
     clearTimeout(stepTimer);
     showError(err.code, err.message);
@@ -1190,7 +1238,19 @@ function setCategory(cat) {
   $("panel-site").hidden = cat !== "site";
   $("panel-repo").hidden = cat !== "repo";
   $("panel-tools").hidden = cat !== "tools";
+  const panel = $(`panel-${cat}`);
+  panel.classList.remove("panel-enter");
+  void panel.offsetWidth; // restart the fade
+  panel.classList.add("panel-enter");
 }
+// Fix-plan tier groups collapse/expand smoothly (height + fade).
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest?.(".tier-toggle");
+  if (!btn) return;
+  const group = btn.closest(".tier-group");
+  const collapsed = group.classList.toggle("is-collapsed");
+  btn.setAttribute("aria-expanded", String(!collapsed));
+});
 $("cat-site").addEventListener("click", () => setCategory("site"));
 $("cat-repo").addEventListener("click", () => setCategory("repo"));
 $("cat-tools").addEventListener("click", () => setCategory("tools"));
@@ -1216,7 +1276,11 @@ function extraSection(html) {
   const box = $("extra-result");
   box.innerHTML = html;
   box.hidden = false;
-  box.scrollIntoView({ behavior: "smooth", block: "start" });
+  box.classList.remove("panel-enter");
+  void box.offsetWidth;
+  box.classList.add("panel-enter");
+  animateCounts(box);
+  box.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
 }
 const checkRows = (checks) => checks.map((c) => `<div class="check-row">
     <span class="st-${c.status}">${{ pass: "✓", warn: "!", fail: "✗", info: "i" }[c.status] || "i"}</span>
@@ -1227,14 +1291,19 @@ const checkRows = (checks) => checks.map((c) => `<div class="check-row">
 
 const hostOf = (u) => { try { return new URL(u).hostname; } catch { return u; } };
 function renderPk(r) {
-  const row = (label, a, b, winner) => `<tr><td>${esc(label)}</td>
-    <td class="${winner === "a" ? "win" : ""}">${a ?? "—"}</td>
-    <td class="${winner === "b" ? "win" : ""}">${b ?? "—"}</td></tr>`;
+  const cell = (v, side, winner, max) => `<td class="${winner === side ? "win" : ""}">` +
+    `<span${typeof v === "number" ? ` data-count="${v}"` : ""}>${v ?? "—"}</span>` +
+    (winner === side ? `<span class="pk-win-badge" aria-hidden="true">✓</span>` : "") +
+    (typeof v === "number"
+      ? `<span class="pk-bar"><span class="pk-fill${winner === side ? " pk-fill-win" : ""}" style="width:${Math.min(100, (v / max) * 100)}%"></span></span>`
+      : "") + `</td>`;
+  const row = (label, a, b, winner, max = 100) => `<tr><td>${esc(label)}</td>
+    ${cell(a, "a", winner, max)}${cell(b, "b", winner, max)}</tr>`;
   extraSection(`<p class="result-mode"><span class="mode-tag">${lang === "zh" ? "雙站 PK" : "Two-site PK"}</span></p>
     <h2>${esc(r.verdict[lang])}</h2>
-    <table class="pk-table"><tr><th></th><th>A · ${esc(hostOf(r.a.url))}</th><th>B · ${esc(hostOf(r.b.url))}</th></tr>
+    <table class="pk-table"><tr><th></th><th class="${r.winner === "a" ? "win" : ""}">A · ${esc(hostOf(r.a.url))}</th><th class="${r.winner === "b" ? "win" : ""}">B · ${esc(hostOf(r.b.url))}</th></tr>
     ${r.rows.map((x) => row(x.label[lang], x.a, x.b, x.winner)).join("")}
-    ${row(lang === "zh" ? "三科合計" : "Total", r.a.total, r.b.total, r.winner)}</table>
+    ${row(lang === "zh" ? "三科合計" : "Total", r.a.total, r.b.total, r.winner, 300)}</table>
     ${r.catchUp ? `<p class="fix-body">${lang === "zh" ? "落後那站先補這件" : "Catch-up fix for the trailing site"}: <strong>${esc(r.catchUp.title[lang])}</strong>${r.catchUp.consequence ? ` — ${esc(r.catchUp.consequence[lang])}` : ""}</p>` : ""}
     <p class="secondary-actions"><button id="pk-share-btn" type="button">${lang === "zh" ? "複製 PK 分享連結" : "Copy PK share link"}</button>
     <button id="pk-card-btn" type="button">${lang === "zh" ? "下載分享圖卡" : "Download share card"}</button></p>`);
@@ -1297,7 +1366,7 @@ $("repo-form").addEventListener("submit", async (e) => {
     extraSection(`<p class="result-mode"><span class="mode-tag">${lang === "zh" ? "倉庫健檢" : "Repo check"}${r.deep ? (lang === "zh" ? "・深度" : " · deep") : (lang === "zh" ? "・基本" : " · basic")}</span>
       <span class="audited-url">${esc(r.repo.fullName)}</span></p>
       <div class="trio"><div class="trio-item"><span class="trio-label">${lang === "zh" ? "倉庫分數" : "Repo score"}</span>
-      <span class="trio-num">${r.score}</span></div></div>
+      <span class="trio-num" data-count="${r.score}">${r.score}</span></div></div>
       <p class="summary-line">${esc(r.repo.description || "")} ★ ${r.repo.stars ?? "—"} · ${esc(r.repo.license || (lang === "zh" ? "無授權" : "no license"))}</p>
       ${checkRows(r.checks)}
       <h2>${lang === "zh" ? "施工單" : "Fix plan"}</h2>${plan}
@@ -1367,7 +1436,7 @@ $("email-form").addEventListener("submit", async (e) => {
     extraSection(`<p class="result-mode"><span class="mode-tag">${lang === "zh" ? "網域信件健康" : "Email health"}</span>
       <span class="audited-url">${esc(r.domain)}</span></p>
       <div class="trio"><div class="trio-item"><span class="trio-label">${lang === "zh" ? "信件分數" : "Email score"}</span>
-      <span class="trio-num">${r.score}</span></div></div>
+      <span class="trio-num" data-count="${r.score}">${r.score}</span></div></div>
       ${checkRows(r.checks)}
       <p class="fix-body">${esc(r.boundary[lang])}</p>`);
   } catch (err) { showError(err.code, err.message); }
@@ -1432,7 +1501,7 @@ if (preset && presetParams.get("pk")) {
 } else if (preset) {
   $("url-input").value = preset;
   if (presetParams.get("crawl") && !isUnlocked()) {
-    $("unlock-panel").hidden = false; // deep link: share first, then it runs
+    $("audit-form").requestSubmit(); // basic first; unlock shows after the score
   } else {
     if (presetParams.get("crawl")) setMode("crawl");
     $("audit-form").requestSubmit();

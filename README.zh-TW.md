@@ -66,8 +66,11 @@ node bin/seo-audit.mjs --compare old.json new.json --zh      # 兩份 JSON 報�
   基本免費、深度分享解鎖。
 - **小工具**——AI 味文案檢查（貼文字標空話/口號/長句、附白話改法、
   瀏覽器內運算不送出、不判斷作者）、分享預覽模擬（LINE／Facebook／X）、網域信件健康
-  （SPF／DKIM／DMARC／MX）、標日期的靜態健檢徽章、公開 API 說明
-  （`api.html`）。
+  （SPF／DKIM／DMARC／MX）。徽章、公開 API、Webhook、MCP、
+  GitHub Actions 範本收在小工具的「給開發者」折疊區。
+  首屏只留網址輸入；矩陣圖與上次比較預設收合；解鎖面板在
+  看到分數後才出現。動畫五處（分數跳動、圓餅長出、檢測掃描、
+  施工單收合、PK 分數條），減少動態設定下全靜態。
 
 另外：給其他 AI 用的 MCP server（`node bin/mcp-server.mjs`，零依賴）、
 用你自己 OAuth 授權的 Search Console 機會頁 CLI（`node bin/gsc.mjs auth`，

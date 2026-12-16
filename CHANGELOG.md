@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.7.0 — 2026-12-17
+
+- Motion in five places, all transform/opacity based, no library:
+  score numbers count up and the five pie slices grow in order;
+  while checking, a scan bar flows under the progress steps and
+  stops when done; fix-plan P0/P1/P2 groups expand/collapse
+  smoothly with items fading in; two-site PK bars grow together
+  with the winner highlighted; category panels fade in on switch.
+- `prefers-reduced-motion` gets a fully static version: final
+  numbers immediately, no animation, no smooth scrolling.
+  Guarded by tests.
+- Declutter, nothing removed: the first screen is the URL input
+  (mode switch below the form, category row compact, long lede
+  folded away); the impact x effort chart and the re-test diff
+  are folded by default (diff entry only with history); badge,
+  public API, webhook, MCP and the GitHub Actions template live
+  in one "For developers" fold in Small tools; the home page
+  keeps one visual (the flow diagram); the share-to-unlock panel
+  now appears in the result after the score, never mid-flow.
+
 ## 1.6.3 — 2026-12-17
 
 - New small tool: AI-flavoured copy check. Paste text, get marks for

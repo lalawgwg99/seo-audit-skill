@@ -45,11 +45,6 @@
         <button id="cat-tools" type="button" class="cat-btn" aria-pressed="false" data-i18n="catTools">Small tools</button>
       </nav>
       <div id="panel-site">
-      <div class="mode-switch" role="group" aria-label="Audit mode">
-        <button id="mode-single" type="button" class="mode-btn is-active" aria-pressed="true" data-i18n="modeSingle">Single page</button>
-        <button id="mode-crawl" type="button" class="mode-btn" aria-pressed="false" data-i18n="modeCrawl">Whole-site sample (20 pages)</button>
-        <button id="mode-pk" type="button" class="mode-btn" aria-pressed="false" data-i18n="modePk">Two-site PK</button>
-      </div>
       <form id="audit-form" autocomplete="off">
         <label class="sr" for="url-input" data-i18n="urlLabel">Website URL</label>
         <div class="input-row">
@@ -61,6 +56,11 @@
         </div>
         <p class="hint" id="pk-hint" hidden data-i18n="pkHint">Enter two sites: side-by-side scores, who wins where, and the one fix that closes the gap.</p>
       </form>
+      <div class="mode-switch" role="group" aria-label="Audit mode">
+        <button id="mode-single" type="button" class="mode-btn is-active" aria-pressed="true" data-i18n="modeSingle">Single page</button>
+        <button id="mode-crawl" type="button" class="mode-btn" aria-pressed="false" data-i18n="modeCrawl">Whole-site sample (20 pages)</button>
+        <button id="mode-pk" type="button" class="mode-btn" aria-pressed="false" data-i18n="modePk">Two-site PK</button>
+      </div>
       </div>
       <div id="panel-repo" hidden>
         <p class="lede" data-i18n="repoLede">Paste a GitHub repo: README, license, CI/tests and promotion signals, with a fix list.</p>
@@ -100,12 +100,6 @@
             </div></form>
           </div>
           <div class="tool-item">
-            <p class="tool-name" data-i18n="toolBadgeName">Health badge</p>
-            <p class="tool-desc" data-i18n="toolBadgeDesc">After a website check, get an embeddable score badge (dated, static — never pretends to be live).</p>
-            <p><button id="badge-btn" type="button" data-i18n="toolBadgeBtn">Make badge from last check</button></p>
-            <div id="badge-out"></div>
-          </div>
-          <div class="tool-item">
             <p class="tool-name" data-i18n="toolTrackName">Weekly tracking</p>
             <p class="tool-desc" data-i18n="toolTrackDesc">Leave an email: we re-check your site weekly and mail score changes, new P0s and lost security headers. Confirm link first, one-click unsubscribe, max 5 URLs per email.</p>
             <form id="track-form" autocomplete="off">
@@ -120,17 +114,30 @@
             <p class="hint" id="track-note" data-i18n="toolTrackPrivacy">We store only your email, the tracked URL and last scores. Nothing is sent until you click the confirm link; unsubscribe deletes everything immediately.</p>
             <p class="fix-body" id="track-result"></p>
           </div>
+        </div>
+        <details class="fold-block dev-zone">
+          <summary data-i18n="devZone">For developers</summary>
+          <div class="tool-list dev-list">
+          <div class="tool-item">
+            <p class="tool-name" data-i18n="toolBadgeName">Health badge</p>
+            <p class="tool-desc" data-i18n="toolBadgeDesc">After a website check, get an embeddable score badge (dated, static — never pretends to be live).</p>
+            <p><button id="badge-btn" type="button" data-i18n="toolBadgeBtn">Make badge from last check</button></p>
+            <div id="badge-out"></div>
+          </div>
           <div class="tool-item">
             <p class="tool-name" data-i18n="toolApiName">Public API</p>
             <p class="tool-desc" data-i18n="toolApiDesc">Call the checks from your own code: parameters, responses, rate limits, examples.</p>
             <p><a href="api.html" data-i18n="toolApiLink">Read the API docs</a></p>
           </div>
-        </div>
-      </div>
-      <div id="unlock-panel" class="unlock-panel" hidden>
-        <p class="unlock-title" data-i18n="unlockTitle">Share with a friend to unlock the deep check, free</p>
-        <p class="unlock-body" data-i18n="unlockBody">Share it with a friend who runs a site — tap share or copy the link to unlock. No sign-up, no verification, stays unlocked on this device.</p>
-        <button id="unlock-share-btn" type="button" data-i18n="unlockShare">Share and unlock</button>
+          <div class="tool-item">
+            <p class="tool-name" data-i18n="toolDevName">Webhook, MCP, GitHub Actions</p>
+            <p class="tool-desc" data-i18n="toolDevDesc">Send results to Slack or your own endpoint (webhook), let an AI call the checks (MCP server), or re-check weekly in CI and open an issue when the score drops (GitHub Actions template). All in the open-source repo.</p>
+            <p><a href="api.html" data-i18n="toolDevLink">See how, in the API docs</a> ·
+            <a href="https://github.com/lalawgwg99/seo-audit-skill/tree/main/templates/github-actions" rel="noopener">Actions template</a> ·
+            <a href="https://github.com/lalawgwg99/seo-audit-skill/blob/main/bin/mcp-server.mjs" rel="noopener">MCP server</a></p>
+          </div>
+          </div>
+        </details>
       </div>
       <p class="example-row"><button id="example-btn" type="button" data-i18n="exampleBtn">No site handy? See an example report (example.com)</button></p>
       <ol id="progress-steps" class="progress-steps" hidden>
@@ -186,7 +193,15 @@
       <div class="trio-item"><span class="trio-label" data-i18n="scoreSecurity">Security</span><span class="trio-num" id="trio-security">–</span></div>
     </div>
     <p id="summary-line" class="summary-line"></p>
-    <div id="diff-block" class="diff-block" hidden></div>
+    <div id="unlock-panel" class="unlock-panel" hidden>
+      <p class="unlock-title" data-i18n="unlockTitle">Share with a friend to unlock the deep check, free</p>
+      <p class="unlock-body" data-i18n="unlockBody">Share it with a friend who runs a site — tap share or copy the link to unlock. No sign-up, no verification, stays unlocked on this device.</p>
+      <button id="unlock-share-btn" type="button" data-i18n="unlockShare">Share and unlock</button>
+      </div>
+    <details id="diff-block" class="fold-block" hidden>
+      <summary id="diff-summary"></summary>
+      <div id="diff-body"></div>
+    </details>
     <p id="scope-tags" class="scope-tags"></p>
     <div id="p0-block">
       <h2 data-i18n="p0Title">P0 — fix these first</h2>
@@ -202,11 +217,11 @@
       <button id="download-json-btn" type="button" data-i18n="downloadJson">Download data (JSON)</button>
       <button id="print-btn" type="button" data-i18n="printBtn">Print / save PDF for client</button>
     </p>
-    <div id="matrix-block">
-      <h2 data-i18n="matrixTitle">Impact × effort — start at the top-left</h2>
+    <details class="fold-block" id="matrix-block">
+      <summary data-i18n="matrixTitle">Which fix pays off first (chart)</summary>
       <div id="matrix-chart"></div>
       <p class="design-note" data-i18n="matrixNote">Each dot is one job (J01, J02…). Higher = bigger impact, further right = more hours (estimated). Top-left jobs pay off fastest.</p>
-    </div>
+    </details>
    <div class="result-grid">
     <div class="result-side">
     <p class="grade" id="grade"></p>
@@ -222,13 +237,13 @@
       <p id="verdict-reason" class="verdict-reason"></p>
       <p id="site-type-line" class="site-type-line"></p>
     </div>
-    <div id="import-block">
-      <h2 data-i18n="importTitle">Deep render (390px / 1440px)</h2>
+    <details class="fold-block" id="import-block">
+      <summary data-i18n="importTitle">Deep render (390px / 1440px)</summary>
       <p class="import-note" data-i18n="importNote">Run node bin/design-deep.mjs &lt;url&gt; with your local Chrome, then import metrics.json here to merge real rendered measurements and screenshots into this report.</p>
       <label class="import-label" for="import-file" data-i18n="importBtn">Import metrics.json</label>
       <input id="import-file" type="file" accept="application/json,.json" hidden>
       <p id="import-status" class="import-status" role="status"></p>
-    </div>
+    </details>
     </div>
     <div class="result-main">
     <h2 data-i18n="top3Title">Fix these three first</h2>
@@ -310,11 +325,11 @@
       <button id="crawl-download-json-btn" type="button" data-i18n="downloadJson">Download data (JSON)</button>
       <button id="crawl-print-btn" type="button" data-i18n="printBtn">Print / save PDF for client</button>
     </p>
-    <div id="crawl-matrix-block">
-      <h2 data-i18n="matrixTitle">Impact × effort — start at the top-left</h2>
+    <details class="fold-block" id="crawl-matrix-block">
+      <summary data-i18n="matrixTitle">Which fix pays off first (chart)</summary>
       <div id="crawl-matrix-chart"></div>
       <p class="design-note" data-i18n="matrixNote">Each dot is one job (J01, J02…). Higher = bigger impact, further right = more hours (estimated). Top-left jobs pay off fastest.</p>
-    </div>
+    </details>
     <details class="scope-details">
       <summary data-i18n="scopeTitle">Scope and limits of this check</summary>
       <p class="fetch-note" id="crawl-note"></p>

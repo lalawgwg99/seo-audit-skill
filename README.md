@@ -72,8 +72,13 @@ node bin/seo-audit.mjs --compare old.json new.json      # diff two saved JSON re
 - **Small tools** — AI-flavoured copy check (paste text, marks
   buzzwords/slogans/long sentences with plain fixes, runs in-browser,
   never judges the author), share preview simulator (LINE/Facebook/X),
-  domain email health (SPF/DKIM/DMARC/MX), dated static health badge,
-  and the public API docs (`api.html`).
+  domain email health (SPF/DKIM/DMARC/MX). The badge, public API,
+  webhook, MCP and GitHub Actions template live in a "For developers"
+  fold inside Small tools. The first screen is just the URL input;
+  the impact chart and re-test diff start folded; the unlock panel
+  appears after the score. Motion in five places (count-up scores,
+  pie slices, checking scan, fix-plan collapse, PK bars), fully
+  static under prefers-reduced-motion.
 
 Also: MCP server for other AI tools (`node bin/mcp-server.mjs`,
 zero dependency), Search Console opportunity CLI with your own OAuth

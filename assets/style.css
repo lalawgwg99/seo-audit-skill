@@ -354,3 +354,80 @@ body.has-result .mode-switch{margin-bottom:12px}
 #copy-input{width:100%;background:transparent;border:1px solid var(--line);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;padding:12px;resize:vertical}
 #copy-input:focus{border-color:var(--signal);outline:none}
 #copy-form button{background:var(--signal);color:#0c0f0d;border:0;font-weight:800;font-size:16px;padding:0 22px;min-height:48px;cursor:pointer}
+
+/* Motion (2026-12-17): five spots — score count-up (JS), pie slices
+   grow in order, checking scan bar, fix-plan expand/collapse, PK bars,
+   category fade. Transform/opacity only, except the two the feature
+   itself names: pie stroke-dasharray and tier height. No loops except
+   the checking scan, which stops when the steps hide. */
+@keyframes fade-slide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes bar-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pie-grow{from{stroke-dasharray:0 326.7}to{stroke-dasharray:var(--dash)}}
+@keyframes pop-in{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}
+@keyframes scan-slide{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
+@keyframes spin-step{to{transform:rotate(360deg)}}
+.panel-enter{animation:fade-slide .28s ease-out both}
+#result .trio-item,#crawl-result .trio-item{animation:fade-slide .4s ease-out both}
+#result .trio-item:nth-child(2),#crawl-result .trio-item:nth-child(2){animation-delay:.08s}
+#result .trio-item:nth-child(3),#crawl-result .trio-item:nth-child(3){animation-delay:.16s}
+.pie-anim .pie-seg-anim{animation:pie-grow .55s ease-out both;animation-delay:calc(var(--i)*.11s)}
+.pie-anim .pie-pct-anim{animation:fade-slide .3s ease-out both;animation-delay:calc(.3s + var(--i)*.11s)}
+.dim-fill,.gate-bar span{transform-origin:left;animation:bar-grow .7s ease-out both}
+.plan-seg{transform-origin:left;animation:bar-grow .6s ease-out both}
+.progress-steps{position:relative;overflow:hidden;padding-bottom:16px}
+.progress-steps::after{content:"";position:absolute;left:0;bottom:4px;width:36%;height:3px;background:linear-gradient(90deg,transparent,var(--signal),transparent);animation:scan-slide 1.15s ease-in-out infinite alternate}
+.progress-steps li[data-state="active"]::before{display:inline-block;animation:spin-step 1s linear infinite}
+.progress-steps li[data-state="done"]::before{display:inline-block;animation:pop-in .3s ease-out both}
+.priorities li.anim-item{animation:fade-slide .35s ease-out both;animation-delay:calc(var(--i)*.05s)}
+.gate-icon{animation:pop-in .35s ease-out both}
+.tier-toggle{background:none;border:0;padding:0;min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-family:var(--mono);font-size:14px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin:26px 0 0}
+.tier-chevron{display:inline-block;transition:transform .3s ease}
+.tier-group.is-collapsed .tier-chevron{transform:rotate(-90deg)}
+.tier-body{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .35s ease,opacity .3s ease}
+.tier-inner{overflow:hidden;min-height:0}
+.tier-group.is-collapsed .tier-body{grid-template-rows:0fr;opacity:0}
+.pk-bar{display:block;height:5px;background:var(--line);margin-top:6px;max-width:220px}
+.pk-fill{display:block;height:100%;background:var(--muted);transform-origin:left;animation:bar-grow .8s ease-out both}
+.pk-fill-win{background:var(--signal)}
+.pk-win-badge{display:inline-block;margin-left:8px;color:var(--signal);font-weight:800;animation:pop-in .4s .45s ease-out both}
+.cat-btn{transition:color .2s ease,box-shadow .2s ease}
+.mode-btn{transition:color .2s ease,border-color .2s ease}
+
+/* Reduced motion: static version — everything in its final place,
+   numbers already final (JS), scan bar gone. */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+  .progress-steps::after{display:none}
+}
+@media print{
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .tier-group.is-collapsed .tier-body{grid-template-rows:1fr;opacity:1}
+  .pk-bar{display:none}
+}
+
+/* Declutter (2026-12-17): first screen is the input; everything else
+   folds or sits below. Features stay reachable, order changes only. */
+.hero-copy .lede{display:none}
+h1{font-size:clamp(26px,6vw,40px);margin-bottom:10px}
+.kicker{margin:4px 0 6px}
+.cat-nav{flex-wrap:nowrap;overflow-x:auto;margin:0 0 14px;padding-bottom:8px;scrollbar-width:none}
+.cat-nav::-webkit-scrollbar{display:none}
+.cat-btn{font-size:15px;min-height:44px;padding:0 8px;white-space:nowrap}
+.mode-switch{margin:12px 0 0}
+.mode-btn{min-height:44px;padding:0 14px;font-size:14px}
+.example-row{margin:8px 0 0}
+.flow-steps{padding-top:14px}
+.fold-block{border-top:1px solid var(--line);margin-top:34px;padding-top:4px}
+.fold-block>summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--muted);list-style:none}
+.fold-block>summary::-webkit-details-marker{display:none}
+.fold-block>summary::after{content:"▸";margin-left:auto;color:var(--signal);transition:transform .25s ease}
+.fold-block[open]>summary::after{transform:rotate(90deg)}
+.dev-zone{margin-top:26px}
+.dev-list{margin-top:10px}
+#diff-block{margin-top:18px}
+.unlock-panel{margin:20px 0 4px}
+@media (min-width:1024px){
+  h1{font-size:48px}
+  .hero{padding:28px 0 44px}
+}
+@media print{.fold-block>summary{display:none}.dev-zone{display:none}}
