@@ -55,6 +55,24 @@ node bin/seo-audit.mjs https://example.com --pagespeed --zh  # Google PageSpeed 
 node bin/seo-audit.mjs --compare old.json new.json --zh      # 兩份 JSON 報告差異
 ```
 
+## 三大分類：網站、倉庫、小工具
+
+- **網站健檢**——單頁、全站抽樣（20 頁）、雙站 PK（並排三科分數、
+  白話結論、先補哪件、分享圖卡）。全站分析加壞連結、孤兒頁、
+  重複標題／描述、canonical／hreflang 問題與內鏈深度，抽樣邊界明示。
+  站型專屬檢查（電商／本地店家／內容／AI 就緒）自動開啟、不扣分。
+- **倉庫健檢**——GitHub 倉庫健康（CLI `--repo owner/repo`）：README、
+  授權、CI／測試、推廣訊號、疑似密鑰檔名（只看檔名）。
+  基本免費、深度分享解鎖。
+- **小工具**——分享預覽模擬（LINE／Facebook／X）、網域信件健康
+  （SPF／DKIM／DMARC／MX）、標日期的靜態健檢徽章、公開 API 說明
+  （`api.html`）。
+
+另外：給其他 AI 用的 MCP server（`node bin/mcp-server.mjs`，零依賴）、
+用你自己 OAuth 授權的 Search Console 機會頁 CLI（`node bin/gsc.mjs auth`，
+資料只在本機）、定期抽樣＋分數下降提醒的 GitHub Actions 範本
+（`examples/github-actions/scheduled-audit.yml`）。
+
 ## 可選 Google 實測（用你自己的免費 key）
 
 CLI 可以用**你自己的** key 加上 Google API 實測數據；網頁版不放

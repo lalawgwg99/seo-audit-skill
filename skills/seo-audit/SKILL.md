@@ -47,6 +47,10 @@ Or copy the `skills/seo-audit/` folder into your agent's skills directory.
    node scripts/seo-audit.mjs --compare old.json new.json       # diff two saved JSON reports
    node scripts/seo-audit.mjs https://example.com --safe-browsing  # phishing/malware listing (own free key)
    node scripts/seo-audit.mjs https://example.com --dns-checks     # SPF/DMARC via DNS-over-HTTPS (no key)
+   node scripts/seo-audit.mjs --repo owner/repo --zh   # GitHub repo health (deep by default in CLI)
+   node scripts/seo-audit.mjs --email example.com --zh # SPF/DKIM/DMARC/MX
+   node scripts/seo-audit.mjs --share https://example.com --zh # LINE/FB/X share preview
+   node scripts/seo-audit.mjs --pk https://a.example https://b.example --zh # two-site PK
    ```
 
 2. Report the verdict, the top-3 fixes, the SEO total + dimension

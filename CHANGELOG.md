@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.5.0 — 2026-12-17
+
+- Three clear doors on the home page: Website check (single page /
+  whole-site sample / two-site PK), Repo check, Small tools. Advanced
+  features live inside their category; the first screen stays one
+  paste-a-URL check.
+- Whole-site analysis from crawl data: broken internal links,
+  redirecting pages, orphan pages, duplicate titles/descriptions,
+  canonical pointing elsewhere / multiple canonicals, hreflang
+  reciprocity, internal-link depth — sample boundary always stated.
+- Site-type checks that open automatically and never deduct:
+  commerce (Product schema/price/availability), local business
+  (schema/hours/map), content (author/about-contact/structure),
+  AI-search readiness (llms.txt, AI crawler rules, citable structure).
+- GitHub repo check (web + CLI `--repo`, skill synced): README,
+  install/usage/demo, license, SECURITY.md, maintenance recency,
+  CI/tests/dependabot/lockfile, topics/homepage/release/templates,
+  suspected secret filenames (names only, P0, contents never read).
+  Basic free; deep (full tree + README link spot-check) share-unlock.
+  Unauthenticated GitHub quota (60/hour) stated plainly on limit.
+- Two-site PK: side-by-side SEO/design/security, plain verdict,
+  catch-up fix, share link and a program-drawn share card.
+- Small tools: share preview simulator (LINE/Facebook/X cards),
+  domain email health (SPF/DKIM common-selector probing with scope
+  stated/DMARC/MX, example records), dated static health badge with
+  embed code, public API docs page (api.html).
+- MCP server (`bin/mcp-server.mjs`, zero dependency): audit_url,
+  crawl_site, audit_repo, email_health for other AI tools.
+- Search Console CLI (`bin/gsc.mjs`): your own OAuth grant, data
+  stays local, opportunity pages (striking distance, low CTR).
+- GitHub Actions template: weekly sample audit + score-drop alert
+  (`examples/github-actions/scheduled-audit.yml`).
+
 All notable changes to this project. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow the
 `package.json` version.

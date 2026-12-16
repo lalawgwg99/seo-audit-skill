@@ -13,6 +13,11 @@ import { fetchSafeBrowsing, safeBrowsingCheck } from "./safebrowsing.js";
 import { checkEmailDns } from "./dns-checks.js";
 import { buildActionPlan } from "./priority.js";
 import { securityScore } from "./security.js";
+import { auditRepo, parseRepoInput } from "./repo-audit.js";
+import { checkEmailHealth } from "./email-health.js";
+import { parseSharePreview } from "./share-preview.js";
+import { compareSites } from "./compare-sites.js";
+import { fetchPage } from "./fetch-audit.js";
 import { readFileSync } from "node:fs";
 
 const args = process.argv.slice(2);
@@ -45,6 +50,79 @@ if (args[0] === "--compare") {
   section(L === "zh" ? "仍存在" : "Still open", diff.stillOpen);
   console.log("");
   process.exit(0);
+}
+// Standalone modes: --repo owner/repo | --email domain | --share url | --pk urlA urlB
+{
+  const langS = args.includes("--zh") || args[args.indexOf("--lang") + 1] === "zh" ? "zh" : "en";
+  const jsonS = args.includes("--json");
+  const printChecks = (title, score, checks, plan) => {
+    if (jsonS) return;
+    console.log(`\n${title}: ${score}/100`);
+    for (const c of checks) {
+      console.log(`  [${c.status}] ${c.title[langS]} — ${c.evidence[langS]}`);
+      if (c.status !== "pass" && c.consequence) {
+        console.log(`    ${langS === "zh" ? "不修會怎樣" : "If not fixed"}: ${c.consequence[langS]}`);
+      }
+    }
+    if (plan) {
+      for (const tier of ["P0", "P1", "P2"]) {
+        for (const i of plan.tiers[tier]) {
+          console.log(`- ${i.jobId} [${tier}] ${i.title[langS]}: ${i.fix[langS]}`);
+        }
+      }
+    }
+    console.log("");
+  };
+  try {
+    if (args.includes("--repo")) {
+      const input = args[args.indexOf("--repo") + 1];
+      const r = await auditRepo(input, { deep: !args.includes("--basic"),
+        token: process.env.GITHUB_TOKEN || null });
+      if (jsonS) console.log(JSON.stringify(r, null, 2));
+      else { printChecks(r.repo.fullName, r.score, r.checks, r.actionPlan);
+        console.log(r.boundary[langS]); }
+      process.exit(0);
+    }
+    if (args.includes("--email")) {
+      const r = await checkEmailHealth(args[args.indexOf("--email") + 1]);
+      if (jsonS) console.log(JSON.stringify(r, null, 2));
+      else { printChecks(r.domain, r.score, r.checks, null);
+        console.log(r.boundary[langS]); }
+      process.exit(0);
+    }
+    if (args.includes("--share")) {
+      const target = args[args.indexOf("--share") + 1];
+      const page = await fetchPage(target);
+      const r = parseSharePreview(page.html, page.finalUrl);
+      if (jsonS) console.log(JSON.stringify(r, null, 2));
+      else {
+        console.log(`\n${r.preview.title || "(no title)"}\n${r.preview.description || ""}\n${r.preview.image || "(no image)"}`);
+        for (const i of r.issues) {
+          console.log(`- ${i.title[langS]}: ${i.consequence[langS]} ${i.fix[langS]}`);
+        }
+        console.log("");
+      }
+      process.exit(0);
+    }
+    if (args.includes("--pk")) {
+      const rest = args.slice(args.indexOf("--pk") + 1).filter((a) => !a.startsWith("--"));
+      if (rest.length < 2) { console.error("Usage: seo-audit --pk <urlA> <urlB>"); process.exit(2); }
+      const [a, b] = await Promise.all([auditUrl(rest[0]), auditUrl(rest[1])]);
+      const r = compareSites(a, b);
+      if (jsonS) console.log(JSON.stringify(r, null, 2));
+      else {
+        console.log(`\nA ${r.a.url}: SEO ${r.a.scores.seo} / ${langS === "zh" ? "設計" : "Design"} ${r.a.scores.design} / ${langS === "zh" ? "安全" : "Security"} ${r.a.scores.security}`);
+        console.log(`B ${r.b.url}: SEO ${r.b.scores.seo} / ${langS === "zh" ? "設計" : "Design"} ${r.b.scores.design} / ${langS === "zh" ? "安全" : "Security"} ${r.b.scores.security}`);
+        console.log(r.verdict[langS]);
+        if (r.catchUp) console.log(`${langS === "zh" ? "先補這件" : "Catch-up fix"}: ${r.catchUp.title[langS]}`);
+        console.log("");
+      }
+      process.exit(0);
+    }
+  } catch (err) {
+    console.error(err?.message || err);
+    process.exit(1);
+  }
 }
 const url = args.find((a) => !a.startsWith("--"));
 const lang = args.includes("--lang") ? args[args.indexOf("--lang") + 1] : (args.includes("--zh") ? "zh" : "en");

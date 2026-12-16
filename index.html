@@ -39,9 +39,16 @@
       <p class="lede" data-i18n="lede">Free single-page check: a P0/P1/P2 fix list with evidence, plus a one-click fix spec you can paste to your AI.</p>
     </div>
     <div class="hero-tool">
+      <nav class="cat-nav" aria-label="Categories">
+        <button id="cat-site" type="button" class="cat-btn is-active" aria-pressed="true" data-i18n="catSite">Website check</button>
+        <button id="cat-repo" type="button" class="cat-btn" aria-pressed="false" data-i18n="catRepo">Repo check</button>
+        <button id="cat-tools" type="button" class="cat-btn" aria-pressed="false" data-i18n="catTools">Small tools</button>
+      </nav>
+      <div id="panel-site">
       <div class="mode-switch" role="group" aria-label="Audit mode">
         <button id="mode-single" type="button" class="mode-btn is-active" aria-pressed="true" data-i18n="modeSingle">Single page</button>
         <button id="mode-crawl" type="button" class="mode-btn" aria-pressed="false" data-i18n="modeCrawl">Whole-site sample (20 pages)</button>
+        <button id="mode-pk" type="button" class="mode-btn" aria-pressed="false" data-i18n="modePk">Two-site PK</button>
       </div>
       <form id="audit-form" autocomplete="off">
         <label class="sr" for="url-input" data-i18n="urlLabel">Website URL</label>
@@ -49,7 +56,53 @@
           <input id="url-input" type="text" inputmode="url" placeholder="example.com" required>
           <button id="run-btn" type="submit" data-i18n="run">Run audit</button>
         </div>
+        <div class="input-row" id="pk-row" hidden>
+          <input id="url-input-b" type="text" inputmode="url" placeholder="rival.com">
+        </div>
+        <p class="hint" id="pk-hint" hidden data-i18n="pkHint">Enter two sites: side-by-side scores, who wins where, and the one fix that closes the gap.</p>
       </form>
+      </div>
+      <div id="panel-repo" hidden>
+        <p class="lede" data-i18n="repoLede">Paste a GitHub repo: README, license, CI/tests and promotion signals, with a fix list.</p>
+        <form id="repo-form" autocomplete="off">
+          <div class="input-row">
+            <input id="repo-input" type="text" placeholder="owner/repo" required>
+            <button id="repo-run-btn" type="submit" data-i18n="run">Run audit</button>
+          </div>
+        </form>
+        <p class="hint" data-i18n="repoHint">Basic check is free. Deep check (full file tree, secret filenames, README links) unlocks by sharing, same as the website deep check.</p>
+      </div>
+      <div id="panel-tools" hidden>
+        <div class="tool-list">
+          <div class="tool-item">
+            <p class="tool-name" data-i18n="toolShareName">Share preview</p>
+            <p class="tool-desc" data-i18n="toolShareDesc">Paste a URL, see its LINE / Facebook / X share card and what to fix.</p>
+            <form id="share-form" autocomplete="off"><div class="input-row">
+              <input id="share-input" type="text" inputmode="url" placeholder="example.com/page" required>
+              <button type="submit" data-i18n="toolRun">Check</button>
+            </div></form>
+          </div>
+          <div class="tool-item">
+            <p class="tool-name" data-i18n="toolEmailName">Email health</p>
+            <p class="tool-desc" data-i18n="toolEmailDesc">Enter a domain, check SPF / DKIM / DMARC / MX so mail is not spoofed or spam-foldered.</p>
+            <form id="email-form" autocomplete="off"><div class="input-row">
+              <input id="email-input" type="text" inputmode="url" placeholder="example.com" required>
+              <button type="submit" data-i18n="toolRun">Check</button>
+            </div></form>
+          </div>
+          <div class="tool-item">
+            <p class="tool-name" data-i18n="toolBadgeName">Health badge</p>
+            <p class="tool-desc" data-i18n="toolBadgeDesc">After a website check, get an embeddable score badge (dated, static — never pretends to be live).</p>
+            <p><button id="badge-btn" type="button" data-i18n="toolBadgeBtn">Make badge from last check</button></p>
+            <div id="badge-out"></div>
+          </div>
+          <div class="tool-item">
+            <p class="tool-name" data-i18n="toolApiName">Public API</p>
+            <p class="tool-desc" data-i18n="toolApiDesc">Call the checks from your own code: parameters, responses, rate limits, examples.</p>
+            <p><a href="api.html" data-i18n="toolApiLink">Read the API docs</a></p>
+          </div>
+        </div>
+      </div>
       <div id="unlock-panel" class="unlock-panel" hidden>
         <p class="unlock-title" data-i18n="unlockTitle">Share with a friend to unlock the deep check, free</p>
         <p class="unlock-body" data-i18n="unlockBody">Share it with a friend who runs a site — tap share or copy the link to unlock. No sign-up, no verification, stays unlocked on this device.</p>
@@ -256,6 +309,8 @@
     <h2 data-i18n="crawlPagesTitle">Sampled pages</h2>
     <div id="crawl-pages"></div>
   </section>
+
+  <section id="extra-result" hidden></section>
 
   <div class="how-grid">
   <section class="how">

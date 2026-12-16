@@ -58,6 +58,27 @@ node bin/seo-audit.mjs https://example.com --pagespeed  # measured CWV via Googl
 node bin/seo-audit.mjs --compare old.json new.json      # diff two saved JSON reports
 ```
 
+## Three doors: website, repo, small tools
+
+- **Website check** — single page, whole-site sample (20 pages), and
+  two-site PK (side-by-side scores, verdict, catch-up fix, share card).
+  Whole-site analysis adds broken links, orphans, duplicate
+  titles/descriptions, canonical/hreflang issues and link depth, with
+  the sample boundary stated. Site-type checks (commerce / local /
+  content / AI readiness) open automatically and never deduct.
+- **Repo check** — GitHub repository health (`--repo owner/repo` in
+  the CLI): README, license, CI/tests, promotion signals, suspected
+  secret filenames (names only). Basic free, deep share-unlock.
+- **Small tools** — share preview simulator (LINE/Facebook/X),
+  domain email health (SPF/DKIM/DMARC/MX), dated static health badge,
+  and the public API docs (`api.html`).
+
+Also: MCP server for other AI tools (`node bin/mcp-server.mjs`,
+zero dependency), Search Console opportunity CLI with your own OAuth
+grant (`node bin/gsc.mjs auth`, data stays local), and a scheduled
+audit + score-drop alert GitHub Actions template
+(`examples/github-actions/scheduled-audit.yml`).
+
 ## Optional Google checks (your own free key)
 
 The CLI can add measured data from Google APIs with **your own** key —

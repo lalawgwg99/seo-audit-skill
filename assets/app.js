@@ -62,7 +62,17 @@ const I18N = {
     errNotHtml: "That link points to a file (PDF, image or download), not a web page. Paste the address of a web page instead.",
     errRate: "Too many audits from this address. Wait a minute and try again.",
     errUnreachable: "Could not reach that site — the address may be wrong or the site may be down. Check it opens in your browser, then try again.",
-    modeSingle: "Single page", modeCrawl: "Whole-site sample (20 pages)",
+    modeSingle: "Single page", modeCrawl: "Whole-site sample (20 pages)", modePk: "Two-site PK",
+    catSite: "Website check", catRepo: "Repo check", catTools: "Small tools",
+    pkHint: "Enter two sites: side-by-side scores, who wins where, and the one fix that closes the gap.",
+    repoLede: "Paste a GitHub repo: README, license, CI/tests and promotion signals, with a fix list.",
+    repoHint: "Basic check is free. Deep check (full file tree, secret filenames, README links) unlocks by sharing, same as the website deep check.",
+    toolShareName: "Share preview", toolShareDesc: "Paste a URL, see its LINE / Facebook / X share card and what to fix.",
+    toolEmailName: "Email health", toolEmailDesc: "Enter a domain, check SPF / DKIM / DMARC / MX so mail is not spoofed or spam-foldered.",
+    toolBadgeName: "Health badge", toolBadgeDesc: "After a website check, get an embeddable score badge (dated, static — never pretends to be live).",
+    toolBadgeBtn: "Make badge from last check", toolRun: "Check",
+    toolApiName: "Public API", toolApiDesc: "Call the checks from your own code: parameters, responses, rate limits, examples.",
+    toolApiLink: "Read the API docs",
     chartSecurity: "Security", securityTitle: "Security hygiene (passive)",
     securityBoundary: "Passive security hygiene check — it only reads public responses (headers, page HTML, and whether well-known sensitive paths exist). It is not a penetration test; finding nothing here does not mean the site has no vulnerabilities.",
     crawlWorstTitle: "Lowest-scoring pages in the sample", crawlIssuesTitle: "Most common issues",
@@ -123,6 +133,12 @@ const I18N = {
     errUnreachableNext: ["Check the address opens in your browser", "If the site is up but we cannot reach it, run the local CLI or agent skill from GitHub"],
     errCrawlNext: ["Try again in a moment", "Or run the local CLI with --crawl for a full crawl"],
     errGenericNext: ["Try again in a moment", "Check the address opens in your browser", "Or run the local CLI / agent skill from GitHub"],
+    errRepoNotFound: "That repository was not found — it may not exist or may be private.",
+    errRepoNotFoundNext: ["Check the owner/repo spelling", "Private repos cannot be checked here; run the CLI with your own GITHUB_TOKEN"],
+    errRepoRate: "GitHub's free API quota is used up for now (60 requests/hour without sign-in).",
+    errRepoRateNext: ["Wait a while and try again", "Or run the CLI with your own GITHUB_TOKEN for a higher limit"],
+    errRepoInvalid: "Enter owner/repo or a github.com address.",
+    errRepoInvalidNext: ["Example: facebook/react", "Or paste the full github.com address"],
   },
   zh: {
     kicker: "免費網站全站健檢", h1: "貼上網址，找出該先修的 SEO、設計與安全問題",
@@ -182,7 +198,17 @@ const I18N = {
     errNotHtml: "這個連結是檔案（PDF、圖片或下載檔），不是網頁。請改貼網頁的網址。",
     errRate: "這個位址檢測太頻繁了，等一分鐘再試。",
     errUnreachable: "連不到這個網站——網址可能打錯，或網站目前掛了。先確認瀏覽器打得開，再試一次。",
-    modeSingle: "單頁檢測", modeCrawl: "全站抽樣（20 頁）",
+    modeSingle: "單頁檢測", modeCrawl: "全站抽樣（20 頁）", modePk: "雙站 PK",
+    catSite: "網站健檢", catRepo: "倉庫健檢", catTools: "小工具",
+    pkHint: "輸入兩個網站：並排比三科分數、誰贏在哪、先補哪件能追上。",
+    repoLede: "貼 GitHub 倉庫：看 README、授權、CI／測試與推廣訊號，附施工單。",
+    repoHint: "基本檢測免費。深度檢測（完整檔案樹、疑似密鑰檔名、README 連結）分享解鎖，和網站深度檢測同一套。",
+    toolShareName: "分享預覽模擬", toolShareDesc: "貼網址，看它在 LINE／Facebook／X 分享時的預覽卡，以及要修什麼。",
+    toolEmailName: "網域信件健康", toolEmailDesc: "輸入網域，查 SPF／DKIM／DMARC／MX，讓信不被冒名、不進垃圾桶。",
+    toolBadgeName: "健檢徽章", toolBadgeDesc: "網站健檢後，產生可嵌入的分數徽章（標日期、靜態，不假裝即時）。",
+    toolBadgeBtn: "用上次檢測做徽章", toolRun: "檢查",
+    toolApiName: "公開 API", toolApiDesc: "用你自己的程式呼叫檢測：參數、回應、限流、範例。",
+    toolApiLink: "看 API 說明",
     chartSecurity: "安全", securityTitle: "安全衛生（被動檢查）",
     securityBoundary: "被動安全衛生檢查——只看公開回應（標頭、頁面 HTML、常見敏感路徑存不存在），不等於滲透測試；沒查出問題不代表沒漏洞。",
     crawlWorstTitle: "抽樣中相對最低的頁面", crawlIssuesTitle: "最常見的問題",
@@ -243,6 +269,12 @@ const I18N = {
     errUnreachableNext: ["確認網址用瀏覽器打得開", "網站正常但我們連不到時，改用 GitHub 上的本機 CLI 或 agent skill"],
     errCrawlNext: ["等一下再試一次", "或用本機 CLI 的 --crawl 爬全站"],
     errGenericNext: ["等一下再試一次", "確認網址用瀏覽器打得開", "或改用 GitHub 上的本機 CLI／agent skill"],
+    errRepoNotFound: "找不到這個倉庫——可能不存在，或是私人倉庫。",
+    errRepoNotFoundNext: ["檢查 owner/repo 有沒有打錯", "私人倉庫不能在這裡檢測；改用 CLI 帶你自己的 GITHUB_TOKEN"],
+    errRepoRate: "GitHub 免費 API 次數暫時用完了（未登入每小時 60 次）。",
+    errRepoRateNext: ["等一下再試", "或用 CLI 帶你自己的 GITHUB_TOKEN，額度比較高"],
+    errRepoInvalid: "請輸入 owner/repo 或 github.com 網址。",
+    errRepoInvalidNext: ["例如 facebook/react", "或直接貼完整的 github.com 網址"],
   },
 };
 
@@ -301,7 +333,7 @@ $("unlock-share-btn").addEventListener("click", async () => {
 
 function setMode(mode) {
   auditMode = mode;
-  for (const [id, active] of [["mode-single", mode === "single"], ["mode-crawl", mode === "crawl"]]) {
+  for (const [id, active] of [["mode-single", mode === "single"], ["mode-crawl", mode === "crawl"], ["mode-pk", mode === "pk"]]) {
     $(id).classList.toggle("is-active", active);
     $(id).setAttribute("aria-pressed", String(active));
   }
@@ -313,9 +345,10 @@ $("deep-cta-btn").addEventListener("click", async () => {
     if ($("url-input").value.trim()) $("audit-form").requestSubmit();
   }
 });
-$("mode-single").addEventListener("click", () => setMode("single"));
+$("mode-single").addEventListener("click", () => { setMode("single"); $("pk-row").hidden = true; $("pk-hint").hidden = true; });
+$("mode-pk").addEventListener("click", () => { setMode("pk"); $("pk-row").hidden = false; $("pk-hint").hidden = false; $("url-input-b").focus(); });
 $("mode-crawl").addEventListener("click", () => {
-  if (isUnlocked()) { setMode("crawl"); return; }
+  if (isUnlocked()) { setMode("crawl"); $("pk-row").hidden = true; $("pk-hint").hidden = true; return; }
   $("unlock-panel").hidden = false;
   $("unlock-panel").scrollIntoView({ behavior: "smooth", block: "center" });
 });
@@ -944,6 +977,8 @@ const ERROR_KEY = {
   "invalid-url": "errInvalid", "blocked-url": "errBlocked", "timeout": "errTimeout",
   "not-html": "errNotHtml", "rate-limited": "errRate", "unreachable": "errUnreachable",
   "crawl-unavailable": "errCrawl",
+  "repo-not-found": "errRepoNotFound", "repo-rate-limit": "errRepoRate",
+  "repo-invalid": "errRepoInvalid", "invalid-domain": "errInvalid",
 };
 
 function setProgress(step) {
@@ -1052,6 +1087,16 @@ $("audit-form").addEventListener("submit", async (e) => {
   setProgress(0);
   const stepTimer = setTimeout(() => setProgress(1), 1200);
   try {
+    if (auditMode === "pk") {
+      let urlB = $("url-input-b").value.trim();
+      if (!urlB) throw Object.assign(new Error("second url missing"), { code: "invalid-url" });
+      if (!/^https?:\/\//i.test(urlB)) urlB = `https://${urlB}`;
+      const data = await apiGet(`url=${encodeURIComponent(url)}&pk=${encodeURIComponent(urlB)}`);
+      clearTimeout(stepTimer);
+      renderPk(data);
+      try { history.pushState(null, "", "#audit-complete"); } catch { /* ignore */ }
+      return;
+    }
     let outcome;
     try { outcome = await auditViaApi(url, auditMode === "crawl" ? 20 : 0); }
     catch (err) {
@@ -1084,10 +1129,221 @@ $("audit-form").addEventListener("submit", async (e) => {
   }
 });
 
+// ---- Categories: website / repo / small tools ---------------------
+function setCategory(cat) {
+  for (const [id, active] of [["cat-site", cat === "site"], ["cat-repo", cat === "repo"], ["cat-tools", cat === "tools"]]) {
+    $(id).classList.toggle("is-active", active);
+    $(id).setAttribute("aria-pressed", String(active));
+  }
+  $("panel-site").hidden = cat !== "site";
+  $("panel-repo").hidden = cat !== "repo";
+  $("panel-tools").hidden = cat !== "tools";
+}
+$("cat-site").addEventListener("click", () => setCategory("site"));
+$("cat-repo").addEventListener("click", () => setCategory("repo"));
+$("cat-tools").addEventListener("click", () => setCategory("tools"));
+
+async function apiGet(query) {
+  let lastErr;
+  for (const base of API_ENDPOINTS) {
+    try {
+      const resp = await fetch(`${base}?${query}`, { signal: AbortSignal.timeout(60000) });
+      const data = await resp.json().catch(() => null);
+      if (!resp.ok || data?.error) {
+        const err = new Error(data?.error || `api ${resp.status}`);
+        if (data?.code) err.code = data.code;
+        throw err;
+      }
+      return data;
+    } catch (err) { if (err.code) throw err; lastErr = err; }
+  }
+  throw lastErr || new Error("api unavailable");
+}
+
+function extraSection(html) {
+  const box = $("extra-result");
+  box.innerHTML = html;
+  box.hidden = false;
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+const checkRows = (checks) => checks.map((c) => `<div class="check-row">
+    <span class="st-${c.status}">${{ pass: "✓", warn: "!", fail: "✗", info: "i" }[c.status] || "i"}</span>
+    <span>${esc(c.title[lang])}</span>
+    <span class="evidence">${esc(c.evidence[lang])}</span>
+  </div>${c.status !== "pass" && c.consequence
+    ? `<p class="fix-body">${lang === "zh" ? "不修會怎樣" : "If not fixed"}: ${esc(c.consequence[lang])}</p>` : ""}`).join("");
+
+function renderPk(r) {
+  const row = (label, a, b, winner) => `<tr><td>${esc(label)}</td>
+    <td class="${winner === "a" ? "win" : ""}">${a ?? "—"}</td>
+    <td class="${winner === "b" ? "win" : ""}">${b ?? "—"}</td></tr>`;
+  extraSection(`<p class="result-mode"><span class="mode-tag">${lang === "zh" ? "雙站 PK" : "Two-site PK"}</span></p>
+    <h2>${esc(r.verdict[lang])}</h2>
+    <table class="pk-table"><tr><th></th><th>A · ${esc(r.a.url)}</th><th>B · ${esc(r.b.url)}</th></tr>
+    ${r.rows.map((x) => row(x.label[lang], x.a, x.b, x.winner)).join("")}
+    ${row(lang === "zh" ? "三科合計" : "Total", r.a.total, r.b.total, r.winner)}</table>
+    ${r.catchUp ? `<p class="fix-body">${lang === "zh" ? "落後那站先補這件" : "Catch-up fix for the trailing site"}: <strong>${esc(r.catchUp.title[lang])}</strong>${r.catchUp.consequence ? ` — ${esc(r.catchUp.consequence[lang])}` : ""}</p>` : ""}
+    <p class="secondary-actions"><button id="pk-share-btn" type="button">${lang === "zh" ? "複製 PK 分享連結" : "Copy PK share link"}</button>
+    <button id="pk-card-btn" type="button">${lang === "zh" ? "下載分享圖卡" : "Download share card"}</button></p>`);
+  $("pk-share-btn").addEventListener("click", async () => {
+    const link = `${location.origin}${location.pathname}?url=${encodeURIComponent(r.a.url)}&pk=${encodeURIComponent(r.b.url)}`;
+    try { await navigator.clipboard.writeText(link); } catch { /* ignore */ }
+    $("pk-share-btn").textContent = lang === "zh" ? "已複製 ✓" : "Copied ✓";
+  });
+  $("pk-card-btn").addEventListener("click", () => downloadPkCard(r));
+}
+
+function downloadPkCard(r) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200; canvas.height = 630;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#0c0f0d"; ctx.fillRect(0, 0, 1200, 630);
+  ctx.fillStyle = "#9be15d"; ctx.font = "700 34px sans-serif";
+  ctx.fillText(lang === "zh" ? "雙站 PK — 網站健檢" : "Two-site PK — Site Health", 60, 80);
+  ctx.fillStyle = "#fff"; ctx.font = "700 44px sans-serif";
+  const host = (u) => { try { return new URL(u).hostname; } catch { return u; } };
+  ctx.fillText(`A ${host(r.a.url)}`, 60, 170);
+  ctx.fillText(`B ${host(r.b.url)}`, 60, 400);
+  ctx.font = "400 36px sans-serif";
+  const line = (s) => `SEO ${s.seo} · ${lang === "zh" ? "設計" : "Design"} ${s.design} · ${lang === "zh" ? "安全" : "Security"} ${s.security}`;
+  ctx.fillText(line(r.a.scores), 60, 240);
+  ctx.fillText(line(r.b.scores), 60, 470);
+  ctx.font = "700 120px sans-serif"; ctx.fillStyle = "#9be15d";
+  ctx.fillText(String(r.a.total), 900, 260);
+  ctx.fillText(String(r.b.total), 900, 490);
+  ctx.fillStyle = "#aaa"; ctx.font = "400 26px sans-serif";
+  ctx.fillText("seo-audit-skill.pages.dev", 60, 580);
+  canvas.toBlob((blob) => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "site-pk.png";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+}
+
+$("repo-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = $("repo-input").value.trim();
+  if (!input) return;
+  $("error-panel").hidden = true;
+  $("status").textContent = I18N[lang].running;
+  try {
+    const deep = isUnlocked() ? "&deep=1" : "";
+    const r = await apiGet(`repo=${encodeURIComponent(input)}${deep}`);
+    $("status").textContent = "";
+    const plan = ["P0", "P1", "P2"].map((tier) =>
+      (r.actionPlan.tiers[tier] || []).length
+        ? `<p class="check-group">${tier}</p><ol class="priorities">${r.actionPlan.tiers[tier].map((i) => `<li class="priority-item">
+        <p class="fix-head"><span class="job-tag">${esc(i.jobId || "")}</span> ${esc(i.title[lang])}</p>
+        <p class="fix-body">${esc(i.evidence[lang])}</p>
+        ${i.consequence ? `<p class="fix-body">${lang === "zh" ? "不修會怎樣" : "If not fixed"}: ${esc(i.consequence[lang])}</p>` : ""}
+        <p class="fix-body">${esc(i.fix[lang])}</p>
+        <p class="tier-copy-row"><button type="button" data-copy-repo="${esc(i.jobId || "")}">${lang === "zh" ? "複製這段給 AI" : "Copy this job for your AI"}</button></p>
+      </li>`).join("")}</ol>` : "").join("");
+    extraSection(`<p class="result-mode"><span class="mode-tag">${lang === "zh" ? "倉庫健檢" : "Repo check"}${r.deep ? (lang === "zh" ? "・深度" : " · deep") : (lang === "zh" ? "・基本" : " · basic")}</span>
+      <span class="audited-url">${esc(r.repo.fullName)}</span></p>
+      <div class="trio"><div class="trio-item"><span class="trio-label">${lang === "zh" ? "倉庫分數" : "Repo score"}</span>
+      <span class="trio-num">${r.score}</span></div></div>
+      <p class="summary-line">${esc(r.repo.description || "")} ★ ${r.repo.stars ?? "—"} · ${esc(r.repo.license || (lang === "zh" ? "無授權" : "no license"))}</p>
+      ${checkRows(r.checks)}
+      <h2>${lang === "zh" ? "施工單" : "Fix plan"}</h2>${plan}
+      <p class="fix-body">${esc(r.boundary[lang])}</p>
+      ${r.deep ? "" : `<p class="fix-body">${lang === "zh" ? "深度檢測（完整檔案樹、疑似密鑰檔名、README 連結抽查）分享解鎖後可用。" : "Deep check (full tree, secret filenames, README links) unlocks by sharing."}</p>`}`);
+    document.querySelectorAll("[data-copy-repo]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const item = ["P0", "P1", "P2"].flatMap((x) => r.actionPlan.tiers[x])
+          .find((i) => i.jobId === btn.dataset.copyRepo);
+        if (!item) return;
+        const text = `[${item.jobId} ${item.tier}] ${item.title[lang]}\n`
+          + `${lang === "zh" ? "證據" : "Evidence"}: ${item.evidence[lang]}\n`
+          + `${lang === "zh" ? "不修會怎樣" : "If not fixed"}: ${item.consequence?.[lang] || ""}\n`
+          + `${lang === "zh" ? "怎麼改" : "Fix"}: ${item.fix[lang]}\n`
+          + `${lang === "zh" ? "改完怎麼驗證" : "Verify"}: ${item.verify[lang]}\n`
+          + (lang === "zh" ? `完成後請以編號 ${item.jobId} 回報。` : `Report back using job id ${item.jobId}.`);
+        try { await navigator.clipboard.writeText(text); } catch { /* ignore */ }
+        btn.textContent = lang === "zh" ? "已複製 ✓" : "Copied ✓";
+      });
+    });
+    try { history.pushState(null, "", "#audit-complete"); } catch { /* ignore */ }
+  } catch (err) {
+    $("status").textContent = "";
+    showError(err.code, err.message);
+  }
+});
+
+$("share-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  let url = $("share-input").value.trim();
+  if (!url) return;
+  if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+  $("error-panel").hidden = true;
+  try {
+    const r = await apiGet(`share=${encodeURIComponent(url)}`);
+    const p = r.preview;
+    const card = (label, note) => `<div class="share-card">
+      <p class="sc-host">${label}</p>
+      ${p.image ? `<img src="${esc(p.image)}" alt="">` : ""}
+      <p class="sc-title">${esc(p.title || (lang === "zh" ? "（沒有標題）" : "(no title)"))}</p>
+      <p class="sc-desc">${esc(p.description || "")}</p>
+      <p class="sc-host">${esc(p.host)}</p>
+      <p class="fix-body">${esc(note[lang])}</p></div>`;
+    extraSection(`<p class="result-mode"><span class="mode-tag">${lang === "zh" ? "分享預覽模擬" : "Share preview"}</span>
+      <span class="audited-url">${esc(p.url)}</span></p>
+      <div class="share-cards">${r.platforms.map((pl) => card(pl.label, pl.note)).join("")}</div>
+      ${r.issues.length ? r.issues.map((i) => `<p class="fix-body"><strong>${esc(i.title[lang])}</strong> — ${esc(i.consequence[lang])} ${esc(i.fix[lang])}</p>`).join("")
+        : `<p class="fix-body">${lang === "zh" ? "分享卡沒問題：有圖、有標題、有描述。" : "Share card looks good: image, title and description present."}</p>`}`);
+  } catch (err) { showError(err.code, err.message); }
+});
+
+$("email-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const domain = $("email-input").value.trim();
+  if (!domain) return;
+  $("error-panel").hidden = true;
+  try {
+    const r = await apiGet(`email=${encodeURIComponent(domain)}`);
+    extraSection(`<p class="result-mode"><span class="mode-tag">${lang === "zh" ? "網域信件健康" : "Email health"}</span>
+      <span class="audited-url">${esc(r.domain)}</span></p>
+      <div class="trio"><div class="trio-item"><span class="trio-label">${lang === "zh" ? "信件分數" : "Email score"}</span>
+      <span class="trio-num">${r.score}</span></div></div>
+      ${checkRows(r.checks)}
+      <p class="fix-body">${esc(r.boundary[lang])}</p>`);
+  } catch (err) { showError(err.code, err.message); }
+});
+
+$("badge-btn").addEventListener("click", () => {
+  const out = $("badge-out");
+  if (!lastReport || lastReport.score === null) {
+    out.innerHTML = `<p class="fix-body">${lang === "zh" ? "先做一次網站健檢，再回來做徽章。" : "Run a website check first, then make the badge."}</p>`;
+    return;
+  }
+  const date = new Date().toISOString().slice(0, 10);
+  const score = lastReport.score;
+  const label = lang === "zh" ? "網站健檢" : "Site health";
+  const right = `${score} / 100 · ${date}`;
+  const lw = Math.round(16 + [...label].length * 13);
+  const rw = Math.round(16 + right.length * 7.2);
+  const color = score >= 90 ? "#2ea44f" : score >= 75 ? "#7ab648" : score >= 60 ? "#d9a514" : score >= 40 ? "#e07b24" : "#c0392b";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${lw + rw}" height="24" role="img" aria-label="${label} ${right}"><rect width="${lw}" height="24" fill="#333"/><rect x="${lw}" width="${rw}" height="24" fill="${color}"/><text x="${lw / 2}" y="16" fill="#fff" font-family="Verdana,sans-serif" font-size="11" text-anchor="middle">${label}</text><text x="${lw + rw / 2}" y="16" fill="#fff" font-family="Verdana,sans-serif" font-size="11" text-anchor="middle">${right}</text></svg>`;
+  const reportUrl = `${location.origin}${location.pathname}?url=${encodeURIComponent(lastReport.finalUrl || "")}`;
+  const embed = `<a href="${reportUrl}"><img src="data:image/svg+xml;utf8,${encodeURIComponent(svg)}" alt="${label} ${score}/100"></a>`;
+  out.innerHTML = `<p>${svg}</p>
+    <p class="fix-body">${lang === "zh" ? `靜態徽章：${date} 檢測分數寫死在圖裡，重測後重新產生，不會自己更新。複製下面這段貼到你的網站：` : `Static badge: the ${date} score is baked in; regenerate after re-auditing. Copy this embed code:`}</p>
+    <textarea readonly rows="4" style="width:100%">${esc(embed)}</textarea>`;
+});
+
 applyLang();
 const presetParams = new URLSearchParams(location.search);
 const preset = presetParams.get("url");
-if (preset) {
+if (preset && presetParams.get("pk")) {
+  $("url-input").value = preset;
+  $("url-input-b").value = presetParams.get("pk");
+  setMode("pk");
+  $("pk-row").hidden = false;
+  $("pk-hint").hidden = false;
+  $("audit-form").requestSubmit();
+} else if (preset) {
   $("url-input").value = preset;
   if (presetParams.get("crawl") && !isUnlocked()) {
     $("unlock-panel").hidden = false; // deep link: share first, then it runs

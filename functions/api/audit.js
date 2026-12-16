@@ -6,7 +6,11 @@
 // public cache so repeat audits of the same URL do not re-fetch the target.
 // Errors carry a machine-readable `code` so the web UI can show a
 // plain-language message per failure kind in English or Traditional Chinese.
-import { auditUrl } from "../../src/fetch-audit.js";
+import { auditUrl, fetchPage } from "../../src/fetch-audit.js";
+import { auditRepo } from "../../src/repo-audit.js";
+import { checkEmailHealth } from "../../src/email-health.js";
+import { parseSharePreview } from "../../src/share-preview.js";
+import { compareSites } from "../../src/compare-sites.js";
 import { crawlSite } from "../../src/crawl.js";
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, OPTIONS" };
@@ -39,12 +43,16 @@ export async function onRequestOptions() {
 export async function onRequestGet({ request }) {
   const params = new URL(request.url).searchParams;
   const url = params.get("url");
+  const repo = params.get("repo");
+  const email = params.get("email");
+  const share = params.get("share");
+  const pk = params.get("pk");
   // ?crawl=20 -> representative whole-site sample (hard cap 20 pages so
   // one request stays inside Cloudflare subrequest/time limits).
   const crawlParam = Number(params.get("crawl"));
   const crawlPages = Number.isFinite(crawlParam) && crawlParam > 1
     ? Math.min(20, Math.floor(crawlParam)) : 0;
-  if (!url) {
+  if (!url && !repo && !email && !share) {
     return Response.json(
       { error: "Missing ?url= parameter", code: "invalid-url" },
       { status: 400, headers: CORS },
@@ -61,9 +69,22 @@ export async function onRequestGet({ request }) {
     );
   }
   try {
-    const report = crawlPages
-      ? await crawlSite(url, { maxPages: crawlPages, sample: true, concurrency: 5 })
-      : await auditUrl(url);
+    let report;
+    if (repo) {
+      report = await auditRepo(repo, { deep: params.get("deep") === "1" });
+    } else if (email) {
+      report = await checkEmailHealth(email);
+    } else if (share) {
+      const page = await fetchPage(share);
+      report = parseSharePreview(page.html, page.finalUrl);
+    } else if (pk) {
+      const [a, b] = await Promise.all([auditUrl(url), auditUrl(pk)]);
+      report = { ...compareSites(a, b), aReport: a, bReport: b };
+    } else {
+      report = crawlPages
+        ? await crawlSite(url, { maxPages: crawlPages, sample: true, concurrency: 5 })
+        : await auditUrl(url);
+    }
     return Response.json(report, {
       headers: { ...CORS, "cache-control": "public, max-age=300" },
     });

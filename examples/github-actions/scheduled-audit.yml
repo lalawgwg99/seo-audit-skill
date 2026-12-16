@@ -1,0 +1,69 @@
+# Scheduled site health audit with a score-drop alert.
+# Copy this file to .github/workflows/scheduled-audit.yml in YOUR repo,
+# change SITE_URL, and commit. It runs weekly, compares with the
+# previous run's report (kept as a workflow artifact + cache), and
+# fails the job (which notifies you) when a score drops.
+name: Scheduled site health audit
+
+on:
+  schedule:
+    - cron: "0 1 * * 1" # Mondays 01:00 UTC
+  workflow_dispatch:
+
+env:
+  SITE_URL: https://example.com
+  DROP_THRESHOLD: "5" # alert when any subject drops by more than this
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Restore previous report
+        uses: actions/cache@v4
+        with:
+          path: previous-report.json
+          key: site-health-previous-${{ github.run_id }}
+          restore-keys: site-health-previous-
+      - name: Run audit (whole-site sample)
+        run: |
+          git clone --depth 1 https://github.com/lalawgwg99/seo-audit-skill /tmp/seo-audit
+          node /tmp/seo-audit/bin/seo-audit.mjs "$SITE_URL" --crawl --max-pages 50 --json > report.json
+          node -e "const r=require('./report.json');console.log('average',r.averageScore,'security',r.security?.score)"
+      - name: Compare with previous run and alert on drop
+        run: |
+          if [ -f previous-report.json ]; then
+            node /tmp/seo-audit/bin/seo-audit.mjs --compare previous-report.json report.json
+            node - <<'NODE'
+          const fs = require("fs");
+          const prev = JSON.parse(fs.readFileSync("previous-report.json", "utf8"));
+          const now = JSON.parse(fs.readFileSync("report.json", "utf8"));
+          const threshold = Number(process.env.DROP_THRESHOLD || 5);
+          const pairs = [
+            ["average", prev.averageScore, now.averageScore],
+            ["security", prev.security?.score, now.security?.score],
+          ];
+          let dropped = false;
+          for (const [name, before, after] of pairs) {
+            if (typeof before === "number" && typeof after === "number"
+                && before - after > threshold) {
+              console.error(`::error::${name} score dropped ${before} -> ${after}`);
+              dropped = true;
+            }
+          }
+          if (dropped) process.exit(1);
+          NODE
+          else
+            echo "No previous report yet — this run becomes the baseline."
+          fi
+      - name: Save report as next baseline
+        if: always()
+        run: cp report.json previous-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: site-health-report
+          path: report.json
