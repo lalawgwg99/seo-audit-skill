@@ -24,7 +24,10 @@ Or copy the `skills/seo-audit/` folder into your agent's skills directory.
 - A quick technical + on-page check without signing up for a paid tool.
 - Whole-site view: `--crawl` walks the site (sitemap first, robots.txt
   honoured, default max 500 pages) and aggregates worst pages, common
-  issues and one deduped fix plan.
+  issues, template groups (fix once, repair many pages) and one deduped
+  fix plan. Fix items carry job ids (J01…) and a plain-language
+  "if not fixed" consequence; `--compare` diffs two JSON reports
+  (fixed / new / still open) for before/after verification.
 - Not for: keyword research, rank tracking, or backlink analysis.
 
 ## Procedure
@@ -40,6 +43,8 @@ Or copy the `skills/seo-audit/` folder into your agent's skills directory.
    node scripts/seo-audit.mjs https://example.com --rendered design-deep-out/metrics.json
    node scripts/seo-audit.mjs https://example.com --crawl            # whole site (default max 500 pages)
    node scripts/seo-audit.mjs https://example.com --crawl --max-pages 50 --md
+   node scripts/seo-audit.mjs https://example.com --pagespeed   # measured CWV (Google PageSpeed Insights; optional --psi-key / PSI_API_KEY)
+   node scripts/seo-audit.mjs --compare old.json new.json       # diff two saved JSON reports
    ```
 
 2. Report the verdict, the top-3 fixes, the SEO total + dimension

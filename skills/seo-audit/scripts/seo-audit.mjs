@@ -6,21 +6,60 @@ import { auditUrl, isPrivateIp } from "./fetch-audit.js";
 import { crawlSite } from "./crawl.js";
 import { gradeLabel } from "./audit-core.js";
 import { mergeRenderedMetrics } from "./health.js";
+import { compareReports } from "./compare.js";
+import { fetchPageSpeed } from "./pagespeed.js";
 import { readFileSync } from "node:fs";
 
 const args = process.argv.slice(2);
+// --compare old.json new.json: diff two saved JSON reports, no fetching.
+if (args[0] === "--compare") {
+  const langC = args.includes("--lang") ? args[args.indexOf("--lang") + 1]
+    : (args.includes("--zh") ? "zh" : "en");
+  const files = args.slice(1).filter((a) => !a.startsWith("--")
+    && a !== args[args.indexOf("--lang") + 1]);
+  if (files.length < 2) {
+    console.error("Usage: seo-audit --compare old-report.json new-report.json [--lang en|zh] [--json]");
+    process.exit(2);
+  }
+  const oldR = JSON.parse(readFileSync(files[0], "utf8"));
+  const newR = JSON.parse(readFileSync(files[1], "utf8"));
+  const diff = compareReports(oldR, newR);
+  if (args.includes("--json")) { console.log(JSON.stringify(diff, null, 2)); process.exit(0); }
+  const L = langC === "zh" ? "zh" : "en";
+  console.log(L === "zh" ? `\n報告差異 — ${diff.url || ""}` : `\nReport diff — ${diff.url || ""}`);
+  for (const s of diff.scores) {
+    const d = s.delta === null ? "" : ` (${s.delta > 0 ? "+" : ""}${s.delta})`;
+    console.log(`  ${s.label[L]}: ${s.before ?? "—"} -> ${s.after ?? "—"}${d}`);
+  }
+  const section = (title, items) => {
+    console.log(`\n${title} (${items.length}):`);
+    for (const i of items) console.log(`  - ${i.title[L]}${i.affectedPages ? ` (${i.affectedPages} ${L === "zh" ? "頁" : "pages"})` : ""}`);
+  };
+  section(L === "zh" ? "已修好" : "Fixed", diff.fixed);
+  section(L === "zh" ? "新出現" : "New issues", diff.newIssues);
+  section(L === "zh" ? "仍存在" : "Still open", diff.stillOpen);
+  console.log("");
+  process.exit(0);
+}
 const url = args.find((a) => !a.startsWith("--"));
 const lang = args.includes("--lang") ? args[args.indexOf("--lang") + 1] : (args.includes("--zh") ? "zh" : "en");
 const asJson = args.includes("--json");
 const asMd = args.includes("--md");
 const asFixPlan = args.includes("--fix-plan");
 const asCrawl = args.includes("--crawl");
+const asPageSpeed = args.includes("--pagespeed");
+const psiKey = args.includes("--psi-key")
+  ? args[args.indexOf("--psi-key") + 1]
+  : (process.env.PSI_API_KEY || process.env.PAGESPEED_API_KEY || null);
+const psiStrategy = args.includes("--psi-strategy")
+  ? args[args.indexOf("--psi-strategy") + 1] : "mobile";
 const maxPages = args.includes("--max-pages")
   ? Math.max(1, Math.min(2000, Number(args[args.indexOf("--max-pages") + 1]) || 500))
   : 500;
 
 if (!url) {
-  console.error("Usage: seo-audit <url> [--lang en|zh] [--json] [--md] [--fix-plan] [--crawl [--max-pages N]] [--rendered metrics.json]");
+  console.error("Usage: seo-audit <url> [--lang en|zh] [--json] [--md] [--fix-plan] [--crawl [--max-pages N]] [--rendered metrics.json] [--pagespeed [--psi-key KEY]]");
+  console.error("       seo-audit --compare old-report.json new-report.json [--lang en|zh] [--json]");
   process.exit(2);
 }
 const target = /^https?:\/\//i.test(url) ? url : `https://${url}`;
@@ -48,6 +87,16 @@ try {
     process.exit(0);
   }
   report = await auditUrl(target, { resolveCheck });
+  if (asPageSpeed) {
+    try {
+      report.pageSpeed = await fetchPageSpeed(report.finalUrl || target,
+        { key: psiKey, strategy: psiStrategy });
+    } catch (err) {
+      report.pageSpeed = null;
+      report.pageSpeedError = err?.message || String(err);
+      if (!asJson) console.error(`PageSpeed: ${report.pageSpeedError}`);
+    }
+  }
   const renderedPath = args.includes("--rendered") ? args[args.indexOf("--rendered") + 1] : null;
   if (renderedPath) {
     const metrics = JSON.parse(readFileSync(renderedPath, "utf8"));
@@ -93,14 +142,15 @@ if (asFixPlan) {
   console.log(`\n## Fix in this order (P0 -> P1 -> P2)\n`);
   const planItems = [...report.actionPlan.tiers.P0, ...report.actionPlan.tiers.P1, ...report.actionPlan.tiers.P2];
   planItems.forEach((c, i) => {
-    console.log(`${i + 1}. [${c.tier}/${c.source}] ${c.title[L2]} — evidence: ${evText(c, L2)}`);
+    console.log(`${c.jobId || i + 1}. [${c.tier}/${c.source}] ${c.title[L2]} — evidence: ${evText(c, L2)}`);
+    if (c.consequence) console.log(`   ${L2 === "zh" ? "不修會怎樣" : "If not fixed"}: ${c.consequence[L2]}`);
     console.log(`   Fix: ${c.fix[L2]} (est. ${c.effortHours}h)`);
     console.log(`   Verify: ${c.verify[L2]}`);
   });
   console.log(`\n## Prompt for your AI coding tool\n`);
   console.log("```text");
   console.log(`Fix the issues below on ${report.finalUrl} (stack: ${report.stack}, site type: ${report.siteType.type}). Work in P0 -> P1 -> P2 order, show the diff for each, and do not change visible copy meaning. After fixing, re-run: node bin/seo-audit.mjs ${report.finalUrl} --md`);
-  planItems.slice(0, 15).forEach((c, i) => console.log(`${i + 1}. [${c.tier}] ${c.title.en}: ${evText(c, "en")}. ${c.fix.en} Verify: ${c.verify.en}`));
+  planItems.slice(0, 15).forEach((c) => console.log(`${c.jobId || ""} [${c.tier}] ${c.title.en}: ${evText(c, "en")}. ${c.fix.en} Verify: ${c.verify.en} Report back by job id when done.`));
   console.log("```");
   process.exit(0);
 }
@@ -141,11 +191,37 @@ function printCrawl(r) {
   h(L === "zh" ? "全站施工單（合併去重）" : "Merged fix plan (deduped)");
   for (const tier of ["P0", "P1", "P2"]) {
     for (const c of r.actionPlan.tiers[tier]) {
-      console.log(`- [${tier}] ${c.title[L]} — ${L === "zh" ? "影響" : "affects"} ${c.affectedPages} ${L === "zh" ? "頁" : "page(s)"}, e.g. ${c.exampleUrl}`);
+      console.log(`- ${c.jobId || ""} [${tier}] ${c.title[L]} — ${L === "zh" ? "影響" : "affects"} ${c.affectedPages} ${L === "zh" ? "頁" : "page(s)"}, e.g. ${c.exampleUrl}`);
+      if (c.consequence) console.log(`  ${L === "zh" ? "不修會怎樣" : "If not fixed"}: ${c.consequence[L]}`);
       console.log(`  ${c.fix[L]} (est. ${c.effortHours}h)`);
     }
   }
+  if (r.templateGroups?.length) {
+    h(L === "zh" ? "版型分組（改一處修多頁）" : "Template groups (fix once, repair many pages)");
+    for (const g of r.templateGroups) {
+      console.log(`- ${g.pattern} — ${g.pageCount} ${L === "zh" ? "頁" : "pages"}, e.g. ${g.exampleUrl}`);
+      for (const i of g.issues.slice(0, 5)) {
+        console.log(`  · ${i.title[L]}: ${i.affectedPages} ${L === "zh" ? "頁" : "pages"}`);
+      }
+    }
+  }
   console.log("");
+}
+
+function pageSpeedLines(L) {
+  const ps = report.pageSpeed;
+  if (!ps) return [];
+  const sec = (ms) => (ms === null ? "—" : `${Math.round(ms) / 1000}s`);
+  const lines = [
+    `${L === "zh" ? "PageSpeed 實測" : "PageSpeed measured"} (${ps.source}, ${ps.strategy}):`,
+    `  ${L === "zh" ? "實驗室" : "Lab"}: ${L === "zh" ? "效能分" : "performance"} ${ps.lab.performanceScore ?? "—"}/100 · LCP ${sec(ps.lab.lcpMs)} · CLS ${ps.lab.cls ?? "—"} · INP ${ps.lab.inpMs ?? "—"}ms · TBT ${ps.lab.tbtMs ?? "—"}ms`,
+    `  ${ps.lab.note[L]}`,
+  ];
+  if (ps.field.lcpMs !== null || ps.field.inpMs !== null) {
+    lines.push(`  ${L === "zh" ? "真實使用者" : "Field"}: LCP ${sec(ps.field.lcpMs)} · CLS ${ps.field.cls ?? "—"} · INP ${ps.field.inpMs ?? "—"}ms (${ps.field.overallCategory || ""})`);
+  }
+  lines.push(`  ${ps.field.note[L]}`);
+  return lines;
 }
 
 function healthLines(L) {
@@ -153,6 +229,7 @@ function healthLines(L) {
   lines.push(`${L === "zh" ? "體質判定" : "Verdict"}: ${report.actionPlan.verdict.title[L]} — ${report.actionPlan.verdict.reason[L]}`);
   lines.push(`${L === "zh" ? "站型" : "Site type"}: ${report.siteType.label[L]} (${report.siteType.confidence}) · ${L === "zh" ? "設計分數" : "Design score"}: ${report.design.score ?? "—"}/100 (${report.design.mode})`);
   if (report.scope?.note) lines.push(report.scope.note[L]);
+  lines.push(...pageSpeedLines(L));
   lines.push(`${L === "zh" ? "流量承接體質" : "Traffic readiness"}: ${report.trafficReadiness.score}/100`);
   if (report.security) {
     lines.push(`${L === "zh" ? "安全分" : "Security score"}: ${report.security.score}/100 — ${report.security.boundary[L]}`);
@@ -176,7 +253,7 @@ if (asMd) {
   if (report.caps?.length) console.log(`> Hard caps: ${report.caps.map((c) => `${c.reason} -> max ${c.limit}`).join("; ")}\n`);
   for (const line of healthLines(L)) console.log(line);
   console.log(`\n## ${L === "zh" ? "先改這三件" : "Fix these three first"}\n`);
-  report.actionPlan.top3.forEach((c, i) => console.log(`${i + 1}. [${c.tier}] **${c.title[L]}** — ${evText(c, L)}\n   ${c.fix[L]} (est. ${c.effortHours}h)`));
+  report.actionPlan.top3.forEach((c) => console.log(`${c.jobId || ""} [${c.tier}] **${c.title[L]}** — ${evText(c, L)}\n   ${c.fix[L]} (est. ${c.effortHours}h)`));
   console.log(`## ${t.dims}\n`);
   for (const d of report.dimensions) console.log(`- ${d[L]}: ${d.score ?? "—"}/100 (weight ${d.weight}%)`);
   console.log(`\n## ${t.fix}\n`);
@@ -195,8 +272,8 @@ if (asMd) {
   for (const d of report.dimensions) console.log(`  ${d[L].padEnd(28)} ${String(d.score ?? "—").padStart(3)}/100`);
   for (const line of healthLines(L)) console.log(line);
   console.log(`\n${L === "zh" ? "先改這三件" : "Fix these three first"}:`);
-  report.actionPlan.top3.forEach((c, i) => {
-    console.log(`  ${i + 1}. [${c.tier}] ${c.title[L]} — ${evText(c, L)}`);
+  report.actionPlan.top3.forEach((c) => {
+    console.log(`  ${c.jobId || ""} [${c.tier}] ${c.title[L]} — ${evText(c, L)}`);
     console.log(`     ${c.fix[L]} (est. ${c.effortHours}h)`);
   });
   console.log(`\n${t.fix}:`);

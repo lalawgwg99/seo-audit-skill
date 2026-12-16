@@ -4,6 +4,33 @@ All notable changes to this project. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow the
 `package.json` version.
 
+## [1.4.0] - 2026-12-17
+
+### Added
+- Job ids (J01, J02, …) across report, fix plan and copy-to-AI spec
+  (whole pack, per-tier segment, or single job), plus an impact ×
+  effort matrix chart on web results (effort labelled estimated).
+- Plain-language "if not fixed" consequence on every check item
+  (SEO/design/security, bilingual, honest — no invented penalties).
+- History diff: CLI `--compare old.json new.json` (score movement,
+  fixed / new / still-open issues, single-page and crawl reports);
+  web re-test of the same URL shows the diff (summary stored only in
+  the visitor's browser, labelled as such).
+- Template/path-pattern groups in crawl results (`/blog/[slug]`,
+  `/tools/[slug]`): fix the template once, repair every page in the
+  group, with per-group issue counts. Web sampling now reserves slots
+  for deeper pages of large sections so templates actually repeat.
+- Client PDF via print stylesheet (zero dependencies, free, no
+  watermark): three scores, summary, fix plan with job ids.
+- Optional CLI PageSpeed Insights (`--pagespeed [--psi-key KEY]`,
+  key also from `PSI_API_KEY`): measured LCP/CLS/INP with lab vs
+  field (CrUX) labelled; keyless quota exhaustion says a free key is
+  needed instead of inventing numbers. Web checker unchanged.
+- Error states explain what happened and the next step in plain
+  language (check the URL, retry, use the CLI/skill, contact email);
+  technical detail folded away, no raw codes up front.
+- Competitor/moat research doc: `docs/competitor-moat-2026-12-17.md`.
+
 ## [1.3.1] - 2026-12-17
 
 ### Changed

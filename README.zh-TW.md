@@ -51,6 +51,8 @@ node bin/design-deep.mjs https://example.com           # 深度渲染：390px/14
 node bin/seo-audit.mjs https://example.com --rendered design-deep-out/metrics.json
 node bin/seo-audit.mjs https://example.com --crawl    # 爬全站（預設上限 500 頁）
 node bin/seo-audit.mjs https://example.com --crawl --max-pages 50 --md --zh
+node bin/seo-audit.mjs https://example.com --pagespeed --zh  # Google PageSpeed 實測 CWV（可選 --psi-key / PSI_API_KEY）
+node bin/seo-audit.mjs --compare old.json new.json --zh      # 兩份 JSON 報告差異
 ```
 
 ## 全站健檢層
@@ -88,6 +90,21 @@ node bin/seo-audit.mjs https://example.com --crawl --max-pages 50 --md --zh
   列表、常見敏感路徑（`/.env`、`/.git/HEAD`、備份檔…）以內容
   特徵比對，SPA fallback 不會誤判外露；證據只寫路徑與狀態，
   絕不回傳內容。敏感檔案外露直接 P0 並封頂安全分。
+- **Job 編號＋影響×工時矩陣**——每件修復編號 J01、J02…，報告、
+  施工單、複製給 AI 的規格（整包／分段／逐項）共用同一編號；
+  網頁結果有影響×工時矩陣圖（工時標估計）。每項附一句白話
+  「不修會怎樣」，誠實不嚇人。
+- **歷史 diff**——`--compare old.json new.json` 看分數變化與
+  已修／新出現／仍存在；網頁版重測同網址也顯示差異（摘要只存
+  你的瀏覽器）。
+- **版型分組**——全站結果依網址模式分組（`/blog/[slug]`、
+  `/tools/[slug]`），改版型一處修多頁，附每組問題與影響頁數。
+- **客戶 PDF**——列印 CSS 零依賴，網頁報告可列印／存 PDF 寄
+  客戶，免費無浮水印。
+- **PageSpeed 可選實測**——CLI `--pagespeed` 給 Google PageSpeed
+  Insights 的 LCP/CLS/INP，實驗室與真實使用者數據分清標示；
+  網頁版維持靜態估計。無 key 配額小，免費 key 用 `--psi-key`
+  或環境變數 `PSI_API_KEY`。
   **邊界：這是只看公開回應的被動衛生檢查，不等於滲透測試；
   沒查出問題不代表沒漏洞。**絕不主動試探注入／XSS／登入。
 

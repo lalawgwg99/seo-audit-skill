@@ -234,3 +234,70 @@ body.has-result .mode-switch{margin-bottom:12px}
 @media (min-width:1024px){.trio{max-width:none}}
 
 .result-side .grade{font-size:19px;line-height:1.4}
+
+/* Moat features (2026-12-17): job tags, impact x effort matrix,
+   re-test diff, template groups, client print/PDF. */
+.job-tag{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--signal);border:1px solid var(--signal);padding:2px 7px;margin-right:8px;vertical-align:2px}
+.matrix-svg{width:100%;max-width:560px;height:auto;display:block;margin:8px 0}
+.diff-block{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin:14px 0;max-width:44em}
+.diff-block[hidden]{display:none}
+.diff-title{font-weight:800;margin:0 0 6px}
+.diff-line{color:var(--muted);margin:4px 0;font-size:15px}
+.template-group{padding:14px 0;border-bottom:1px solid var(--line)}
+.print-only{display:none}
+
+/* Client PDF: browser print, zero dependencies.
+   White paper, black text, three scores + summary + fix plan only. */
+@media print{
+  @page{margin:16mm 14mm}
+  body{background:#fff;color:#111;font-size:13px}
+  .top,.hero,.flow,.how-grid,footer,.secondary-actions,.primary-action,
+  .deep-cta,.cta,#import-block,.style-toggle,.example-row,#unlock-panel,
+  .progress-steps,.status{display:none !important}
+  main{max-width:none;padding:0}
+  .print-only{display:block !important;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:14px}
+  .print-brand{font-family:var(--mono);font-weight:800;letter-spacing:.1em;margin:0}
+  .print-meta{color:#444;margin:4px 0 0;font-size:12px}
+  h1,h2,.grade,.summary-line,.verdict-title,.fix-head,.dim-name{color:#111}
+  h2{margin:26px 0 6px;color:#333}
+  .trio-num{font-size:52px;color:#111 !important}
+  .trio-item{border-top:2px solid #111}
+  .trio-label,.scope-tags,.design-note,.fix-body,.fix-meta,.verdict-reason,
+  .site-type-line,.audited-url,.fetch-note,.diff-line,.check-row .evidence,
+  .priorities .evidence{color:#333}
+  .mode-tag,.job-tag{color:#111;border-color:#111}
+  .tier-P0{background:#111;color:#fff;border-color:#111}
+  .tier-P1{color:#111;border-color:#111}
+  .dim-bar{background:#ddd}.dim-fill{background:#111}
+  .fill-design,.fill-security,.fill-traffic{background:#555}
+  .plan-seg{color:#fff}.seg-P0{background:#111}.seg-P1{background:#666}.seg-P2{background:#999}
+  a{color:#111;text-decoration:none}
+  .result-grid{display:block}
+  .result-side{position:static}
+  .scope-details summary{display:none}
+  .scope-details>*:not(summary){display:block !important}
+  .matrix-svg{max-width:440px}
+  .matrix-svg text{fill:#111}
+  li,.check-row,.dim-row,.template-group{break-inside:avoid}
+}
+
+@media print{.all-pass{color:#111}.st-pass{color:#111}.st-warn,.st-fail{color:#111}}
+
+/* Humanised services (2026-12-17): consequence lines, segmented
+   copy-to-AI, error next-steps panel. */
+.consequence{color:var(--warn);margin:6px 0 0;max-width:42em}
+.job-actions{margin:8px 0 2px}
+.copy-job-btn,.copy-tier-btn{background:none;border:1px solid var(--line);color:var(--muted);min-height:44px;padding:0 14px;font-size:14px;cursor:pointer}
+.copy-job-btn:hover,.copy-tier-btn:hover{border-color:var(--signal);color:var(--ink)}
+.tier-copy-row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
+.error-panel{border-top:1px solid var(--fail);border-bottom:1px solid var(--line);padding:16px 0;margin:18px 0;max-width:44em}
+.error-panel[hidden]{display:none}
+.error-title{font-size:19px;font-weight:800;color:var(--fail);margin:0 0 6px}
+.error-body{margin:0 0 12px}
+.error-next-label{font-weight:800;margin:0 0 4px}
+.error-next{margin:0 0 12px;padding-left:22px;color:var(--muted)}
+.error-next li{margin:4px 0}
+.error-contact{color:var(--muted);margin:0 0 8px}
+.error-details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--muted);font-size:14px}
+.error-tech{font-family:var(--mono);font-size:13px;color:var(--muted);word-break:break-word}
+@media print{.error-panel,.job-actions,.tier-copy-row{display:none !important}.consequence{color:#333}}

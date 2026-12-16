@@ -38,6 +38,38 @@ export function isCrawlableUrl(raw, origin) {
   return true;
 }
 
+// Collapse a URL path to its template pattern: /blog/my-post ->
+// /blog/[slug], /product/12345 -> /product/[id], /2026/12/17/hello ->
+// /[date]/[slug]. Single-segment pages keep their name (/about) so
+// one-off pages do not merge into a fake template.
+export function pathPattern(rawUrl) {
+  let pathname;
+  try { pathname = new URL(rawUrl).pathname; } catch { return "/"; }
+  const segs = pathname.split("/").filter(Boolean).map((s) => {
+    try { return decodeURIComponent(s); } catch { return s; }
+  });
+  if (!segs.length) return "/";
+  if (segs.length === 1) return `/${segs[0]}`;
+  const out = [];
+  let i = 0;
+  // Leading date segments (2026/12/17 or 2026-12-17) collapse to [date].
+  if (/^\d{4}$/.test(segs[0]) && /^\d{1,2}$/.test(segs[1] || "")) {
+    out.push("[date]");
+    i = /^\d{1,2}$/.test(segs[2] || "") ? 3 : 2;
+  } else if (/^\d{4}-\d{1,2}(-\d{1,2})?$/.test(segs[0])) {
+    out.push("[date]");
+    i = 1;
+  }
+  for (; i < segs.length; i++) {
+    const seg = segs[i];
+    if (i === 0) { out.push(seg); continue; }
+    if (/^\d+$/.test(seg)) out.push("[id]");
+    else if (/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(seg)) out.push("[id]");
+    else out.push("[slug]");
+  }
+  return "/" + out.join("/");
+}
+
 export function extractLinks(html, baseUrl) {
   const out = [];
   for (const m of String(html || "").matchAll(/<a\b[^>]*\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) {
@@ -118,8 +150,21 @@ export function pickSample(urls, limit, homeUrl) {
   }
   const picked = home ? [home] : [];
   const queues = [...groups.values()];
-  while (picked.length < limit && queues.some((q) => q.length)) {
+  // Phase 1 (~65%): spread across sections so no section crowds out.
+  const spreadLimit = Math.max(picked.length + 1, Math.ceil(limit * 0.65));
+  while (picked.length < Math.min(limit, spreadLimit) && queues.some((q) => q.length)) {
     for (const q of queues) {
+      if (picked.length >= Math.min(limit, spreadLimit)) break;
+      if (q.length) picked.push(q.shift());
+    }
+  }
+  // Phase 2: fill from the largest sections' deeper pages, so shared
+  // templates (e.g. /tools/[slug]) appear more than once and template
+  // grouping has something to group.
+  const bySize = [...groups.entries()]
+    .sort((a, b) => b[1].length - a[1].length).map(([, q]) => q);
+  while (picked.length < limit && bySize.some((q) => q.length)) {
+    for (const q of bySize) {
       if (picked.length >= limit) break;
       if (q.length) picked.push(q.shift());
     }
@@ -160,6 +205,7 @@ export function aggregateReports(pages, meta = {}) {
     .map((p) => ({ url: p.url, score: p.report.score, designScore: p.report.design?.score ?? null }));
 
   const issueMap = new Map();
+  const issuePages = new Map(); // check id -> [page urls]
   for (const p of ok) {
     for (const c of p.report.checks || []) {
       if (c.status !== "fail" && c.status !== "warn") continue;
@@ -169,11 +215,28 @@ export function aggregateReports(pages, meta = {}) {
       };
       if (c.status === "fail") cur.failPages++; else cur.warnPages++;
       issueMap.set(c.id, cur);
+      if (!issuePages.has(c.id)) issuePages.set(c.id, []);
+      issuePages.get(c.id).push(p.url);
+    }
+    // Design issues also group by template (same layout, same flaw).
+    for (const c of p.report.design?.checks || []) {
+      if (c.status !== "fail" && c.status !== "warn") continue;
+      if (!issueMap.has(c.id)) {
+        issueMap.set(c.id, {
+          id: c.id, title: c.title, severity: c.severity,
+          failPages: 0, warnPages: 0, exampleUrl: p.url, designOnly: true,
+        });
+      }
+      const cur = issueMap.get(c.id);
+      if (c.status === "fail") cur.failPages++; else cur.warnPages++;
+      if (!issuePages.has(c.id)) issuePages.set(c.id, []);
+      issuePages.get(c.id).push(p.url);
     }
   }
-  const issues = [...issueMap.values()]
+  const allIssues = [...issueMap.values()]
     .map((i) => ({ ...i, affectedPages: i.failPages + i.warnPages }))
     .sort((a, b) => b.affectedPages - a.affectedPages || b.failPages - a.failPages);
+  const issues = allIssues.filter((i) => !i.designOnly);
 
   const planMap = new Map();
   for (const p of ok) {
@@ -199,6 +262,47 @@ export function aggregateReports(pages, meta = {}) {
     list.sort((a, b) => b.affectedPages - a.affectedPages);
   }
   const top3 = [...tiers.P0, ...tiers.P1, ...tiers.P2].slice(0, 3);
+  // Reassign job ids after dedupe (per-page ids would collide).
+  let jobSeq = 0;
+  for (const tier of ["P0", "P1", "P2"]) {
+    for (const item of tiers[tier]) {
+      jobSeq++;
+      item.jobId = `J${String(jobSeq).padStart(2, "0")}`;
+    }
+  }
+
+  // Template / path-pattern groups: pages sharing a URL pattern
+  // usually share one template, so one fix repairs every page in the
+  // group. Only patterns with 2+ sampled pages count as a template.
+  const patternPages = new Map();
+  for (const p of ok) {
+    const pattern = pathPattern(p.url);
+    if (!patternPages.has(pattern)) patternPages.set(pattern, []);
+    patternPages.get(pattern).push(p.url);
+  }
+  const templateGroups = [...patternPages.entries()]
+    .filter(([, urls]) => urls.length >= 2)
+    .map(([pattern, urls]) => {
+      const urlSet = new Set(urls);
+      const groupIssues = allIssues
+        .map((issue) => ({
+          id: issue.id, title: issue.title,
+          affectedPages: (issuePages.get(issue.id) || [])
+            .filter((u) => urlSet.has(u)).length,
+        }))
+        .filter((issue) => issue.affectedPages > 0)
+        .sort((a, b) => b.affectedPages - a.affectedPages);
+      return {
+        pattern, pageCount: urls.length, exampleUrl: urls[0],
+        issues: groupIssues,
+        note: {
+          en: `These ${urls.length} sampled pages share one URL pattern — they likely share a template, so fixing the template once can repair all of them.`,
+          zh: `這 ${urls.length} 頁抽樣頁面共用同一個網址模式，多半是同一個版型——改版型一處，就能一次修好全部。`,
+        },
+      };
+    })
+    .filter((g) => g.issues.length > 0)
+    .sort((a, b) => b.pageCount - a.pageCount);
 
   // Security roll-up: header/sensitive checks come from the home page
   // (probed once); mixed-content and form issues count affected pages.
@@ -230,6 +334,7 @@ export function aggregateReports(pages, meta = {}) {
       error: p.report ? null : (p.error?.code || "unreachable"),
     })),
     issues,
+    templateGroups,
     actionPlan: { tiers, top3, totalItems: merged.length },
     security: home?.report?.security ? {
       score: home.report.security.score,

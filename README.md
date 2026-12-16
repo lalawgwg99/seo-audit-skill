@@ -54,6 +54,8 @@ node bin/design-deep.mjs https://example.com           # deep render: 390px/1440
 node bin/seo-audit.mjs https://example.com --rendered design-deep-out/metrics.json
 node bin/seo-audit.mjs https://example.com --crawl    # crawl the whole site (default max 500 pages)
 node bin/seo-audit.mjs https://example.com --crawl --max-pages 50 --md
+node bin/seo-audit.mjs https://example.com --pagespeed  # measured CWV via Google PageSpeed Insights (optional --psi-key / PSI_API_KEY)
+node bin/seo-audit.mjs --compare old.json new.json      # diff two saved JSON reports
 ```
 
 ## Full-site health layer
@@ -100,6 +102,23 @@ Beyond the SEO score, every report now includes:
   backups…) checked by content signature so SPA fallbacks are not
   misread as leaks; evidence shows path + status only, never content.
   Exposed sensitive files land in P0 and cap the security score.
+- **Job ids + impact×effort matrix** — every fix is J01, J02, …; the
+  same id appears in the report, the fix plan and the copy-to-AI spec
+  (whole pack, per-tier segment, or single job), and the web result
+  plots jobs on an impact × effort matrix (effort labelled estimated).
+  Every item also carries a plain-language "if not fixed" consequence.
+- **History diff** — `seo-audit --compare old.json new.json` shows score
+  movement plus fixed / new / still-open issues; the web checker shows
+  the same diff on re-test (summary stored only in your browser).
+- **Template groups** — crawl results group pages by URL pattern
+  (`/blog/[slug]`, `/tools/[slug]`) so one template fix repairs many
+  pages, with per-group issue counts.
+- **Client PDF** — print stylesheet: the web report prints/saves as a
+  clean Traditional-Chinese/English client PDF, free, no watermark.
+- **Optional PageSpeed** — CLI `--pagespeed` adds measured LCP/CLS/INP
+  from Google PageSpeed Insights, lab vs field (CrUX) labelled; the
+  web checker stays a static estimate. Keyless quota is small; a free
+  key via `--psi-key` or `PSI_API_KEY` raises it.
   **Boundary: this is a passive hygiene check of public responses,
   not a penetration test — finding nothing does not mean a site has
   no vulnerabilities.** No injection/XSS/login probing, ever.

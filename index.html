@@ -28,6 +28,10 @@
 </header>
 
 <main>
+  <div id="print-head" class="print-only" hidden>
+    <p class="print-brand">SITE·HEALTH — <span data-i18n="printTitle">Website health report</span></p>
+    <p id="print-meta" class="print-meta"></p>
+  </div>
   <section class="hero">
     <div class="hero-copy">
       <p class="kicker" data-i18n="kicker">FREE WEBSITE HEALTH CHECK</p>
@@ -59,6 +63,16 @@
       </ol>
       <p class="hint" data-i18n="hint">Free, no sign-up, nothing stored. Design score is a static estimate, not a render.</p>
       <p id="status" class="status" role="status" aria-live="polite"></p>
+      <div id="error-panel" class="error-panel" hidden role="alert">
+        <p class="error-title" id="error-title"></p>
+        <p class="error-body" id="error-body"></p>
+        <p class="error-next-label" data-i18n="errorNextLabel">What to do next</p>
+        <ul id="error-next" class="error-next"></ul>
+        <p class="error-contact"><span data-i18n="errorContact">Still stuck? Email us:</span>
+          <a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></p>
+        <details class="error-details"><summary data-i18n="errorTech">Technical detail</summary>
+          <p id="error-tech" class="error-tech"></p></details>
+      </div>
     </div>
   </section>
 
@@ -95,6 +109,7 @@
       <div class="trio-item"><span class="trio-label" data-i18n="scoreSecurity">Security</span><span class="trio-num" id="trio-security">–</span></div>
     </div>
     <p id="summary-line" class="summary-line"></p>
+    <div id="diff-block" class="diff-block" hidden></div>
     <p id="scope-tags" class="scope-tags"></p>
     <div id="p0-block">
       <h2 data-i18n="p0Title">P0 — fix these first</h2>
@@ -102,12 +117,19 @@
       <p id="p0-none" class="all-pass" hidden data-i18n="p0None">No P0 issues. Start with the three items below.</p>
     </div>
     <p class="primary-action"><button id="fixprompt-btn" type="button" data-i18n="fixPrompt">Copy fix spec pack</button></p>
+    <p class="tier-copy-row" id="tier-copy-row"></p>
     <p class="secondary-actions">
       <button id="copy-btn" type="button" data-i18n="copy">Copy report</button>
       <button id="share-btn" type="button" data-i18n="shareLink">Copy result link</button>
       <button id="download-md-btn" type="button" data-i18n="downloadMd">Download report (Markdown)</button>
       <button id="download-json-btn" type="button" data-i18n="downloadJson">Download data (JSON)</button>
+      <button id="print-btn" type="button" data-i18n="printBtn">Print / save PDF for client</button>
     </p>
+    <div id="matrix-block">
+      <h2 data-i18n="matrixTitle">Impact × effort — start at the top-left</h2>
+      <div id="matrix-chart"></div>
+      <p class="design-note" data-i18n="matrixNote">Each dot is one job (J01, J02…). Higher = bigger impact, further right = more hours (estimated). Top-left jobs pay off fastest.</p>
+    </div>
    <div class="result-grid">
     <div class="result-side">
     <p class="grade" id="grade"></p>
@@ -202,10 +224,17 @@
       <p id="crawl-p0-none" class="all-pass" hidden data-i18n="p0None">No P0 issues. Start with the three items below.</p>
     </div>
     <p class="primary-action"><button id="crawl-fixprompt-btn" type="button" data-i18n="fixPrompt">Copy fix spec pack</button></p>
+    <p class="tier-copy-row" id="crawl-tier-copy-row"></p>
     <p class="secondary-actions">
       <button id="crawl-share-btn" type="button" data-i18n="shareLink">Copy result link</button>
       <button id="crawl-download-json-btn" type="button" data-i18n="downloadJson">Download data (JSON)</button>
+      <button id="crawl-print-btn" type="button" data-i18n="printBtn">Print / save PDF for client</button>
     </p>
+    <div id="crawl-matrix-block">
+      <h2 data-i18n="matrixTitle">Impact × effort — start at the top-left</h2>
+      <div id="crawl-matrix-chart"></div>
+      <p class="design-note" data-i18n="matrixNote">Each dot is one job (J01, J02…). Higher = bigger impact, further right = more hours (estimated). Top-left jobs pay off fastest.</p>
+    </div>
     <details class="scope-details">
       <summary data-i18n="scopeTitle">Scope and limits of this check</summary>
       <p class="fetch-note" id="crawl-note"></p>
@@ -213,6 +242,8 @@
     <h2 data-i18n="crawlWorstTitle">Lowest-scoring pages in the sample</h2>
     <p id="crawl-worst-note" class="design-note" hidden data-i18n="worstNote">Every sampled page scored high — these are simply the relatively lowest ones, not problem pages.</p>
     <div id="crawl-worst"></div>
+    <h2 data-i18n="templateTitle">Template groups — fix once, repair many pages</h2>
+    <div id="crawl-templates"></div>
     <h2 data-i18n="crawlIssuesTitle">Most common issues</h2>
     <div id="crawl-issues"></div>
     <h2 data-i18n="crawlPlanTitle">Whole-site fix plan (deduped)</h2>

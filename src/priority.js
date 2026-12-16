@@ -6,6 +6,8 @@
 // Only fail/warn items enter the plan. Style-only design items are
 // capped at P2: how a page looks never outranks whether it works.
 
+import { consequenceFor } from "./consequences.js";
+
 const SEVERITY_WEIGHT = { critical: 10, major: 6, minor: 3, info: 1 };
 const STATUS_FACTOR = { fail: 1, warn: 0.5 };
 
@@ -125,6 +127,7 @@ export function buildActionPlan({ report, designChecks = [], securityChecks = []
       verify: seoVerify(check.id),
       effortHours: seoEffortHours(check.id),
       impact: impactOf(check, lost),
+      consequence: consequenceFor(check.id),
     });
   }
 
@@ -147,6 +150,7 @@ export function buildActionPlan({ report, designChecks = [], securityChecks = []
         ? check.effortHours
         : 1,
       impact: impactOf(check, 0),
+      consequence: consequenceFor(check.id),
     });
   }
 
@@ -164,6 +168,7 @@ export function buildActionPlan({ report, designChecks = [], securityChecks = []
       verify: check.verify || seoVerify(check.id),
       effortHours: typeof check.effortHours === "number" && check.effortHours > 0 ? check.effortHours : 0.5,
       impact: impactOf(check, 0),
+      consequence: consequenceFor(check.id),
     });
   }
 
@@ -176,6 +181,17 @@ export function buildActionPlan({ report, designChecks = [], securityChecks = []
   for (const tier of Object.values(tiers)) {
     tier.sort((a, b) => (b.impact / b.effortHours) - (a.impact / a.effortHours)
       || b.impact - a.impact);
+  }
+
+  // Job ids (J01, J02, …) in execution order: the same id appears in
+  // the report, the fix plan and the AI fix spec, so fixes can be
+  // reported back item by item.
+  let jobSeq = 0;
+  for (const tier of ["P0", "P1", "P2"]) {
+    for (const item of tiers[tier]) {
+      jobSeq++;
+      item.jobId = `J${String(jobSeq).padStart(2, "0")}`;
+    }
   }
 
   // Strip internal ranking fields from the public item shape.

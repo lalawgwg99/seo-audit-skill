@@ -1,6 +1,7 @@
 import { analyze, gradeLabel } from "../src/audit-core.js";
 import { enrichReport, mergeRenderedMetrics } from "../src/health.js";
 import { RECOMMENDATIONS, CONTACT_EMAIL } from "./config.js";
+import { consequenceFor } from "../src/consequences.js";
 
 const I18N = {
   en: {
@@ -95,6 +96,31 @@ const I18N = {
     deepCtaBody: "Share the link with a friend who runs a site to unlock the deep check free: a 20-page whole-site sample plus the security check. No sign-up, no verification.",
     deepCtaBtn: "Share and unlock the deep check",
     worstNote: "Every sampled page scored high — these are simply the relatively lowest ones, not problem pages.",
+    matrixTitle: "Impact × effort — start at the top-left",
+    matrixNote: "Each dot is one job (J01, J02…). Higher = bigger impact, further right = more hours (estimated). Top-left jobs pay off fastest.",
+    quadFirst: "Do first", quadPlan: "Schedule", quadLater: "When free", quadLast: "Last",
+    axisEffort: "Effort (estimated hours) →", axisImpact: "Impact ↑",
+    templateTitle: "Template groups — fix once, repair many pages",
+    templatePages: (n) => `${n} sampled pages share this pattern`,
+    printBtn: "Print / save PDF for client", printTitle: "Website health report",
+    printMeta: (url, date) => `${url} · ${date} · Free check: seo-audit-skill.pages.dev`,
+    diffTitle: (date) => `Compared with last time (${date}) — stored only on this device`,
+    diffFixed: "Fixed since last time", diffNew: "New issues", diffStill: "Still open",
+    diffNone: "none",
+    ifNotFixed: "If not fixed",
+    copyJob: "Copy this job for your AI",
+    copyTier: (tier, n) => `Copy ${tier} segment (${n}) for your AI`,
+    errorNextLabel: "What to do next", errorContact: "Still stuck? Email us:",
+    errorTech: "Technical detail",
+    errTitle: "This check could not run",
+    errInvalidNext: ["Check the address for typos, e.g. example.com", "Paste the full page address from your browser"],
+    errBlockedNext: ["Paste a public website address (not localhost or an internal IP)", "If this is your staging site, run the local CLI instead: node bin/seo-audit.mjs <url>"],
+    errTimeoutNext: ["Wait a moment and try again", "Check the site opens in your browser", "Still slow? Run the local CLI: node bin/seo-audit.mjs <url>"],
+    errNotHtmlNext: ["Paste the address of a web page, not a PDF/image/download link"],
+    errRateNext: ["Wait about a minute, then try again"],
+    errUnreachableNext: ["Check the address opens in your browser", "If the site is up but we cannot reach it, run the local CLI or agent skill from GitHub"],
+    errCrawlNext: ["Try again in a moment", "Or run the local CLI with --crawl for a full crawl"],
+    errGenericNext: ["Try again in a moment", "Check the address opens in your browser", "Or run the local CLI / agent skill from GitHub"],
   },
   zh: {
     kicker: "免費網站全站健檢", h1: "貼上網址，找出該先修的 SEO、設計與安全問題",
@@ -188,6 +214,31 @@ const I18N = {
     deepCtaBody: "把連結分享給也在做網站的朋友，就能免費解鎖深度檢測：全站抽樣 20 頁＋安全檢查。不登入、不驗證。",
     deepCtaBtn: "分享連結，免費解鎖深度檢測",
     worstNote: "抽樣頁面分數都很高——這幾頁只是相對最低，不是問題頁面。",
+    matrixTitle: "影響 × 工時 — 先做左上角",
+    matrixNote: "每個點是一件工作（J01、J02…）。越上面影響越大，越右邊工時越久（估計）。左上角的最划算，先做。",
+    quadFirst: "先做", quadPlan: "排時間做", quadLater: "有空再做", quadLast: "最後再說",
+    axisEffort: "工時（估計小時）→", axisImpact: "影響 ↑",
+    templateTitle: "版型分組 — 改一處修多頁",
+    templatePages: (n) => `${n} 頁抽樣共用這個網址模式`,
+    printBtn: "列印 / 存 PDF 寄客戶", printTitle: "網站健檢報告",
+    printMeta: (url, date) => `${url} · ${date} · 免費健檢：seo-audit-skill.pages.dev`,
+    diffTitle: (date) => `和上次比較（${date}）— 只存在這台裝置`,
+    diffFixed: "已修好", diffNew: "新出現", diffStill: "仍存在",
+    diffNone: "無",
+    ifNotFixed: "不修會怎樣",
+    copyJob: "複製這段給 AI",
+    copyTier: (tier, n) => `複製 ${tier} 段（${n} 件）給 AI`,
+    errorNextLabel: "下一步怎麼辦", errorContact: "還是不行？寫信給我們：",
+    errorTech: "技術細節",
+    errTitle: "這次檢測沒跑成",
+    errInvalidNext: ["檢查網址有沒有打錯，例如 example.com", "直接從瀏覽器複製完整網頁位址貼上"],
+    errBlockedNext: ["請貼公開網站的網址（不是 localhost 或內網 IP）", "如果是你的測試站，改用本機 CLI：node bin/seo-audit.mjs <網址>"],
+    errTimeoutNext: ["等一下再試一次", "確認網站用瀏覽器打得開", "還是很慢就改用本機 CLI：node bin/seo-audit.mjs <網址>"],
+    errNotHtmlNext: ["請改貼網頁的網址，不要貼 PDF／圖片／下載檔連結"],
+    errRateNext: ["等約一分鐘再試"],
+    errUnreachableNext: ["確認網址用瀏覽器打得開", "網站正常但我們連不到時，改用 GitHub 上的本機 CLI 或 agent skill"],
+    errCrawlNext: ["等一下再試一次", "或用本機 CLI 的 --crawl 爬全站"],
+    errGenericNext: ["等一下再試一次", "確認網址用瀏覽器打得開", "或改用 GitHub 上的本機 CLI／agent skill"],
   },
 };
 
@@ -368,6 +419,148 @@ const evText = (c, l = lang) => {
 };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+// Impact x effort matrix: program-drawn SVG scatter, job ids labelled,
+// quadrant names in plain language. Effort is an estimate (labelled).
+const consequenceOf = (c) => c.consequence || consequenceFor(c.id);
+
+// One self-contained segment per job: paste to any AI and it can fix
+// just this item. Tier segments bundle one priority level.
+function jobPrompt(c, siteUrl) {
+  const cons = consequenceOf(c);
+  return [
+    `Fix this one issue on ${siteUrl} (job ${c.jobId || ""}, ${c.tier}). Show the diff, do not change visible copy meaning, and report back by job id when done.`,
+    `Problem: ${c.title.en}${cons ? ` — if not fixed: ${cons.en}` : ""}`,
+    `Evidence: ${evText(c, "en")}`,
+    `How to fix: ${c.fix.en} (est. ${c.effortHours}h)`,
+    `Verify: ${c.verify?.en || "Re-run the audit; this check should pass."}`,
+  ].join("\n");
+}
+function planItemsOf(report) {
+  const tiers = report?.actionPlan?.tiers || {};
+  return [...(tiers.P0 || []), ...(tiers.P1 || []), ...(tiers.P2 || [])];
+}
+function renderTierCopy(el, report) {
+  if (!el) return;
+  const tiers = report?.actionPlan?.tiers || {};
+  el.innerHTML = ["P0", "P1", "P2"]
+    .filter((tier) => (tiers[tier] || []).length)
+    .map((tier) => `<button type="button" class="copy-tier-btn" data-copy-tier="${tier}">${esc(I18N[lang].copyTier(tier, tiers[tier].length))}</button>`)
+    .join("");
+}
+document.addEventListener("click", async (e) => {
+  const jobBtn = e.target.closest("[data-copy-job]");
+  const tierBtn = e.target.closest("[data-copy-tier]");
+  if (!jobBtn && !tierBtn) return;
+  const report = lastCrawl || lastReport;
+  if (!report) return;
+  const siteUrl = report.finalUrl || report.homeUrl || "";
+  let text = "";
+  if (jobBtn) {
+    const item = planItemsOf(report).find((c) => c.jobId === jobBtn.dataset.copyJob);
+    if (!item) return;
+    text = jobPrompt(item, siteUrl);
+  } else {
+    const items = report.actionPlan?.tiers?.[tierBtn.dataset.copyTier] || [];
+    text = [
+      `Fix these ${tierBtn.dataset.copyTier} issues on ${siteUrl}, in job order. Show the diff for each, do not change visible copy meaning, report back by job id.`,
+      ...items.map((c) => "\n" + jobPrompt(c, siteUrl)),
+    ].join("\n");
+  }
+  await navigator.clipboard.writeText(text);
+  const btn = jobBtn || tierBtn;
+  const original = btn.textContent;
+  btn.textContent = I18N[lang].copied;
+  setTimeout(() => { btn.textContent = original; }, 2000);
+});
+
+function showError(code, techDetail) {
+  const key = ERROR_KEY[code] || "error";
+  $("error-title").textContent = I18N[lang].errTitle;
+  $("error-body").textContent = I18N[lang][key];
+  const next = I18N[lang][`${key}Next`] || I18N[lang].errGenericNext;
+  $("error-next").innerHTML = next.map((s) => `<li>${esc(s)}</li>`).join("");
+  $("error-tech").textContent = techDetail || code || "";
+  $("error-panel").hidden = false;
+  $("error-panel").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+// Older API responses may lack job ids; number them client-side in
+// tier order so report, matrix and fix spec still share one numbering.
+function ensureJobIds(plan) {
+  if (!plan?.tiers) return;
+  let seq = 0;
+  for (const tier of ["P0", "P1", "P2"]) {
+    for (const item of plan.tiers[tier] || []) {
+      seq++;
+      if (!item.jobId) item.jobId = `J${String(seq).padStart(2, "0")}`;
+    }
+  }
+}
+
+function renderMatrix(el, items) {
+  const list = (items || []).filter((c) => typeof c.impact === "number");
+  if (!list.length) { el.innerHTML = ""; return; }
+  const W = 360, H = 250, L = 34, R = 14, T = 16, B = 34;
+  const maxImpact = Math.max(12, ...list.map((c) => c.impact));
+  const x = (h) => L + (Math.sqrt(Math.min(h, 9)) / 3) * (W - L - R);
+  const y = (v) => T + (1 - v / maxImpact) * (H - T - B);
+  const midX = x(1.5), midY = y(maxImpact / 2);
+  const color = { P0: "var(--fail)", P1: "var(--warn)", P2: "var(--muted)" };
+  const dots = list.slice(0, 24).map((c) => `
+    <g><circle cx="${x(c.effortHours || 1).toFixed(1)}" cy="${y(c.impact).toFixed(1)}" r="11"
+      fill="none" stroke="${color[c.tier] || "var(--muted)"}" stroke-width="1.6"/>
+    <text x="${x(c.effortHours || 1).toFixed(1)}" y="${(y(c.impact) + 3.5).toFixed(1)}"
+      text-anchor="middle" font-size="8.5" fill="var(--ink)" font-family="var(--mono)">${esc((c.jobId || "").replace("J0", "J"))}</text></g>`).join("");
+  el.innerHTML = `<svg class="matrix-svg" viewBox="0 0 ${W} ${H}" role="img"
+      aria-label="${esc(I18N[lang].matrixTitle)}">
+    <rect x="${L}" y="${T}" width="${midX - L}" height="${midY - T}" fill="rgba(157,255,87,.07)"/>
+    <line x1="${midX}" y1="${T}" x2="${midX}" y2="${H - B}" stroke="var(--line)"/>
+    <line x1="${L}" y1="${midY}" x2="${W - R}" y2="${midY}" stroke="var(--line)"/>
+    <line x1="${L}" y1="${T}" x2="${L}" y2="${H - B}" stroke="var(--muted)"/>
+    <line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="var(--muted)"/>
+    <text x="${L + 4}" y="${T + 14}" font-size="11" fill="var(--signal)" font-weight="700">${I18N[lang].quadFirst}</text>
+    <text x="${W - R - 4}" y="${T + 14}" font-size="11" fill="var(--muted)" text-anchor="end">${I18N[lang].quadPlan}</text>
+    <text x="${L + 4}" y="${H - B - 6}" font-size="11" fill="var(--muted)">${I18N[lang].quadLater}</text>
+    <text x="${W - R - 4}" y="${H - B - 6}" font-size="11" fill="var(--muted)" text-anchor="end">${I18N[lang].quadLast}</text>
+    <text x="${L}" y="${H - 8}" font-size="11" fill="var(--muted)">${I18N[lang].axisEffort}</text>
+    <text x="4" y="${T + 4}" font-size="11" fill="var(--muted)">${I18N[lang].axisImpact}</text>
+    ${dots}</svg>`;
+}
+
+function renderDiff(report) {
+  const box = $("diff-block");
+  if (!compareInfo?.summary) { box.hidden = true; box.innerHTML = ""; return; }
+  const prev = compareInfo.summary;
+  // Compare like with like: if one side included the (unlocked)
+  // security layer and the other did not, drop security ids from both
+  // instead of reporting them as fixed/new.
+  const secMismatch = !(prev.securityIncluded && isUnlocked());
+  const clean = (list) => (list || []).filter(
+    (i) => !secMismatch || !i.id.startsWith("sec-"));
+  const prevList = clean(prev.issueList);
+  const curList = clean(report.issueList);
+  const curIds = new Set(curList.map((i) => i.id));
+  const prevIds = new Set(prevList.map((i) => i.id));
+  const fixed = prevList.filter((i) => !curIds.has(i.id));
+  const fresh = curList.filter((i) => !prevIds.has(i.id));
+  const still = curList.filter((i) => prevIds.has(i.id));
+  const scoreLine = [
+    ["SEO", prev.score, report.score],
+    [I18N[lang].scoreDesign, prev.designScore, report.design?.score],
+    [I18N[lang].scoreSecurity, prev.securityScore,
+      isUnlocked() ? report.security?.score : null],
+  ].filter(([, a, b]) => typeof a === "number" && typeof b === "number")
+    .map(([label, a, b]) => `${label} ${a} → ${b} (${b - a > 0 ? "+" : ""}${b - a})`)
+    .join(" · ");
+  const list = (label, items) => `<p class="diff-line"><strong>${label} (${items.length})</strong>${
+    items.length ? "：" + items.slice(0, 8).map((i) => esc(i.title[lang] || i.id)).join("、")
+      : "：" + I18N[lang].diffNone}</p>`;
+  box.hidden = false;
+  box.innerHTML = `<p class="diff-title">${esc(I18N[lang].diffTitle(compareInfo.date))}</p>
+    <p class="diff-line">${esc(scoreLine)}</p>
+    ${list(I18N[lang].diffFixed, fixed)}${list(I18N[lang].diffNew, fresh)}${list(I18N[lang].diffStill, still)}`;
+}
+
 const scoreColor = (s) => s === null || s === undefined ? "var(--warn)"
   : s >= 80 ? "var(--signal)" : s >= 55 ? "var(--warn)" : "var(--fail)";
 
@@ -390,6 +583,13 @@ function render(report) {
   else { const el = $("trio-security"); el.textContent = I18N[lang].lockedShort; el.style.color = "var(--muted)"; el.classList.add("is-locked"); }
   if (isUnlocked()) $("trio-security").classList.remove("is-locked");
   $("scope-tags").textContent = I18N[lang].scopeTagsSingle;
+  report.issueList = [...(report.checks || []), ...(report.design?.checks || []),
+    ...(isUnlocked() ? (report.security?.checks || []) : [])]
+    .filter((c) => c.status === "fail" || c.status === "warn")
+    .map((c) => ({ id: c.id, title: c.title }));
+  renderDiff(report);
+  $("print-meta").textContent = I18N[lang].printMeta(
+    report.finalUrl, new Date().toLocaleDateString(lang === "zh" ? "zh-TW" : "en"));
   $("deep-cta").hidden = isUnlocked();
   $("grade").textContent = report.blockedByWaf
     ? (lang === "zh" ? "無法檢測：被網站防護擋下了" : "Cannot audit: blocked by the site's protection")
@@ -455,6 +655,7 @@ function render(report) {
       `<span><i class="swatch seg-${t.tier}"></i>${t.tier} · ${t.count} ${I18N[lang].chartItems} · ${I18N[lang].effort(t.hours)}</span>`).join("")}</p>` : "";
 
   const plan = report.actionPlan;
+  ensureJobIds(plan);
   const verdict = plan?.verdict;
   $("verdict-title").textContent = verdict ? verdict.title[lang] : "";
   $("verdict-title").dataset.level = verdict?.level || "";
@@ -466,11 +667,13 @@ function render(report) {
 
   const itemHtml = (c) => `
     <li>
-      <span class="tier tier-${c.tier}">${c.tier}</span>
+      <span class="job-tag">${esc(c.jobId || "")}</span><span class="tier tier-${c.tier}">${c.tier}</span>
       <span class="fix-head">${esc(c.title[lang])}</span>
       <span class="evidence"> — ${esc(evText(c))}</span>
+      ${consequenceOf(c) ? `<p class="consequence">${I18N[lang].ifNotFixed}：${esc(consequenceOf(c)[lang])}</p>` : ""}
       <p class="fix-body">${esc(c.fix[lang])}</p>
       <p class="fix-meta">${I18N[lang].effort(c.effortHours)} · ${I18N[lang].verifyLabel}: ${esc(c.verify[lang])}</p>
+      <p class="job-actions"><button type="button" class="copy-job-btn" data-copy-job="${esc(c.jobId || "")}">${I18N[lang].copyJob}</button></p>
     </li>`;
   const p0Items = plan?.tiers?.P0 || [];
   $("summary-line").textContent = report.blockedByWaf
@@ -480,6 +683,9 @@ function render(report) {
         isUnlocked() ? `${report.security?.score ?? "—"} ${lang === "zh" ? "分" : ""}`.trim() : I18N[lang].lockedShort,
         p0Items.length);
   $("p0-list").innerHTML = p0Items.map(itemHtml).join("");
+  renderTierCopy($("tier-copy-row"), report);
+  renderMatrix($("matrix-chart"),
+    [...(plan?.tiers?.P0 || []), ...(plan?.tiers?.P1 || []), ...(plan?.tiers?.P2 || [])]);
   $("p0-none").hidden = p0Items.length > 0;
   $("all-pass").hidden = !(plan && plan.totalItems === 0);
   $("top3").innerHTML = (plan?.top3 || []).map(itemHtml).join("");
@@ -582,14 +788,32 @@ function renderCrawl(r) {
     </div>`).join("");
   const itemHtml = (c) => `
     <li>
-      <span class="tier tier-${c.tier}">${c.tier}</span>
+      <span class="job-tag">${esc(c.jobId || "")}</span><span class="tier tier-${c.tier}">${c.tier}</span>
       <span class="fix-head">${esc(c.title[lang])}</span>
       <span class="affected"> ${I18N[lang].affectedPages(c.affectedPages)}</span>
       <span class="evidence"> — ${esc(evText(c))}</span>
+      ${consequenceOf(c) ? `<p class="consequence">${I18N[lang].ifNotFixed}：${esc(consequenceOf(c)[lang])}</p>` : ""}
       <p class="fix-body">${esc(c.fix[lang])}</p>
       <p class="fix-meta">${I18N[lang].effort(c.effortHours)} · ${esc(c.exampleUrl || "")}</p>
+      <p class="job-actions"><button type="button" class="copy-job-btn" data-copy-job="${esc(c.jobId || "")}">${I18N[lang].copyJob}</button></p>
     </li>`;
+  ensureJobIds(r.actionPlan);
   $("crawl-p0-list").innerHTML = crawlP0.map(itemHtml).join("");
+  renderTierCopy($("crawl-tier-copy-row"), r);
+  renderMatrix($("crawl-matrix-chart"),
+    [...(r.actionPlan?.tiers?.P0 || []), ...(r.actionPlan?.tiers?.P1 || []),
+     ...(r.actionPlan?.tiers?.P2 || [])]);
+  $("print-meta").textContent = I18N[lang].printMeta(
+    r.homeUrl, new Date().toLocaleDateString(lang === "zh" ? "zh-TW" : "en"));
+  $("crawl-templates").innerHTML = (r.templateGroups || []).length
+    ? r.templateGroups.map((g) => `<div class="template-group">
+        <p class="fix-head">${esc(g.pattern)} <span class="affected">${esc(I18N[lang].templatePages(g.pageCount))}</span></p>
+        <p class="fix-body">${esc(g.note[lang])} ${esc(g.exampleUrl)}</p>
+        ${g.issues.slice(0, 5).map((i) => `<div class="check-row">
+          <span class="st-warn">!</span><span>${esc(i.title[lang])}</span>
+          <span class="evidence">${I18N[lang].affectedPages(i.affectedPages)}</span></div>`).join("")}
+      </div>`).join("")
+    : `<p class="fix-body">${lang === "zh" ? "抽樣頁面沒有共用同一版型的群組（每種網址模式不到 2 頁）。" : "No shared-template groups in the sample (every URL pattern has fewer than 2 pages)."}</p>`;
   $("crawl-p0-none").hidden = crawlP0.length > 0;
   $("crawl-plan").innerHTML = ["P0", "P1", "P2"].map((tier) => {
     const items = r.actionPlan?.tiers?.[tier] || [];
@@ -618,7 +842,7 @@ $("crawl-fixprompt-btn").addEventListener("click", async () => {
   const lines = [
     `Fix the issues below across ${r.homeUrl} (sampled ${r.auditedPages} of ${r.totalDiscovered} pages). Work in P0 -> P1 -> P2 order, show the diff for each, and do not change visible copy meaning.`,
     ...items.slice(0, 15).map((c, i) =>
-      `${i + 1}. [${c.tier}] ${c.title.en} — affects ${c.affectedPages} sampled page(s), e.g. ${c.exampleUrl || ""}. Evidence: ${evText(c, "en")}. Fix: ${c.fix.en} (est. ${c.effortHours}h)`),
+      `${c.jobId || i + 1}. [${c.tier}] ${c.title.en} — affects ${c.affectedPages} sampled page(s), e.g. ${c.exampleUrl || ""}. Evidence: ${evText(c, "en")}. Fix: ${c.fix.en} (est. ${c.effortHours}h) Report back by job id when done.`),
   ];
   await navigator.clipboard.writeText(lines.join("\n"));
   $("crawl-fixprompt-btn").textContent = I18N[lang].copied;
@@ -644,7 +868,7 @@ $("fixprompt-btn").addEventListener("click", async () => {
   const lines = [
     `Fix the issues below on ${r.finalUrl} (stack: ${r.stack}, site type: ${r.siteType?.type || "other"}). Work in P0 -> P1 -> P2 order, show the diff for each, and do not change visible copy meaning. After each fix, verify as stated.`,
     ...items.slice(0, 15).map((c, i) =>
-      `${i + 1}. [${c.tier}] ${c.title.en} — evidence: ${evText(c, "en")}. Fix: ${c.fix.en} Verify: ${c.verify.en} (est. ${c.effortHours}h)`),
+      `${c.jobId || i + 1}. [${c.tier}] ${c.title.en} — evidence: ${evText(c, "en")}. Fix: ${c.fix.en} Verify: ${c.verify.en} (est. ${c.effortHours}h) Report back by job id when done.`),
   ];
   await navigator.clipboard.writeText(lines.join("\n"));
   $("fixprompt-btn").textContent = I18N[lang].copied;
@@ -691,15 +915,33 @@ function rememberScore(report) {
   compareInfo = null;
   if (report.score === null || !report.finalUrl) return;
   const key = `site-health:last:${report.finalUrl}`;
+  // Compact summary only, stored in this browser (never sent anywhere):
+  // scores + open issue ids/titles, enough for a re-test diff.
+  const summary = {
+    score: report.score,
+    designScore: report.design?.score ?? null,
+    securityScore: report.security?.score ?? null,
+    securityIncluded: isUnlocked(),
+    issueList: [...(report.checks || []), ...(report.design?.checks || []),
+      ...(report.security?.checks || [])]
+      .filter((c) => c.status === "fail" || c.status === "warn")
+      .map((c) => ({ id: c.id, title: c.title })),
+    at: Date.now(),
+  };
   try {
     const prev = JSON.parse(localStorage.getItem(key) || "null");
     if (prev && typeof prev.score === "number") {
-      compareInfo = { prev: prev.score, date: new Date(prev.at).toLocaleDateString(lang === "zh" ? "zh-TW" : "en") };
+      compareInfo = {
+        prev: prev.score, summary: prev,
+        date: new Date(prev.at).toLocaleDateString(lang === "zh" ? "zh-TW" : "en"),
+      };
     }
-    localStorage.setItem(key, JSON.stringify({ score: report.score, at: Date.now() }));
+    localStorage.setItem(key, JSON.stringify(summary));
   } catch { /* private mode etc. — comparison is optional */ }
 }
 
+$("print-btn").addEventListener("click", () => window.print());
+$("crawl-print-btn").addEventListener("click", () => window.print());
 $("example-btn").addEventListener("click", () => {
   $("url-input").value = "example.com";
   $("audit-form").requestSubmit();
@@ -758,6 +1000,7 @@ $("audit-form").addEventListener("submit", async (e) => {
   btn.disabled = true;
   btn.textContent = I18N[lang].running;
   $("status").textContent = "";
+  $("error-panel").hidden = true;
   setProgress(0);
   const stepTimer = setTimeout(() => setProgress(1), 1200);
   try {
@@ -785,7 +1028,7 @@ $("audit-form").addEventListener("submit", async (e) => {
     $("result").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (err) {
     clearTimeout(stepTimer);
-    $("status").textContent = I18N[lang][ERROR_KEY[err.code] || "error"];
+    showError(err.code, err.message);
   } finally {
     setProgress(null);
     btn.disabled = false;
