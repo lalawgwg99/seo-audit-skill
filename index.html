@@ -7,7 +7,7 @@
 <meta name="description" content="Free website health check: paste a URL to find the SEO, design and security issues to fix first, with a P0/P1/P2 fix list and evidence.">
 <link rel="canonical" href="https://seo-audit-skill.pages.dev/">
 <meta property="og:title" content="Site Health Check — what to fix first">
-<meta property="og:description" content="Paste a URL, get an SEO score, design signals, a verdict, monetization advice and a P0/P1/P2 fix list with evidence.">
+<meta property="og:description" content="Paste a URL, get SEO, design and security scores, what to fix first, and evidence for every item.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://seo-audit-skill.pages.dev/">
 <meta property="og:image" content="https://seo-audit-skill.pages.dev/assets/og.png">
@@ -36,7 +36,7 @@
     <div class="hero-copy">
       <p class="kicker" data-i18n="kicker">FREE WEBSITE HEALTH CHECK</p>
       <h1 data-i18n="h1">Paste a URL. Find the SEO, design and security issues to fix first.</h1>
-      <p class="lede" data-i18n="lede">Free single-page check: a P0/P1/P2 fix list with evidence, plus a one-click fix spec you can paste to your AI.</p>
+      <p class="lede" data-i18n="lede">Check one page free. See what is wrong and what to fix first (P0 most urgent, P2 least), with evidence, plus a one-click fix you can paste to your AI.</p>
     </div>
     <div class="hero-tool">
       <nav class="cat-nav" aria-label="Categories">
@@ -129,7 +129,7 @@
         <li data-step="check"><span data-i18n="stepCheck">Running the checks</span></li>
         <li data-step="plan"><span data-i18n="stepPlan">Sorting what to fix first</span></li>
       </ol>
-      <p class="hint" data-i18n="hint">Free, no sign-up, nothing stored. Design score is a static estimate, not a render.</p>
+      <p class="hint" data-i18n="hint">Free, no sign-up, nothing stored. The design score is estimated from code, not by opening the page.</p>
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <div id="error-panel" class="error-panel" hidden role="alert">
         <p class="error-title" id="error-title"></p>
@@ -226,7 +226,7 @@
     <ol id="top3" class="priorities"></ol>
     <p id="all-pass" class="all-pass" hidden data-i18n="allPass">Nothing to fix in this check set. Keep publishing.</p>
 
-    <h2 data-i18n="planTitle">Full fix plan (P0 stop the bleeding · P1 improve · P2 polish)</h2>
+    <h2 data-i18n="planTitle">Everything to fix (P0 most urgent · P1 next · P2 when free)</h2>
     <div id="action-plan"></div>
 
     <h2 data-i18n="designTitle">Design signals</h2>
@@ -234,15 +234,15 @@
     <label class="style-toggle"><input type="checkbox" id="style-toggle" checked><span class="box" aria-hidden="true"></span> <span data-i18n="styleToggle">Style check (less-box / anti-template) — shown separately, never in the hard score</span></label>
     <div id="design-checks"></div>
 
-    <h2 data-i18n="securityTitle">Security hygiene (passive)</h2>
+    <h2 data-i18n="securityTitle">Security check (public info only)</h2>
     <p class="design-note" data-i18n="securityShort">Passive check of public responses only — not a penetration test. Details under “Scope and limits” below.</p>
     <div id="security-checks"></div>
 
-    <h2 data-i18n="moneyTitle">Monetization</h2>
+    <h2 data-i18n="moneyTitle">Ways to earn</h2>
     <p class="design-note" data-i18n="moneyDisclosure">This report contains no affiliate links of ours. Monetization paths below are judgement from page signals, shown with their reasoning; if tool recommendations with affiliate links ever appear, they are labelled as such and scores are never adjusted for commission.</p>
     <div id="monetization"></div>
 
-    <h2 data-i18n="trafficTitle">Traffic readiness (not traffic numbers)</h2>
+    <h2 data-i18n="trafficTitle">Can the site handle visitors? (not traffic numbers)</h2>
     <p class="design-note" data-i18n="trafficNote">Without your GA/Search Console permission nobody can see your real traffic, so we never guess it. This checks whether the site can receive and measure traffic.</p>
     <div id="traffic-readiness"></div>
 

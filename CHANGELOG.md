@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.2 — 2026-12-17
+
+- Plain-language copy pass across the site (zh + en): shorter sentences,
+  concrete facts, jargon explained on first use (P0, meta description,
+  sitemap, alt, CI, SPF/DKIM/DMARC, LCP/CLS), headings renamed from
+  abstract labels to plain questions ("Ways to earn", "Can the site
+  handle visitors?"). Buzzwords scanned to zero with a test guard.
+  Before/after list: docs/plain-copy-2026-12-17.md. No logic or
+  scoring changes.
+
 ## 1.6.1 — 2026-12-17
 
 - Five-dimension weights are now a pie (donut) chart on the home page

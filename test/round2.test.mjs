@@ -84,7 +84,7 @@ test("copy: performance boundary and monetization disclosure are explicit, bilin
   for (const s of ["LCP", "CLS", "PageSpeed Insights"]) {
     assert.ok(app.includes(s) && readme.includes(s), s);
   }
-  assert.ok(/no affiliate links of ours/i.test(app), "UI disclosure");
+  assert.ok(/none of our own affiliate links/i.test(app), "UI disclosure");
   assert.ok(readme.includes("目前沒有放我們自己的推廣連結"), "README zh disclosure");
 });
 
@@ -124,4 +124,12 @@ test("UI: five-dimension weights are a pie chart (30/25/20/15/10), bilingual sco
   assert.ok(app.includes("佔總分") && app.includes("of the total"), "share label bilingual");
   assert.ok(app.includes("通過拿滿分") && app.includes("full points for a pass"), "scoring note bilingual");
   assert.ok(!html.includes("weight-stack"), "stacked bar replaced by pie");
+});
+
+test("copy: no AI buzzwords in UI copy (zh/en)", () => {
+  const ui = read("index.html") + read("assets/app.js");
+  for (const w of ["賦能", "助力", "全方位", "一站式", "無縫", "卓越", "智能化", "深度解析", "全面提升",
+    "leverage", "seamless", "comprehensive", "cutting-edge", "supercharge", "game-changer"]) {
+    assert.ok(!ui.toLowerCase().includes(w.toLowerCase()), `buzzword: ${w}`);
+  }
 });
