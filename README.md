@@ -79,6 +79,22 @@ grant (`node bin/gsc.mjs auth`, data stays local), and a scheduled
 audit + score-drop alert GitHub Actions template
 (`examples/github-actions/scheduled-audit.yml`).
 
+## Proactive tracking
+
+- **GitHub Actions**: copy `examples/github-actions/scheduled-audit.yml`
+  into your repo — weekly audit (site or repo), opens an issue on
+  score drop or new P0.
+- **Webhook**: `node bin/seo-audit.mjs https://example.com --webhook https://hooks.slack.com/...`
+  (or `WEBHOOK_URL`; add `--webhook-previous old.json` for changes).
+  Payload: `{event, kind, target, auditedAt, scores, changes, newP0,
+  p0Count, reportUrl, text, content}`. 10s timeout, two retries on
+  5xx/network errors, keys/tokens never included.
+- **Email tracking** (web, Small tools): double opt-in, one-click
+  unsubscribe, max 5 URLs/email. Needs KV + Resend configured — see
+  `functions/api/subscribe.js`; unconfigured deployments answer 503
+  with setup steps instead of pretending. CLI `--ssl` checks
+  certificate expiry.
+
 ## Optional Google checks (your own free key)
 
 The CLI can add measured data from Google APIs with **your own** key —

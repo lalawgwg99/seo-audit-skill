@@ -97,6 +97,21 @@
             <div id="badge-out"></div>
           </div>
           <div class="tool-item">
+            <p class="tool-name" data-i18n="toolTrackName">Weekly tracking</p>
+            <p class="tool-desc" data-i18n="toolTrackDesc">Leave an email: we re-check your site weekly and mail score changes, new P0s and lost security headers. Confirm link first, one-click unsubscribe, max 5 URLs per email.</p>
+            <form id="track-form" autocomplete="off">
+              <div class="input-row">
+                <input id="track-url" type="text" inputmode="url" placeholder="example.com" required>
+              </div>
+              <div class="input-row">
+                <input id="track-email" type="email" placeholder="you@example.com" required>
+                <button type="submit" data-i18n="toolTrackBtn">Track weekly</button>
+              </div>
+            </form>
+            <p class="hint" id="track-note" data-i18n="toolTrackPrivacy">We store only your email, the tracked URL and last scores. Nothing is sent until you click the confirm link; unsubscribe deletes everything immediately.</p>
+            <p class="fix-body" id="track-result"></p>
+          </div>
+          <div class="tool-item">
             <p class="tool-name" data-i18n="toolApiName">Public API</p>
             <p class="tool-desc" data-i18n="toolApiDesc">Call the checks from your own code: parameters, responses, rate limits, examples.</p>
             <p><a href="api.html" data-i18n="toolApiLink">Read the API docs</a></p>

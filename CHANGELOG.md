@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.6.0 — 2026-12-17
+
+- Proactive tracking, three ways:
+  - GitHub Actions template upgraded: weekly audit (site or repo),
+    opens an issue on score drop or new P0, plain-language setup.
+  - Webhook: CLI `--webhook URL` (or `WEBHOOK_URL`) POSTs scores,
+    changes vs `--webhook-previous report.json`, new P0s and the
+    report link; Slack `text` / Discord `content` one-liner included;
+    10s timeout, two retries on 5xx/network, never sends keys/tokens.
+  - Email tracking (web): double opt-in confirm link, one-click
+    unsubscribe that deletes, max 5 URLs per email, per-IP rate
+    limit, public URLs only, privacy stated in plain language.
+    Storage Cloudflare KV + Resend + a separate cron Worker
+    (`workers/subscribe-cron`). Until KV/Resend are configured the
+    endpoint answers an honest 503 with setup steps — note Resend's
+    free tier without a verified domain can only mail the owner.
+  - CLI `--ssl`: certificate expiry via TLS handshake (proxy-aware).
+- Weekly mail reports score changes, new P0s and lost security
+  headers. SSL expiry is CLI-only (Workers cannot read peer certs).
+
 ## 1.5.0 — 2026-12-17
 
 - Three clear doors on the home page: Website check (single page /

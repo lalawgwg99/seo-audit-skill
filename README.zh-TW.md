@@ -73,6 +73,19 @@ node bin/seo-audit.mjs --compare old.json new.json --zh      # 兩份 JSON 報�
 資料只在本機）、定期抽樣＋分數下降提醒的 GitHub Actions 範本
 （`examples/github-actions/scheduled-audit.yml`）。
 
+## 主動追蹤
+
+- **GitHub Actions**：把 `examples/github-actions/scheduled-audit.yml`
+  複製進你的倉庫——每週自動健檢（網站或倉庫），分數下降或新 P0 自動開 issue。
+- **Webhook**：`node bin/seo-audit.mjs https://example.com --webhook https://hooks.slack.com/...`
+  （或設 `WEBHOOK_URL`；加 `--webhook-previous old.json` 附分數變化）。
+  Payload：`{event, kind, target, auditedAt, scores, changes, newP0,
+  p0Count, reportUrl, text, content}`。10 秒逾時、5xx／網路錯誤重試兩次、
+  絕不含 key/token。
+- **Email 追蹤**（網頁小工具）：確認信啟用、一鍵退訂、每信箱上限 5 個網址。
+  需設定 KV＋Resend（見 `functions/api/subscribe.js`）；未設定時回 503
+  附開通步驟，不假裝能寄。CLI `--ssl` 查憑證到期。
+
 ## 可選 Google 實測（用你自己的免費 key）
 
 CLI 可以用**你自己的** key 加上 Google API 實測數據；網頁版不放

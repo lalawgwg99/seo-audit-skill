@@ -18,6 +18,8 @@ import { checkEmailHealth } from "./email-health.js";
 import { parseSharePreview } from "./share-preview.js";
 import { compareSites } from "./compare-sites.js";
 import { fetchPage } from "./fetch-audit.js";
+import { buildWebhookPayload, sendWebhook } from "./webhook.js";
+import { checkSslExpiry } from "./ssl-check.js";
 import { readFileSync } from "node:fs";
 
 const args = process.argv.slice(2);
@@ -55,6 +57,19 @@ if (args[0] === "--compare") {
 {
   const langS = args.includes("--zh") || args[args.indexOf("--lang") + 1] === "zh" ? "zh" : "en";
   const jsonS = args.includes("--json");
+  const maybeWebhook = async (r) => {
+    const hook = args.includes("--webhook")
+      ? args[args.indexOf("--webhook") + 1] : process.env.WEBHOOK_URL;
+    if (!hook) return;
+    const prevPath = args.includes("--webhook-previous")
+      ? args[args.indexOf("--webhook-previous") + 1] : null;
+    const previous = prevPath ? JSON.parse(readFileSync(prevPath, "utf8")) : null;
+    const result = await sendWebhook(hook,
+      buildWebhookPayload(r, { previous }));
+    console.error(result.ok
+      ? `Webhook delivered (HTTP ${result.status}, attempt ${result.attempts}).`
+      : `Webhook failed after ${result.attempts} attempts: ${result.error}`);
+  };
   const printChecks = (title, score, checks, plan) => {
     if (jsonS) return;
     console.log(`\n${title}: ${score}/100`);
@@ -78,6 +93,7 @@ if (args[0] === "--compare") {
       const input = args[args.indexOf("--repo") + 1];
       const r = await auditRepo(input, { deep: !args.includes("--basic"),
         token: process.env.GITHUB_TOKEN || null });
+      await maybeWebhook(r);
       if (jsonS) console.log(JSON.stringify(r, null, 2));
       else { printChecks(r.repo.fullName, r.score, r.checks, r.actionPlan);
         console.log(r.boundary[langS]); }
@@ -160,6 +176,19 @@ async function resolveCheck(hostname) {
   }
 }
 
+const maybeWebhookMain = async (r) => {
+  const hook = args.includes("--webhook")
+    ? args[args.indexOf("--webhook") + 1] : process.env.WEBHOOK_URL;
+  if (!hook) return;
+  const prevPath = args.includes("--webhook-previous")
+    ? args[args.indexOf("--webhook-previous") + 1] : null;
+  const previous = prevPath ? JSON.parse(readFileSync(prevPath, "utf8")) : null;
+  const result = await sendWebhook(hook, buildWebhookPayload(r, { previous,
+    reportUrl: `https://seo-audit-skill.pages.dev/?url=${encodeURIComponent(r.finalUrl || r.homeUrl || target)}` }));
+  console.error(result.ok
+    ? `Webhook delivered (HTTP ${result.status}, attempt ${result.attempts}).`
+    : `Webhook failed after ${result.attempts} attempts: ${result.error}`);
+};
 let report;
 try {
   if (asCrawl) {
@@ -170,6 +199,7 @@ try {
       },
     });
     if (!asJson) process.stderr.write("\n");
+    await maybeWebhookMain(report);
     printCrawl(report);
     process.exit(0);
   }
@@ -222,6 +252,13 @@ try {
       if (!asJson) console.error(`DNS checks: ${report.emailDnsError}`);
     }
   }
+  if (args.includes("--ssl")) {
+    try {
+      report.ssl = await checkSslExpiry(new URL(report.finalUrl || target).hostname);
+      if (!asJson) console.error(`SSL: ${report.ssl.note[lang === "zh" ? "zh" : "en"]}`);
+    } catch (err) { report.ssl = null; }
+  }
+  await maybeWebhookMain(report);
   const renderedPath = args.includes("--rendered") ? args[args.indexOf("--rendered") + 1] : null;
   if (renderedPath) {
     const metrics = JSON.parse(readFileSync(renderedPath, "utf8"));

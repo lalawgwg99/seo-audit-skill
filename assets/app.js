@@ -71,6 +71,10 @@ const I18N = {
     toolEmailName: "Email health", toolEmailDesc: "Enter a domain, check SPF / DKIM / DMARC / MX so mail is not spoofed or spam-foldered.",
     toolBadgeName: "Health badge", toolBadgeDesc: "After a website check, get an embeddable score badge (dated, static — never pretends to be live).",
     toolBadgeBtn: "Make badge from last check", toolRun: "Check",
+    toolTrackName: "Weekly tracking",
+    toolTrackDesc: "Leave an email: we re-check your site weekly and mail score changes, new P0s and lost security headers. Confirm link first, one-click unsubscribe, max 5 URLs per email.",
+    toolTrackBtn: "Track weekly",
+    toolTrackPrivacy: "We store only your email, the tracked URL and last scores. Nothing is sent until you click the confirm link; unsubscribe deletes everything immediately.",
     toolApiName: "Public API", toolApiDesc: "Call the checks from your own code: parameters, responses, rate limits, examples.",
     toolApiLink: "Read the API docs",
     chartSecurity: "Security", securityTitle: "Security hygiene (passive)",
@@ -207,6 +211,10 @@ const I18N = {
     toolEmailName: "網域信件健康", toolEmailDesc: "輸入網域，查 SPF／DKIM／DMARC／MX，讓信不被冒名、不進垃圾桶。",
     toolBadgeName: "健檢徽章", toolBadgeDesc: "網站健檢後，產生可嵌入的分數徽章（標日期、靜態，不假裝即時）。",
     toolBadgeBtn: "用上次檢測做徽章", toolRun: "檢查",
+    toolTrackName: "每週追蹤",
+    toolTrackDesc: "留信箱：每週自動重測你的網站，分數變化、新 P0、安全標頭消失就寄信通知。先點確認信、一鍵退訂、每信箱最多 5 個網址。",
+    toolTrackBtn: "開始追蹤",
+    toolTrackPrivacy: "只存你的信箱、追蹤網址和上次分數。點確認連結前什麼都不寄；退訂立刻全部刪除。",
     toolApiName: "公開 API", toolApiDesc: "用你自己的程式呼叫檢測：參數、回應、限流、範例。",
     toolApiLink: "看 API 說明",
     chartSecurity: "安全", securityTitle: "安全衛生（被動檢查）",
@@ -1311,6 +1319,31 @@ $("email-form").addEventListener("submit", async (e) => {
       ${checkRows(r.checks)}
       <p class="fix-body">${esc(r.boundary[lang])}</p>`);
   } catch (err) { showError(err.code, err.message); }
+});
+
+$("track-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const out = $("track-result");
+  out.textContent = I18N[lang].running;
+  try {
+    let lastErr;
+    for (const base of API_ENDPOINTS) {
+      try {
+        const resp = await fetch(base.replace(/\/api\/audit$/, "/api/subscribe"), {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: $("track-email").value.trim(),
+            url: $("track-url").value.trim() }),
+        });
+        const data = await resp.json().catch(() => null);
+        out.textContent = (lang === "zh" ? data?.messageZh || data?.errorZh
+          : data?.message || data?.error) || "";
+        return;
+      } catch (err) { lastErr = err; }
+    }
+    throw lastErr;
+  } catch (err) {
+    out.textContent = lang === "zh" ? "送出失敗，等一下再試。" : "Could not submit. Try again later.";
+  }
 });
 
 $("badge-btn").addEventListener("click", () => {

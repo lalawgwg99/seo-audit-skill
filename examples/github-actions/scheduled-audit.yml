@@ -1,8 +1,13 @@
-# Scheduled site health audit with a score-drop alert.
-# Copy this file to .github/workflows/scheduled-audit.yml in YOUR repo,
-# change SITE_URL, and commit. It runs weekly, compares with the
-# previous run's report (kept as a workflow artifact + cache), and
-# fails the job (which notifies you) when a score drops.
+# 每週自動健檢＋分數下降開 issue 提醒（網站或倉庫都可以）。
+# 設定步驟（白話版）：
+#   1. 把這個檔複製到你倉庫的 .github/workflows/scheduled-audit.yml
+#   2. 改下面 SITE_URL 成你的網站（或把 REPO 填上 owner/repo 改查倉庫）
+#   3. commit 後到 Actions 分頁按 Run workflow 先跑一次確認
+# 之後每週自動跑：分數下降超過門檻、或出現新 P0，就自動開 issue 提醒你。
+#
+# Scheduled site health audit with a score-drop issue alert.
+# Copy to .github/workflows/scheduled-audit.yml in YOUR repo, set
+# SITE_URL (or REPO for a repository audit), commit, done.
 name: Scheduled site health audit
 
 on:
@@ -12,7 +17,12 @@ on:
 
 env:
   SITE_URL: https://example.com
+  REPO: "" # e.g. owner/repo — when set, audits the repo instead of the site
   DROP_THRESHOLD: "5" # alert when any subject drops by more than this
+
+permissions:
+  contents: read
+  issues: write
 
 jobs:
   audit:
@@ -31,8 +41,12 @@ jobs:
       - name: Run audit (whole-site sample)
         run: |
           git clone --depth 1 https://github.com/lalawgwg99/seo-audit-skill /tmp/seo-audit
-          node /tmp/seo-audit/bin/seo-audit.mjs "$SITE_URL" --crawl --max-pages 50 --json > report.json
-          node -e "const r=require('./report.json');console.log('average',r.averageScore,'security',r.security?.score)"
+          if [ -n "$REPO" ]; then
+            node /tmp/seo-audit/bin/seo-audit.mjs --repo "$REPO" --json > report.json
+          else
+            node /tmp/seo-audit/bin/seo-audit.mjs "$SITE_URL" --crawl --max-pages 50 --json > report.json
+          fi
+          node -e "const r=require('./report.json');console.log('score',r.averageScore ?? r.score,'security',r.security?.score)"
       - name: Compare with previous run and alert on drop
         run: |
           if [ -f previous-report.json ]; then
@@ -43,7 +57,7 @@ jobs:
           const now = JSON.parse(fs.readFileSync("report.json", "utf8"));
           const threshold = Number(process.env.DROP_THRESHOLD || 5);
           const pairs = [
-            ["average", prev.averageScore, now.averageScore],
+            ["average", prev.averageScore ?? prev.score, now.averageScore ?? now.score],
             ["security", prev.security?.score, now.security?.score],
           ];
           let dropped = false;
@@ -54,11 +68,31 @@ jobs:
               dropped = true;
             }
           }
+          const prevP0 = new Set((prev.actionPlan?.tiers?.P0 || []).map((i) => i.id));
+          const newP0 = (now.actionPlan?.tiers?.P0 || []).filter((i) => !prevP0.has(i.id));
+          const lines = [];
+          for (const [name, before, after] of pairs) {
+            if (typeof before === "number" && typeof after === "number") {
+              lines.push(`- ${name}: ${before} -> ${after}`);
+            }
+          }
+          for (const i of newP0) lines.push(`- New P0: ${i.title?.en || i.id}`);
+          require("fs").writeFileSync("alert.md",
+            "Weekly health audit alert\n\n" + lines.join("\n")
+            + "\n\nFull report: see the workflow artifact.\n");
+          if (newP0.length) { console.error("::error::New P0 issues"); dropped = true; }
           if (dropped) process.exit(1);
           NODE
           else
             echo "No previous report yet — this run becomes the baseline."
           fi
+      - name: Open an issue when something dropped
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "Site health alert: score drop or new P0 ($(date +%F))" \
+            --body-file alert.md || echo "alert.md missing; check the compare step log"
       - name: Save report as next baseline
         if: always()
         run: cp report.json previous-report.json

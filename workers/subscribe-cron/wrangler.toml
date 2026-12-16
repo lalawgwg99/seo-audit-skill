@@ -1,0 +1,22 @@
+name = "seo-audit-subscribe-cron"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# Weekly re-audit for email tracking subscriptions.
+# Before deploying:
+#   1. Create a KV namespace and bind the SAME one to the Pages
+#      project as SUBSCRIBE_KV; paste its id below.
+#   2. npx wrangler secret put RESEND_API_KEY
+#      (verify a sending domain in Resend first — the free tier
+#      without one can only mail the account owner.)
+#   3. Set MAIL_FROM to an address on that verified domain.
+[triggers]
+crons = ["0 1 * * 1"]
+
+[[kv_namespaces]]
+binding = "SUBSCRIBE_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+SITE_ORIGIN = "https://seo-audit-skill.pages.dev"
+MAIL_FROM = "Site Health <health@example.com>"
