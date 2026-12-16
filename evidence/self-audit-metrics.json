@@ -1,0 +1,236 @@
+{
+  "kind": "design-deep-metrics",
+  "version": 1,
+  "url": "http://127.0.0.1:8791/",
+  "capturedAt": "2026-12-16T20:01:49.697Z",
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844,
+      "overflowX": 0,
+      "bodyFontSize": 16,
+      "textElements": 55,
+      "smallTextRatio": 0,
+      "smallTextExamples": [],
+      "lineHeightBad": 0,
+      "contrastBad": 0,
+      "contrastWorst": null,
+      "contrastExamples": [],
+      "interactiveCount": 19,
+      "touchSmall": [],
+      "boxNestingMax": 1,
+      "firstScreen": {
+        "h1Visible": true,
+        "h1Text": "Paste a URL. Find the SEO, design and security issues to fix first.",
+        "ctaVisible": true,
+        "ctaText": "Website check",
+        "navHeightRatio": 0.076
+      },
+      "label": "mobile-390",
+      "screenshot": "mobile-390.png"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "overflowX": 0,
+      "bodyFontSize": 16,
+      "textElements": 55,
+      "smallTextRatio": 0,
+      "smallTextExamples": [],
+      "lineHeightBad": 0,
+      "contrastBad": 0,
+      "contrastWorst": null,
+      "contrastExamples": [],
+      "interactiveCount": 19,
+      "touchSmall": [],
+      "boxNestingMax": 1,
+      "firstScreen": {
+        "h1Visible": true,
+        "h1Text": "Paste a URL. Find the SEO, design and security issues to fix first.",
+        "ctaVisible": true,
+        "ctaText": "Website check",
+        "navHeightRatio": 0.071
+      },
+      "label": "desktop-1440",
+      "screenshot": "desktop-1440.png"
+    }
+  ],
+  "checks": [
+    {
+      "id": "r-overflow",
+      "source": "rendered",
+      "styleOnly": false,
+      "severity": "critical",
+      "status": "pass",
+      "evidence": {
+        "en": "Rendered measurement: 390px wide overflows by 0px; 1440px wide overflows by 0px (screenshot mobile-390.png). Thresholds: 0 passes, 1-4px is a warning, over 4px forces sideways scrolling.",
+        "zh": "渲染實測：390px 寬溢出 0px；1440px 寬溢出 0px（截圖 mobile-390.png）。門檻：0 合格、1–4px 提醒、>4px 客人要左右滑。"
+      },
+      "evidenceText": "渲染實測：390px 寬溢出 0px；1440px 寬溢出 0px（截圖 mobile-390.png）。門檻：0 合格、1–4px 提醒、>4px 客人要左右滑。",
+      "title": {
+        "en": "Horizontal overflow (rendered)",
+        "zh": "左右溢出捲動（渲染實測）"
+      },
+      "fix": {
+        "en": "Find the element wider than the screen (fixed width, long unbroken text, negative margin) and cap it with max-width: 100%.",
+        "zh": "找出比螢幕還寬的元素（固定寬度、沒斷行的長字、負 margin），用 max-width: 100% 把它收進畫面。"
+      },
+      "verify": {
+        "en": "Re-run the deep check; overflowX should be 0 at every viewport.",
+        "zh": "重跑深度檢查，每個視窗寬度的 overflowX 都應該是 0。"
+      },
+      "effortHours": 2
+    },
+    {
+      "id": "r-small-text",
+      "source": "rendered",
+      "styleOnly": false,
+      "severity": "major",
+      "status": "pass",
+      "evidence": {
+        "en": "Rendered measurement: At 390px wide, 0% of text elements are under 14px; body font size 16px (screenshot mobile-390.png). Thresholds: 10% or less passes, 10-25% is a lot, over 25% is too much tiny text.",
+        "zh": "渲染實測：390px 寬下，0% 的文字元素小於 14px，body 字級 16px（截圖 mobile-390.png）。門檻：≤10% 合格、10–25% 偏多、>25% 太多小字。"
+      },
+      "evidenceText": "渲染實測：390px 寬下，0% 的文字元素小於 14px，body 字級 16px（截圖 mobile-390.png）。門檻：≤10% 合格、10–25% 偏多、>25% 太多小字。",
+      "title": {
+        "en": "Share of tiny text on mobile (rendered)",
+        "zh": "手機上小字的比例（渲染實測）"
+      },
+      "fix": {
+        "en": "Raise body and list text under 14px to at least 14px, ideally 16px; keep only footnotes small.",
+        "zh": "把小於 14px 的正文和清單字放大到至少 14px、最好 16px，只有註腳可以留小字。"
+      },
+      "verify": {
+        "en": "Re-run the deep check at 390px; the under-14px share should drop under 10%.",
+        "zh": "在 390px 重跑深度檢查，小於 14px 的比例應該降到 10% 以下。"
+      },
+      "effortHours": 1
+    },
+    {
+      "id": "r-line-height",
+      "source": "rendered",
+      "styleOnly": false,
+      "severity": "minor",
+      "status": "pass",
+      "evidence": {
+        "en": "Rendered measurement: 390px wide has 0 long paragraphs with line-height under 1.4x; 1440px wide has 0 long paragraphs with line-height under 1.4x (screenshot mobile-390.png). Thresholds: 0 passes, 1-5 is tight, over 5 is cramped.",
+        "zh": "渲染實測：390px 寬有 0 段長文行距 <1.4 倍；1440px 寬有 0 段長文行距 <1.4 倍（截圖 mobile-390.png）。門檻：0 段合格、1–5 段偏擠、>5 段太擠。"
+      },
+      "evidenceText": "渲染實測：390px 寬有 0 段長文行距 <1.4 倍；1440px 寬有 0 段長文行距 <1.4 倍（截圖 mobile-390.png）。門檻：0 段合格、1–5 段偏擠、>5 段太擠。",
+      "title": {
+        "en": "Cramped line height (rendered)",
+        "zh": "行距太擠的段落（渲染實測）"
+      },
+      "fix": {
+        "en": "Line height is the gap between lines. Set paragraph line-height to 1.5-1.7.",
+        "zh": "行距就是每一行之間的空隙。把段落的 line-height 設成 1.5–1.7。"
+      },
+      "verify": {
+        "en": "Re-run the deep check; long paragraphs with line-height under 1.4 should be gone.",
+        "zh": "重跑深度檢查，行距小於 1.4 倍的長段落應該消失。"
+      },
+      "effortHours": 0.5
+    },
+    {
+      "id": "r-contrast",
+      "source": "rendered",
+      "styleOnly": false,
+      "severity": "major",
+      "status": "pass",
+      "evidence": {
+        "en": "Rendered measurement: At most 0 text elements with insufficient contrast (screenshot mobile-390.png). Thresholds: normal text 4.5:1, large text 3:1; a worst ratio under 3:1 is nearly unreadable.",
+        "zh": "渲染實測：對比不足的文字元素最多 0 個（截圖 mobile-390.png）。門檻：一般文字 4.5:1、大字 3:1；最差 <3:1 幾乎看不清。"
+      },
+      "evidenceText": "渲染實測：對比不足的文字元素最多 0 個（截圖 mobile-390.png）。門檻：一般文字 4.5:1、大字 3:1；最差 <3:1 幾乎看不清。",
+      "title": {
+        "en": "Text contrast (rendered)",
+        "zh": "文字對比（渲染實測）"
+      },
+      "fix": {
+        "en": "Contrast is how much text stands out from its background. Darken text or lighten backgrounds until normal text reaches 4.5:1 (large text 3:1).",
+        "zh": "對比就是文字從背景跳出來的程度。加深文字或變淺背景，讓一般文字到 4.5:1（大字 3:1）。"
+      },
+      "verify": {
+        "en": "Re-run the deep check; contrastBad should be 0 and the worst ratio at least 4.5:1 for body text.",
+        "zh": "重跑深度檢查，contrastBad 應該是 0，最差比值至少 4.5:1。"
+      },
+      "effortHours": 1
+    },
+    {
+      "id": "r-touch",
+      "source": "rendered",
+      "styleOnly": false,
+      "severity": "major",
+      "status": "pass",
+      "evidence": {
+        "en": "Rendered measurement: No tappable elements under 44x44px in the measured viewports (screenshot mobile-390.png).",
+        "zh": "渲染實測：量測的視窗裡沒有小於 44×44px 的可點元素（截圖 mobile-390.png）。"
+      },
+      "evidenceText": "渲染實測：量測的視窗裡沒有小於 44×44px 的可點元素（截圖 mobile-390.png）。",
+      "title": {
+        "en": "Tap target size (rendered)",
+        "zh": "手指要點的按鈕大小（渲染實測）"
+      },
+      "fix": {
+        "en": "A tap target is the area a finger has to hit. Grow the listed links/buttons to at least 44×44px (padding counts).",
+        "zh": "觸控目標就是手指要點中的面積。把列出的連結/按鈕撐到至少 44×44px（padding 也算）。"
+      },
+      "verify": {
+        "en": "Re-run the deep check; the under-44px list should be empty, then tap through on a real phone.",
+        "zh": "重跑深度檢查，小於 44px 的清單應該清空，再拿真手機逐一點一次。"
+      },
+      "effortHours": 2
+    },
+    {
+      "id": "r-first-screen",
+      "source": "rendered",
+      "styleOnly": false,
+      "severity": "major",
+      "status": "pass",
+      "evidence": {
+        "en": "Rendered measurement: 390px first screen: H1 visible, action button visible, navigation takes 7.6% of screen height (screenshot mobile-390.png). Thresholds: headline and button both in the first screen, navigation under 25% of the screen.",
+        "zh": "渲染實測：390px 第一屏：H1 看得到、行動按鈕 看得到、導覽列佔畫面高 7.6%（截圖 mobile-390.png）。門檻：標題和按鈕都要在第一屏，導覽列 >25% 太高。"
+      },
+      "evidenceText": "渲染實測：390px 第一屏：H1 看得到、行動按鈕 看得到、導覽列佔畫面高 7.6%（截圖 mobile-390.png）。門檻：標題和按鈕都要在第一屏，導覽列 >25% 太高。",
+      "title": {
+        "en": "First screen on mobile (rendered)",
+        "zh": "手機第一屏（渲染實測）"
+      },
+      "fix": {
+        "en": "Shrink the top navigation and move one clear headline plus one action button into the first screen, no scrolling needed.",
+        "zh": "把上方導覽列縮矮，讓一個清楚的大標題和一個行動按鈕不用捲動就看得到。"
+      },
+      "verify": {
+        "en": "Re-run the deep check and look at the 390px screenshot: headline and button visible, nav under a quarter of the screen.",
+        "zh": "重跑深度檢查並看 390px 截圖：標題和按鈕看得到，導覽列不到畫面四分之一高。"
+      },
+      "effortHours": 2
+    },
+    {
+      "id": "r-box-nesting",
+      "source": "rendered",
+      "styleOnly": true,
+      "severity": "minor",
+      "status": "pass",
+      "evidence": {
+        "en": "Rendered measurement: Card-like containers (card/box/panel/container/wrapper) nest 1 levels deep (390px: 1 levels, 1440px: 1 levels; screenshot mobile-390.png). Thresholds: 2 or fewer passes, 3 is a lot, 4 or more is too much (style item, not scored).",
+        "zh": "渲染實測：卡片型容器（card/box/panel/container/wrapper）巢狀最深 1 層（390px:1層、1440px:1層，截圖 mobile-390.png）。門檻：≤2 層合格、3 層偏多、≥4 層太多（風格項不計分）。"
+      },
+      "evidenceText": "渲染實測：卡片型容器（card/box/panel/container/wrapper）巢狀最深 1 層（390px:1層、1440px:1層，截圖 mobile-390.png）。門檻：≤2 層合格、3 層偏多、≥4 層太多（風格項不計分）。",
+      "title": {
+        "en": "Boxes inside boxes (style only, rendered)",
+        "zh": "框中框層數（風格項，渲染實測）"
+      },
+      "fix": {
+        "en": "Separate sections with spacing, type size and background colour instead of nesting card/box/panel containers.",
+        "zh": "分區改用留白、字級和底色，不要把 card/box/panel 一層層包起來吃掉手機寬度。"
+      },
+      "verify": {
+        "en": "Look at the 390px screenshot: text should use most of the width, not sit inside three borders.",
+        "zh": "看 390px 截圖：文字應該用掉大部分寬度，而不是被三層邊框包在中間。"
+      },
+      "effortHours": 3
+    }
+  ],
+  "designScore": 100
+}
