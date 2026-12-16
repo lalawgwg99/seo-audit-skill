@@ -15,8 +15,8 @@ const I18N = {
     disclosure: "Affiliate disclosure: links below may earn us a commission at no extra cost to you. Scores are never adjusted for commission.",
     allChecks: "All checks", ctaTitle: "Want every page checked?",
     ctaBody: "The web sample covers 20 pages. The free local CLI crawls every page: node bin/seo-audit.mjs <url> --crawl. It is open source on GitHub.",
-    ctaBtn: "Get the free CLI on GitHub", howTitle: "How the score works",
-    howBody: "SEO: 26 scored checks (+2 info-only) in five dimensions — crawlable & indexable 30, page structure & content 25, performance & mobile 20, structured data & trust 15, AI search & social readiness 10 — plus fatal-error hard caps (HTTP 4xx/5xx or noindex caps at 30, robots blocking Googlebot at 35, no HTTPS at 50; a WAF block — 401/403/429 — returns no score). Pass earns full points, warn half, fail zero. Anything we cannot verify on the fetch path is excluded and labelled, never silently scored. The same engine runs in the open-source CLI and agent skill on GitHub.",
+    ctaBtn: "Get the free CLI on GitHub", howTitle: "How the score works: what each part counts for",
+    howBody: "How it adds up: each check earns full points for a pass, half for a warning, zero for a fail. Each of the five parts is converted to a percentage, then weighted by the shares above. Fatal problems cap the total no matter what: noindex or an HTTP 4xx/5xx error caps at 30, blocking Googlebot at 35, no HTTPS at 50, a near-empty shell page at 60. Anything we cannot measure is left out — it neither earns nor loses points, and is labelled as such. 26 scored checks (+2 info-only); the same engine runs in the open-source CLI and agent skill on GitHub.",
     footer: "Open source (MIT). Scores are a diagnostic, not a ranking guarantee.",
     missTitle: "What site owners usually miss",
     missBody: "The same gaps show up again and again: a title written for the owner instead of the searcher, no meta description so Google invents one, sharing links with no preview image, a sitemap that was never submitted, headings chosen for font size instead of structure, and images with no alt text. None of these need a rebuild. Most take minutes once you can see them listed with evidence, which is exactly what the audit above does. Fix the top three items, re-run the check, and watch the score move before spending money on ads or a redesign.",
@@ -52,6 +52,8 @@ const I18N = {
     feedback: "Feedback",
     dimCrawl: "Crawlable & indexable", dimStructure: "Page structure & content",
     dimPerf: "Performance & mobile", dimTrust: "Structured data & trust", dimAi: "AI search & social readiness",
+    dimWeight: (w) => `${w}% of the total`, dimLost: (x) => `losing ${x} pts`,
+    contribNote: "The pie is the full 100 points: each slice is how much that part counts for. The list shows what you scored in each part and how many points it cost you.", pieCenter: "points total",
     perfNote: "About the performance dimension: it looks at HTML fetch time, HTML size, mixed content and the viewport tag. It does not measure real-user experience metrics such as LCP or CLS — pair this check with PageSpeed Insights for those numbers.",
     moneyDisclosure: "This report contains no affiliate links of ours. Monetization paths below are judgement from page signals, shown with their reasoning; if tool recommendations with affiliate links ever appear, they are labelled as such and scores are never adjusted for commission.",
     compareLine: (prev, now, date) => `Last time (${date}): ${prev} → this time: ${now}`,
@@ -155,8 +157,8 @@ const I18N = {
     disclosure: "分潤揭露：以下連結可能讓我們取得佣金，你的價格不變。分數絕不因佣金調整。",
     allChecks: "全部檢查", ctaTitle: "想每一頁都檢測？",
     ctaBody: "網頁抽樣看 20 頁。免費的本機 CLI 可以爬每一頁：node bin/seo-audit.mjs <網址> --crawl，開源在 GitHub。",
-    ctaBtn: "到 GitHub 拿免費 CLI", howTitle: "分數怎麼算",
-    howBody: "SEO：26 項計分檢查（另 2 項僅供參考）分五個維度——可抓取與可索引 30、頁面結構與內容 25、效能與行動體驗 20、結構化資料與信任 15、AI 搜尋與社群就緒 10——另有致命錯誤封頂（HTTP 4xx/5xx 或 noindex 封頂 30、robots 擋 Googlebot 封頂 35、無 HTTPS 封頂 50；被 WAF 擋下——401/403/429——則不給分）。通過拿滿分、警告拿一半、失敗零分。抓取路徑無法驗證的項目會排除計分並標示，絕不偷偷給分。同一個引擎也跑在 GitHub 上的開源 CLI 與 agent skill。",
+    ctaBtn: "到 GitHub 拿免費 CLI", howTitle: "分數怎麼算：五個面向各佔多少",
+    howBody: "算法很簡單：每項檢查通過拿滿分、警告拿一半、不通過零分；五個面向各自換算成百分，再依上圖佔比加權，就是總分。致命問題會封頂，其他再好也沒用：noindex 或 HTTP 4xx/5xx 上限 30 分、擋住 Googlebot 上限 35 分、沒有 HTTPS 上限 50 分、內容幾乎是空殼的頁面上限 60 分。量不到的項目不計分也不扣分，會明寫標示。共 26 項計分檢查（另 2 項僅供參考），同一個引擎也跑在 GitHub 上的開源 CLI 與 agent skill。",
     footer: "開源（MIT）。分數是診斷，不是排名保證。",
     missTitle: "網站主最常漏掉的東西",
     missBody: "同樣的缺口一再出現：標題寫給自己看而不是寫給搜尋的人、沒有 meta description 讓 Google 自己亂湊、分享連結沒有預覽圖、sitemap 從沒提交過、標題階層照字體大小選而不是照結構、圖片沒有 alt。這些都不用重做網站，看得到清單和證據之後多半幾分鐘就修好——這正是上面檢測在做的事。先修前三項、再跑一次檢測，看分數動了再考慮花錢買廣告或改版。",
@@ -192,6 +194,8 @@ const I18N = {
     feedback: "意見回饋",
     dimCrawl: "可抓取與可索引", dimStructure: "頁面結構與內容",
     dimPerf: "效能與行動體驗", dimTrust: "結構化資料與信任", dimAi: "AI 搜尋與社群就緒",
+    dimWeight: (w) => `佔總分 ${w}%`, dimLost: (x) => `少拿 ${x} 分`,
+    contribNote: "圓餅就是完整的 100 分：每一片是該面向佔多少。下面列出每個面向拿到幾分、少拿了幾分。", pieCenter: "總分",
     perfNote: "效能這一維看的是：HTML 抓取時間、HTML 大小、混合內容（http 資源）、viewport 設定。它不量 LCP、CLS 這類真實使用者體驗指標——要看那些數字，請搭配 PageSpeed Insights 一起用。",
     moneyDisclosure: "這份報告沒有放我們自己的推廣連結。下面的變現路徑是依頁面訊號做的判斷建議，附判斷依據；如果之後出現帶推廣連結的工具推薦，會清楚標示，分數絕不因佣金調整。",
     compareLine: (prev, now, date) => `上次（${date}）：${prev} 分 → 這次：${now} 分`,
@@ -664,9 +668,38 @@ function render(report) {
   } else cmp.hidden = true;
   $("fetch-note").textContent = notes.join(" ");
 
-  $("dimensions").innerHTML = report.dimensions.map((d) => `
+  // Weight pie: slice size = share of the total (30/25/20/15/10),
+  // centre = the total score; rows below carry score, share and points lost.
+  const pieC = 2 * Math.PI * 52;
+  let pieOff = 0;
+  const pieSegs = report.dimensions.map((d) => {
+    const seg = (d.weight / 100) * pieC;
+    const mid = -90 + (pieOff / pieC) * 360 + d.weight * 1.8;
+    const lx = 70 + 52 * Math.cos(mid * Math.PI / 180);
+    const ly = 70 + 52 * Math.sin(mid * Math.PI / 180);
+    const s = `<circle class="pie-seg stroke-${d.id}" transform="rotate(-90 70 70)" cx="70" cy="70" r="52" stroke-dasharray="${Math.max(seg - 2, 0).toFixed(1)} ${(pieC - seg + 2).toFixed(1)}" stroke-dashoffset="${(-pieOff).toFixed(1)}"/>` +
+      `<text class="pie-pct" x="${lx.toFixed(0)}" y="${ly.toFixed(0)}">${d.weight}%</text>`;
+    pieOff += seg;
+    return s;
+  }).join("");
+  const pieHtml = `<div class="weight-pie-wrap result-pie-wrap">
+    <svg class="weight-pie" viewBox="0 0 140 140" role="img" aria-label="${esc(report.dimensions.map((d) => `${d[lang]} ${d.weight}%`).join(", "))}">
+      ${pieSegs}
+      <text class="pie-center-num" x="70" y="72">${report.score ?? "—"}</text>
+      <text class="pie-center-label" x="70" y="90">${esc(I18N[lang].pieCenter)}</text>
+    </svg>
+    <ul class="weight-legend">${report.dimensions.map((d) => {
+      const lost = d.score === null || d.score === undefined ? null
+        : Math.round((100 - d.score) * d.weight / 100 * 10) / 10;
+      return `<li><i class="swatch seg-${d.id}"></i><span>${esc(d[lang])}</span>` +
+        `<span class="dim-weight">${esc(I18N[lang].dimWeight(d.weight))}</span>` +
+        (lost > 0 ? `<span class="dim-lost">${esc(I18N[lang].dimLost(lost))}</span>` : "") +
+        `<strong>${d.score ?? "—"}</strong></li>`;
+    }).join("")}</ul>
+  </div><p class="contrib-note">${esc(I18N[lang].contribNote)}</p>`;
+  $("dimensions").innerHTML = pieHtml + report.dimensions.map((d) => `
     <div class="dim-row">
-      <span class="dim-name">${esc(d[lang])}</span>
+      <span class="dim-name"><i class="swatch seg-${d.id}"></i>${esc(d[lang])}<span class="dim-weight">${esc(I18N[lang].dimWeight(d.weight))}</span></span>
       <span class="dim-score">${d.score ?? "—"}</span>
       <div class="dim-bar"><div class="dim-fill" style="width:${d.score ?? 0}%"></div></div>
     </div>`).join("");

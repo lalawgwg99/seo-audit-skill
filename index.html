@@ -330,14 +330,32 @@
   <div class="how-grid">
   <section class="how">
     <h2 data-i18n="howTitle">How the score works</h2>
-    <div id="weight-chart" class="weight-chart" role="img" aria-label="Dimension weights: crawlable 30, structure 25, performance 20, trust 15, AI search 10">
-      <div class="dim-row"><span class="dim-name" data-i18n="dimCrawl">Crawlable &amp; indexable</span><span class="dim-score">30</span><div class="dim-bar"><div class="dim-fill" style="width:100%"></div></div></div>
-      <div class="dim-row"><span class="dim-name" data-i18n="dimStructure">Page structure &amp; content</span><span class="dim-score">25</span><div class="dim-bar"><div class="dim-fill" style="width:83%"></div></div></div>
-      <div class="dim-row"><span class="dim-name" data-i18n="dimPerf">Performance &amp; mobile</span><span class="dim-score">20</span><div class="dim-bar"><div class="dim-fill" style="width:67%"></div></div></div>
-      <div class="dim-row"><span class="dim-name" data-i18n="dimTrust">Structured data &amp; trust</span><span class="dim-score">15</span><div class="dim-bar"><div class="dim-fill" style="width:50%"></div></div></div>
-      <div class="dim-row"><span class="dim-name" data-i18n="dimAi">AI search &amp; social readiness</span><span class="dim-score">10</span><div class="dim-bar"><div class="dim-fill" style="width:33%"></div></div></div>
+    <div id="weight-chart" class="weight-chart">
+      <div class="weight-pie-wrap">
+      <svg class="weight-pie" viewBox="0 0 140 140" role="img" aria-label="Pie chart of dimension weights: crawlable 30%, structure 25%, performance 20%, trust 15%, AI search 10%">
+        <circle class="pie-seg stroke-crawl" transform="rotate(-90 70 70)" cx="70" cy="70" r="52" stroke-dasharray="96.0 230.7" stroke-dashoffset="0"/>
+        <circle class="pie-seg stroke-content" transform="rotate(-90 70 70)" cx="70" cy="70" r="52" stroke-dasharray="79.7 247.0" stroke-dashoffset="-98.0"/>
+        <circle class="pie-seg stroke-performance" transform="rotate(-90 70 70)" cx="70" cy="70" r="52" stroke-dasharray="63.3 263.4" stroke-dashoffset="-179.7"/>
+        <circle class="pie-seg stroke-structured" transform="rotate(-90 70 70)" cx="70" cy="70" r="52" stroke-dasharray="47.0 279.7" stroke-dashoffset="-245.0"/>
+        <circle class="pie-seg stroke-ai" transform="rotate(-90 70 70)" cx="70" cy="70" r="52" stroke-dasharray="30.7 296.1" stroke-dashoffset="-294.1"/>
+        <text class="pie-pct" x="112" y="39">30%</text>
+        <text class="pie-pct" x="94" y="116">25%</text>
+        <text class="pie-pct" x="28" y="101">20%</text>
+        <text class="pie-pct" x="24" y="46">15%</text>
+        <text class="pie-pct" x="54" y="21">10%</text>
+        <text class="pie-center-num" x="70" y="72">100</text>
+        <text class="pie-center-label" x="70" y="90" data-i18n="pieCenter">points total</text>
+      </svg>
+      <ul class="weight-legend">
+        <li><i class="swatch seg-crawl"></i><span data-i18n="dimCrawl">Crawlable &amp; indexable</span><strong>30%</strong></li>
+        <li><i class="swatch seg-content"></i><span data-i18n="dimStructure">Page structure &amp; content</span><strong>25%</strong></li>
+        <li><i class="swatch seg-performance"></i><span data-i18n="dimPerf">Performance &amp; mobile</span><strong>20%</strong></li>
+        <li><i class="swatch seg-structured"></i><span data-i18n="dimTrust">Structured data &amp; trust</span><strong>15%</strong></li>
+        <li><i class="swatch seg-ai"></i><span data-i18n="dimAi">AI search &amp; social readiness</span><strong>10%</strong></li>
+      </ul>
+      </div>
     </div>
-    <p data-i18n="howBody">SEO: 26 scored checks (+2 info-only) in five dimensions — crawlable &amp; indexable 30, page structure &amp; content 25, performance &amp; mobile 20, structured data &amp; trust 15, AI search &amp; social readiness 10 — plus fatal-error hard caps (HTTP 4xx/5xx or noindex caps at 30; a WAF block, 401/403/429, returns no score). Pass earns full points, warn half, fail zero. Anything we cannot verify on the fetch path is excluded and labelled, never silently scored. The same engine runs in the open-source CLI and agent skill on GitHub.</p>
+    <p data-i18n="howBody">How it adds up: each check earns full points for a pass, half for a warning, zero for a fail. Each of the five parts is converted to a percentage, then weighted by the shares above. Fatal problems cap the total no matter what: noindex or an HTTP 4xx/5xx error caps at 30, blocking Googlebot at 35, no HTTPS at 50, a near-empty shell page at 60. Anything we cannot measure is left out — it neither earns nor loses points, and is labelled as such. 26 scored checks (+2 info-only); the same engine runs in the open-source CLI and agent skill on GitHub.</p>
     <p data-i18n="perfNote">About the performance dimension: it looks at HTML fetch time, HTML size, mixed content and the viewport tag. It does not measure real-user experience metrics such as LCP or CLS — pair this check with PageSpeed Insights for those numbers.</p>
   </section>
   <section class="how">

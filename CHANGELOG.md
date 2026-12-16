@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.1 — 2026-12-17
+
+- Five-dimension weights are now a pie (donut) chart on the home page
+  and in the result report: slices 30/25/20/15/10 with a plain-language
+  legend, each dimension labelled with its share of the total and the
+  points it lost, plus a plain bilingual scoring note (pass = full,
+  warn = half, fail = zero; fatal caps; unmeasurable items excluded).
+  Weights themselves are unchanged.
+
 ## 1.6.0 — 2026-12-17
 
 - Proactive tracking, three ways:

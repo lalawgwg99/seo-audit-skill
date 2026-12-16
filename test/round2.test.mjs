@@ -111,3 +111,17 @@ test("skill bundle is standalone: scripts import siblings, not ../src", async ()
   const r = spawnSync("node", [join(dir, "scripts/seo-audit.mjs")], { encoding: "utf8" });
   assert.ok((r.stdout + r.stderr).includes("Usage: seo-audit"), r.stdout + r.stderr);
 });
+
+test("UI: five-dimension weights are a pie chart (30/25/20/15/10), bilingual scoring note", () => {
+  const html = read("index.html");
+  const app = read("assets/app.js");
+  assert.ok(html.includes('class="weight-pie"'), "home pie svg");
+  for (const pct of ["30%", "25%", "20%", "15%", "10%"]) {
+    assert.ok(html.includes(`>${pct}</text>`), `pie slice label ${pct}`);
+  }
+  assert.ok(html.includes(">100</text>"), "pie centre 100");
+  assert.ok(app.includes("pie-seg stroke-"), "result pie built from dimensions");
+  assert.ok(app.includes("佔總分") && app.includes("of the total"), "share label bilingual");
+  assert.ok(app.includes("通過拿滿分") && app.includes("full points for a pass"), "scoring note bilingual");
+  assert.ok(!html.includes("weight-stack"), "stacked bar replaced by pie");
+});

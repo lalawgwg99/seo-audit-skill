@@ -171,7 +171,30 @@ footer a{color:var(--muted);display:inline-flex;align-items:center;min-height:44
 .result-actions button:hover{border-color:var(--signal)}
 .compare-line{font-family:var(--mono);font-size:15px;color:var(--signal);margin:0 0 12px}
 .weight-chart{margin:6px 0 18px}
-.weight-chart .dim-row{padding:10px 0}
+/* Five-dimension weight pie (2026-12-17): donut slices are the weights
+   30/25/20/15/10; legend carries names so small screens never squeeze. */
+.seg-crawl{background:#9dff57}.seg-content{background:#4dd0a6}
+.seg-performance{background:#ffc24d}.seg-structured{background:#6ab8ff}
+.seg-ai{background:#c792ea}
+.stroke-crawl{stroke:#9dff57}.stroke-content{stroke:#4dd0a6}
+.stroke-performance{stroke:#ffc24d}.stroke-structured{stroke:#6ab8ff}
+.stroke-ai{stroke:#c792ea}
+.weight-pie-wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.weight-pie{width:200px;height:200px;flex:none;transform:rotate(0deg)}
+.pie-seg{fill:none;stroke-width:26}
+.pie-pct{fill:#0c0f0d;font-family:var(--mono);font-size:11px;font-weight:800;text-anchor:middle;dominant-baseline:middle}
+.pie-center-num{fill:var(--ink);font-family:var(--mono);font-size:30px;font-weight:800;text-anchor:middle}
+.pie-center-label{fill:var(--muted);font-size:11px;text-anchor:middle}
+.weight-legend{list-style:none;margin:0;padding:0;display:grid;gap:10px;flex:1;min-width:220px}
+.weight-legend li{display:flex;align-items:center;gap:10px;font-size:15px;min-height:24px}
+.weight-legend strong{margin-left:auto;font-family:var(--mono)}
+.weight-legend .swatch,.dim-name .swatch{width:14px;height:14px;flex:none;display:inline-block}
+.dim-name .swatch{margin-right:8px;vertical-align:-1px}
+.dim-weight{color:var(--muted);font-size:14px;font-weight:400;margin-left:8px;white-space:nowrap}
+.dim-lost{color:var(--warn);font-size:14px;font-weight:400;margin-left:8px;white-space:nowrap}
+.result-pie-wrap{margin:4px 0 10px}
+.contrib-note{color:var(--muted);font-size:14px;margin:10px 0 0;max-width:38em}
+@media (max-width:480px){.weight-pie{width:180px;height:180px}.weight-pie-wrap{gap:16px}}
 .progress-steps[hidden]{display:none}
 
 /* Crawl sample + passive security (2026-12-17). Mode switch is a
