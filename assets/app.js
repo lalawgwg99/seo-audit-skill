@@ -12,9 +12,9 @@ const I18N = {
     allPass: "Nothing to fix in this check set. Keep publishing.",
     recTitle: "Tools that help with the gaps above",
     disclosure: "Affiliate disclosure: links below may earn us a commission at no extra cost to you. Scores are never adjusted for commission.",
-    allChecks: "All checks", ctaTitle: "Want the full-site version?",
-    ctaBody: "The sample above covers 20 pages. A deep audit crawls every page, compares competitors, and hands you a fix plan you can give to a developer. Tell us your site and we will reply with scope and price.",
-    ctaBtn: "Request a deep audit", howTitle: "How the score works",
+    allChecks: "All checks", ctaTitle: "Want every page checked?",
+    ctaBody: "The web sample covers 20 pages. The free local CLI crawls every page: node bin/seo-audit.mjs <url> --crawl. It is open source on GitHub.",
+    ctaBtn: "Get the free CLI on GitHub", howTitle: "How the score works",
     howBody: "SEO: 26 scored checks (+2 info-only) in five dimensions — crawlable & indexable 30, page structure & content 25, performance & mobile 20, structured data & trust 15, AI search & social readiness 10 — plus fatal-error hard caps (HTTP 4xx/5xx or noindex caps at 30, robots blocking Googlebot at 35, no HTTPS at 50; a WAF block — 401/403/429 — returns no score). Pass earns full points, warn half, fail zero. Anything we cannot verify on the fetch path is excluded and labelled, never silently scored. The same engine runs in the open-source CLI and agent skill on GitHub.",
     footer: "Open source (MIT). Scores are a diagnostic, not a ranking guarantee.",
     missTitle: "What site owners usually miss",
@@ -69,6 +69,11 @@ const I18N = {
     crawlAvg: (avg, audited, total) => `Average of ${audited} sampled pages (of ${total} discovered)`,
     affectedPages: (n) => `affects ${n} page(s)`,
     errCrawl: "Whole-site sampling needs the audit backend, which did not respond. Try again, or run the local CLI with --crawl.",
+    unlockTitle: "Share with a friend to unlock the deep check, free",
+    unlockBody: "Deep check = 20-page whole-site sample + passive security hygiene. Tap share (or copy the link) and it unlocks on this device for good. No sign-up, nothing to verify — we take your word for it.",
+    unlockShare: "Share and unlock", unlocked: "Deep check unlocked ✓",
+    securityLocked: "Share with a friend to unlock the security check, free — it stays unlocked on this device.",
+    shareText: "Free website health check: paste a URL, see your SEO score and what to fix first.",
   },
   zh: {
     kicker: "免費網站全站健檢", h1: "先改哪裡最有用？",
@@ -79,9 +84,9 @@ const I18N = {
     allPass: "這組檢查沒有要修的，繼續發內容吧。",
     recTitle: "能補上上面缺口的工具",
     disclosure: "分潤揭露：以下連結可能讓我們取得佣金，你的價格不變。分數絕不因佣金調整。",
-    allChecks: "全部檢查", ctaTitle: "想要全站深度版？",
-    ctaBody: "上面的抽樣看 20 頁。深度審查會爬完整個網站每一頁、對照競品，給你一份能直接交給工程師的修復計畫。把你的網站寄給我們，我們回覆範圍與報價。",
-    ctaBtn: "申請深度審查", howTitle: "分數怎麼算",
+    allChecks: "全部檢查", ctaTitle: "想每一頁都檢測？",
+    ctaBody: "網頁抽樣看 20 頁。免費的本機 CLI 可以爬每一頁：node bin/seo-audit.mjs <網址> --crawl，開源在 GitHub。",
+    ctaBtn: "到 GitHub 拿免費 CLI", howTitle: "分數怎麼算",
     howBody: "SEO：26 項計分檢查（另 2 項僅供參考）分五個維度——可抓取與可索引 30、頁面結構與內容 25、效能與行動體驗 20、結構化資料與信任 15、AI 搜尋與社群就緒 10——另有致命錯誤封頂（HTTP 4xx/5xx 或 noindex 封頂 30、robots 擋 Googlebot 封頂 35、無 HTTPS 封頂 50；被 WAF 擋下——401/403/429——則不給分）。通過拿滿分、警告拿一半、失敗零分。抓取路徑無法驗證的項目會排除計分並標示，絕不偷偷給分。同一個引擎也跑在 GitHub 上的開源 CLI 與 agent skill。",
     footer: "開源（MIT）。分數是診斷，不是排名保證。",
     missTitle: "網站主最常漏掉的東西",
@@ -136,6 +141,11 @@ const I18N = {
     crawlAvg: (avg, audited, total) => `${audited} 頁抽樣平均（共發現 ${total} 頁）`,
     affectedPages: (n) => `影響 ${n} 頁`,
     errCrawl: "全站抽樣需要檢測後端，後端沒有回應。稍後再試，或用本機 CLI 的 --crawl。",
+    unlockTitle: "分享給朋友，免費解鎖深度檢測",
+    unlockBody: "深度檢測＝全站抽樣 20 頁＋被動安全衛生檢查。點分享（或複製連結）就解鎖，這台裝置之後一直可用。不用註冊、不用驗證——你說有分享，我們就信。",
+    unlockShare: "分享並解鎖", unlocked: "深度檢測已解鎖 ✓",
+    securityLocked: "分享給朋友，免費解鎖安全檢查——解鎖後這台裝置一直可用。",
+    shareText: "免費網站健檢：貼上網址，馬上看 SEO 分數和先改哪裡最有用。",
   },
 };
 
@@ -157,6 +167,41 @@ function applyLang() {
   else if (lastReport) render(lastReport);
 }
 
+// Deep check (whole-site sample + security layer) unlocks by sharing.
+// Honest intent-based unlock: sharing cannot be verified, so tapping
+// share / copying the link unlocks it — no fake verification. Stored
+// in this browser only, permanent on this device.
+const UNLOCK_KEY = "site-health:deep-unlock";
+const isUnlocked = () => { try { return !!localStorage.getItem(UNLOCK_KEY); } catch { return false; } };
+async function shareAndUnlock() {
+  const shareData = {
+    title: "Site Health Check",
+    text: I18N[lang].shareText,
+    url: "https://seo-audit-skill.pages.dev/",
+  };
+  try {
+    if (navigator.share) await navigator.share(shareData);
+    else await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
+  } catch (err) {
+    if (err?.name === "AbortError") return false; // user cancelled the share sheet
+    try { await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`); } catch { /* still unlock: intent shown */ }
+  }
+  try { localStorage.setItem(UNLOCK_KEY, String(Date.now())); } catch { /* private mode */ }
+  $("unlock-panel").hidden = true;
+  $("status").textContent = I18N[lang].unlocked;
+  // Analytics marker for the 30-day judgement (no personal data).
+  try { history.pushState(null, "", "#deep-unlock"); } catch { /* file:// etc. */ }
+  if (lastReport) render(lastReport); // reveal the security layer in place
+  return true;
+}
+$("unlock-share-btn").addEventListener("click", async () => {
+  if (await shareAndUnlock()) {
+    setMode("crawl");
+    if ($("url-input").value.trim()) $("audit-form").requestSubmit();
+    else $("url-input").focus();
+  }
+});
+
 function setMode(mode) {
   auditMode = mode;
   for (const [id, active] of [["mode-single", mode === "single"], ["mode-crawl", mode === "crawl"]]) {
@@ -165,7 +210,11 @@ function setMode(mode) {
   }
 }
 $("mode-single").addEventListener("click", () => setMode("single"));
-$("mode-crawl").addEventListener("click", () => setMode("crawl"));
+$("mode-crawl").addEventListener("click", () => {
+  if (isUnlocked()) { setMode("crawl"); return; }
+  $("unlock-panel").hidden = false;
+  $("unlock-panel").scrollIntoView({ behavior: "smooth", block: "center" });
+});
 
 $("lang-toggle").addEventListener("click", () => {
   lang = lang === "zh" ? "en" : "zh";
@@ -316,9 +365,12 @@ function render(report) {
     </div>`;
   $("summary-chart").innerHTML =
     barRow(I18N[lang].chartDesign, report.design?.score, "fill-design") +
-    barRow(I18N[lang].chartSecurity, report.security?.score, "fill-security") +
+    barRow(I18N[lang].chartSecurity, isUnlocked() ? report.security?.score : null, "fill-security") +
     barRow(I18N[lang].chartTraffic, report.trafficReadiness?.score, "fill-traffic");
-  $("security-checks").innerHTML = (report.security?.checks || []).map((c) => `<div class="check-row">
+  $("security-checks").innerHTML = !isUnlocked()
+    ? `<p class="fix-body">${I18N[lang].securityLocked}</p>
+       <p><button type="button" id="security-unlock-btn" class="unlock-inline-btn">${I18N[lang].unlockShare}</button></p>`
+    : (report.security?.checks || []).map((c) => `<div class="check-row">
       <span class="st-${c.status}">${icon[c.status] || "i"}</span>
       <span>${esc(c.title[lang])}</span>
       <span class="evidence">${esc(evText(c))}</span>
@@ -418,7 +470,8 @@ function render(report) {
     </div>`;
   }).join("");
 
-  $("cta-mail").href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Deep SEO audit request")}&body=${encodeURIComponent(report.finalUrl + "\nScore: " + report.score + "/100\n")}`;
+  $("security-unlock-btn")?.addEventListener("click", () => shareAndUnlock());
+  $("cta-mail").href = "https://github.com/lalawgwg99/seo-audit-skill";
 }
 
 function renderCrawl(r) {
@@ -646,8 +699,12 @@ $("audit-form").addEventListener("submit", async (e) => {
 applyLang();
 const presetParams = new URLSearchParams(location.search);
 const preset = presetParams.get("url");
-if (presetParams.get("crawl")) setMode("crawl");
 if (preset) {
   $("url-input").value = preset;
-  $("audit-form").requestSubmit();
+  if (presetParams.get("crawl") && !isUnlocked()) {
+    $("unlock-panel").hidden = false; // deep link: share first, then it runs
+  } else {
+    if (presetParams.get("crawl")) setMode("crawl");
+    $("audit-form").requestSubmit();
+  }
 }

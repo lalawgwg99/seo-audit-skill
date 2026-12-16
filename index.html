@@ -15,7 +15,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"Site Health Check","applicationCategory":"BusinessApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free website health check: SEO score, design signals, site type, monetization gate and prioritised fixes with evidence."}
+{"@context":"https://schema.org","@type":"WebApplication","name":"Site Health Check","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Free website health check: SEO score, design signals, site type, monetization gate and prioritised fixes with evidence."}
 </script>
 </head>
 <body>
@@ -46,6 +46,11 @@
           <button id="run-btn" type="submit" data-i18n="run">Run audit</button>
         </div>
       </form>
+      <div id="unlock-panel" class="unlock-panel" hidden>
+        <p class="unlock-title" data-i18n="unlockTitle">Share with a friend to unlock the deep check, free</p>
+        <p class="unlock-body" data-i18n="unlockBody">Deep check = 20-page whole-site sample + passive security hygiene. Tap share (or copy the link) and it unlocks on this device for good. No sign-up, nothing to verify — we take your word for it.</p>
+        <button id="unlock-share-btn" type="button" data-i18n="unlockShare">Share and unlock</button>
+      </div>
       <p class="example-row"><button id="example-btn" type="button" data-i18n="exampleBtn">No site handy? See an example report (example.com)</button></p>
       <ol id="progress-steps" class="progress-steps" hidden>
         <li data-step="fetch"><span data-i18n="stepFetch">Fetching the page</span></li>
@@ -157,9 +162,9 @@
    </div>
 
     <div class="cta">
-      <h2 data-i18n="ctaTitle">Want the full-site version?</h2>
-      <p data-i18n="ctaBody">This page checks one URL. A deep audit crawls the whole site, compares competitors, and hands you a fix plan you can give to a developer. Tell us your site and we will reply with scope and price.</p>
-      <a class="cta-link" id="cta-mail" href="mailto:mumu9988@muse.ai?subject=Deep%20SEO%20audit%20request" data-i18n="ctaBtn">Request a deep audit</a>
+      <h2 data-i18n="ctaTitle">Want every page checked?</h2>
+      <p data-i18n="ctaBody">The web sample covers 20 pages. The free local CLI crawls every page: node bin/seo-audit.mjs &lt;url&gt; --crawl. It is open source on GitHub.</p>
+      <a class="cta-link" id="cta-mail" href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener" data-i18n="ctaBtn">Get the free CLI on GitHub</a>
     </div>
   </section>
 

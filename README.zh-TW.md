@@ -80,7 +80,8 @@ node bin/seo-audit.mjs https://example.com --crawl --max-pages 50 --md --zh
   robots.txt、各區塊分散挑），本機 CLI `--crawl` 真爬全站（預設
   上限 500 頁）。報告給平均／最低分、最差頁面、最常見問題與
   影響頁數、全站合併去重的施工單。網頁抽樣明標抽樣，不假裝
-  每一頁都查了。
+  每一頁都查了。網頁版深度檢測（抽樣＋安全）免費，分享工具
+  連結即解鎖（意圖解鎖、存瀏覽器），基本單頁檢測不用解鎖。
 - **被動安全衛生分**——安全標頭（CSP、HSTS、防嵌入、nosniff、
   Referrer／Permissions-Policy）、HTTPS 跳轉、混合內容、表單
   傳送、Cookie 旗標、版本洩漏、已知漏洞 JS 函式庫版本、目錄

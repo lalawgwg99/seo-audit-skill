@@ -195,3 +195,16 @@ test("security: boundary copy is explicit and bilingual in UI + docs", () => {
   assert.match(read("assets/app.js"), /mode-crawl/);
   assert.match(read("assets/app.js"), /crawl=20|&crawl=/);
 });
+
+test("unlock: share-to-unlock deep check, honest intent, no price words in UI", () => {
+  const app = read("assets/app.js");
+  const html = read("index.html");
+  assert.match(app, /site-health:deep-unlock/);
+  assert.match(app, /navigator\.share/);
+  assert.match(app, /#deep-unlock/);
+  assert.match(app, /unlockTitle: "分享給朋友，免費解鎖深度檢測"/);
+  assert.match(html, /unlock-panel/);
+  for (const src of [app, html]) {
+    assert.doesNotMatch(src, /NT\$|付費|收費|報價|price/i);
+  }
+});

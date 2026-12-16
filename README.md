@@ -88,7 +88,9 @@ Beyond the SEO score, every report now includes:
   the CLI `--crawl` walks the whole site (default max 500 pages).
   Reports give the average/min score, worst pages, most common issues
   with affected-page counts, and one deduped fix plan. The web sample
-  is labelled as a sample, never sold as every page.
+  is labelled as a sample, never sold as every page. On the web
+  checker the deep layer (sample + security) is free and unlocks by
+  sharing the tool link (intent-based, stored in the browser).
 - **Passive security hygiene score** — security headers (CSP, HSTS,
   frame protection, nosniff, Referrer/Permissions-Policy), HTTPS
   redirect, mixed content, form transport, cookie flags, version

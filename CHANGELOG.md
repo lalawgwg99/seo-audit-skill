@@ -22,6 +22,10 @@ All notable changes to this project. Format follows
   Exposed sensitive files are P0 and cap the security score. Explicit
   boundary everywhere: passive hygiene check, not a penetration test.
 - HSTS header on the checker site itself.
+- Deep check (whole-site sample + security layer) is free and unlocks
+  by sharing the tool link — honest intent-based unlock stored in the
+  visitor's browser, no sign-up and no price anywhere in the UI.
+  Basic single-page check needs no unlock.
 
 ## [1.2.0] - 2026-12-16
 

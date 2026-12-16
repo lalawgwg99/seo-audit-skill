@@ -183,3 +183,8 @@ footer a{color:var(--muted);display:inline-flex;align-items:center;min-height:44
 #crawl-result{margin:56px 0 0}
 .crawl-page-link{background:none;border:none;color:var(--signal);font:inherit;font-size:14px;cursor:pointer;text-align:left;padding:0;word-break:break-all;min-height:44px}
 .affected{font-family:var(--mono);font-size:14px;color:var(--warn)}
+.unlock-panel{margin:18px 0 0;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.unlock-title{font-size:19px;font-weight:800;margin:0 0 6px}
+.unlock-body{color:var(--muted);margin:0 0 14px;max-width:38em}
+#unlock-share-btn,.unlock-inline-btn{background:var(--signal);color:#0c0f0d;border:1px solid var(--signal);font-weight:800;min-height:52px;padding:0 22px;font-size:16px;cursor:pointer}
+.unlock-panel[hidden]{display:none}
