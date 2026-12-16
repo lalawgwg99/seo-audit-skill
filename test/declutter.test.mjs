@@ -13,7 +13,7 @@ const at = (needle) => {
 
 test("declutter: input first, mode switch below the form", () => {
   assert.ok(at('id="url-input"') < at('class="mode-switch"'));
-  assert.match(css, /\.hero-copy \.lede\{display:none\}/);
+  assert.match(css, /:has\(\.cat-nav\) \.lede\{display:none\}/);
   assert.match(css, /\.cat-nav\{flex-wrap:nowrap/);
 });
 
@@ -29,7 +29,7 @@ test("declutter: matrix and diff folded by default, still reachable", () => {
 
 test("declutter: developer features in one fold, none removed", () => {
   const dev = html.slice(at('class="fold-block dev-zone"'));
-  for (const needle of ['id="badge-btn"', 'href="api.html"', "Webhook, MCP, GitHub Actions",
+  for (const needle of ['id="badge-btn"', 'href="api"', "Webhook, MCP, GitHub Actions",
     "templates/github-actions", "bin/mcp-server.mjs"]) {
     assert.ok(dev.includes(needle), `dev zone missing ${needle}`);
   }

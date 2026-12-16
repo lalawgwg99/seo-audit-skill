@@ -11,7 +11,7 @@
 ## Pages
 
 - [Health check tool](https://seo-audit-skill.pages.dev/): run an audit in the browser.
-- [Privacy](https://seo-audit-skill.pages.dev/privacy.html): what is collected (public page fetch, anonymous pageviews, nothing stored).
+- [Privacy](https://seo-audit-skill.pages.dev/privacy): what is collected (public page fetch, anonymous pageviews, nothing stored).
 
 ## API
 

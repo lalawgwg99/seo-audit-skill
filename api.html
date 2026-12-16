@@ -4,8 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>公開 API — 網站全站健檢</title>
-<meta name="description" content="網站健檢公開 API：參數、回應格式、限流與範例。">
-<link rel="canonical" href="https://seo-audit-skill.pages.dev/api.html">
+<meta name="description" content="網站全站健檢公開 API 文件：單頁、全站抽樣、雙站 PK、倉庫與信件檢測的參數、回應格式、限流規則與可直接複製的範例。">
+<link rel="canonical" href="https://seo-audit-skill.pages.dev/api">
+<meta property="og:title" content="公開 API — 網站全站健檢">
+<meta property="og:description" content="用你自己的程式呼叫健檢：單頁、全站抽樣、雙站 PK、倉庫與信件檢測，參數與範例都在這頁。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://seo-audit-skill.pages.dev/api">
+<meta property="og:image" content="https://seo-audit-skill.pages.dev/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","name":"公開 API — 網站全站健檢","url":"https://seo-audit-skill.pages.dev/api"}
+</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -19,6 +28,7 @@
     <p class="kicker">PUBLIC API</p>
     <h1>公開 API：用你自己的程式呼叫健檢</h1>
     <p class="lede">同一個端點，五種檢測。回應都是 JSON，錯誤帶 <code>code</code> 讓你顯示白話訊息。</p>
+    <p><a class="cta-link" href="./">開始免費健檢</a></p>
   </div></section>
 
   <h2>端點</h2>
@@ -57,7 +67,7 @@ curl "https://seo-audit-skill.pages.dev/api/audit?email=example.com"</code></pre
   <p>大量或定期檢測請用本機 CLI／MCP server／GitHub Actions 範本，不要打爆公開端點。</p>
 </main>
 <footer>
-  <p><a href="./">回健檢首頁</a> · <a href="https://github.com/lalawgwg99/seo-audit-skill">GitHub</a></p>
+  <p><a href="./">回健檢首頁</a> · <a href="privacy">隱私</a> · <a href="api">公開 API</a> · <a href="https://github.com/lalawgwg99/seo-audit-skill">GitHub</a></p>
 </footer>
 </body>
 </html>
