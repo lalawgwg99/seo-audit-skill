@@ -1173,13 +1173,14 @@ const checkRows = (checks) => checks.map((c) => `<div class="check-row">
   </div>${c.status !== "pass" && c.consequence
     ? `<p class="fix-body">${lang === "zh" ? "不修會怎樣" : "If not fixed"}: ${esc(c.consequence[lang])}</p>` : ""}`).join("");
 
+const hostOf = (u) => { try { return new URL(u).hostname; } catch { return u; } };
 function renderPk(r) {
   const row = (label, a, b, winner) => `<tr><td>${esc(label)}</td>
     <td class="${winner === "a" ? "win" : ""}">${a ?? "—"}</td>
     <td class="${winner === "b" ? "win" : ""}">${b ?? "—"}</td></tr>`;
   extraSection(`<p class="result-mode"><span class="mode-tag">${lang === "zh" ? "雙站 PK" : "Two-site PK"}</span></p>
     <h2>${esc(r.verdict[lang])}</h2>
-    <table class="pk-table"><tr><th></th><th>A · ${esc(r.a.url)}</th><th>B · ${esc(r.b.url)}</th></tr>
+    <table class="pk-table"><tr><th></th><th>A · ${esc(hostOf(r.a.url))}</th><th>B · ${esc(hostOf(r.b.url))}</th></tr>
     ${r.rows.map((x) => row(x.label[lang], x.a, x.b, x.winner)).join("")}
     ${row(lang === "zh" ? "三科合計" : "Total", r.a.total, r.b.total, r.winner)}</table>
     ${r.catchUp ? `<p class="fix-body">${lang === "zh" ? "落後那站先補這件" : "Catch-up fix for the trailing site"}: <strong>${esc(r.catchUp.title[lang])}</strong>${r.catchUp.consequence ? ` — ${esc(r.catchUp.consequence[lang])}` : ""}</p>` : ""}

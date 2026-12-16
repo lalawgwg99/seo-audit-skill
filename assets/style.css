@@ -320,3 +320,10 @@ body.has-result .mode-switch{margin-bottom:12px}
 .pk-table{width:100%;border-collapse:collapse;margin:16px 0}
 .pk-table th,.pk-table td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:17px}
 .pk-table .win{color:var(--signal);font-weight:800}
+.input-row[hidden]{display:none}
+.input-row input{flex:1;min-width:0;background:transparent;border:0;color:var(--ink);font-family:var(--mono);font-size:16px;padding:0 14px;min-height:56px;outline:none}
+.input-row input::placeholder{color:var(--unknown)}
+.input-row button{background:transparent;border:0;border-left:1px solid var(--line);color:var(--signal);font-weight:800;min-height:56px;padding:0 20px;font-size:16px;cursor:pointer}
+#pk-row{border-top:0}
+.pk-table td:first-child,.pk-table th:first-child{white-space:nowrap;width:5.5em}
+.pk-table th{word-break:break-all}
