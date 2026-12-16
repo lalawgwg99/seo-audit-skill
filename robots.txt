@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://lalawgwg99.github.io/seo-audit-skill/sitemap.xml
+Sitemap: https://seo-audit-skill.pages.dev/sitemap.xml

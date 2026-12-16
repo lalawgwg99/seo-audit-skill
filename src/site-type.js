@@ -16,13 +16,17 @@ const TYPE_LABELS = {
   content: { en: "Content / article site", zh: "內容／文章網站" },
   commerce: { en: "Commerce / product site", zh: "電商／商品網站" },
   divination: { en: "Divination / fortune site", zh: "占卜／運勢網站" },
+  travel: { en: "Travel site", zh: "旅遊網站" },
   other: { en: "Other / unclear", zh: "其他／看不出來" },
 };
 
 // Keyword sets per type. Chinese terms match as substrings; English terms
 // match on word boundaries so "price" does not fire inside other words.
 const KEYWORDS = {
-  tool: ["計算", "試算", "換算", "試算表", "calculator", "calculate", "converter", "計算機"],
+  tool: [
+    "計算", "試算", "換算", "試算表", "calculator", "calculate", "converter", "計算機",
+    "檢測", "審查", "健檢", "評分", "checker", "audit", "score", "generator", "產生器",
+  ],
   content: ["文章", "專欄", "部落格", "blog", "article", "專題報導", "閱讀更多", "read more"],
   commerce: [
     "價格", "型號", "冷氣", "冰箱", "洗衣機", "電視", "加入購物車", "立即購買",
@@ -32,6 +36,20 @@ const KEYWORDS = {
     "塔羅", "占卜", "卦", "運勢", "命書", "紫微", "星座", "抽牌", "牌面", "牌陣", "tarot",
     "horoscope", "astrology", "fortune",
   ],
+  // Travel: decision words (booking/flights/hotels) weigh the same as
+  // other types; country/city names are weaker context and live in
+  // WEAK_KEYWORDS below so a calculator that merely mentions Japan
+  // does not flip to travel.
+  travel: [
+    "旅遊", "旅行", "旅期", "自由行", "機票", "訂房", "飯店", "住宿", "行程",
+    "景點", "廉航", "航班", "esim", "travel", "hotel", "hotels", "flight",
+    "flights", "itinerary", "airfare", "booking",
+  ],
+};
+
+// Weak context keywords: body-only, half weight, never title/h1 weight.
+const WEAK_KEYWORDS = {
+  travel: ["日本", "韓國", "東京", "大阪", "京都", "首爾", "沖繩", "北海道", "japan", "korea", "tokyo", "seoul"],
 };
 
 // URL path hints, weaker than title/h1 but stronger than body text.
@@ -40,6 +58,7 @@ const URL_HINTS = {
   content: ["blog", "article", "post", "news"],
   commerce: ["product", "shop", "store", "item"],
   divination: ["tarot", "horoscope", "astrology", "fortune", "divination"],
+  travel: ["travel", "hotel", "flight", "trip", "tour", "esim"],
 };
 
 function stripTags(html) {
@@ -97,8 +116,8 @@ export function classifySite(html, url = "") {
   const bodyLower = bodyText.toLowerCase();
   const urlLower = String(url || "").toLowerCase();
 
-  const scores = { tool: 0, content: 0, commerce: 0, divination: 0 };
-  const evidence = { tool: [], content: [], commerce: [], divination: [] };
+  const scores = Object.fromEntries(Object.keys(KEYWORDS).map((k) => [k, 0]));
+  const evidence = Object.fromEntries(Object.keys(KEYWORDS).map((k) => [k, []]));
 
   for (const [type, keywords] of Object.entries(KEYWORDS)) {
     for (const kw of keywords) {
@@ -120,6 +139,15 @@ export function classifySite(html, url = "") {
     }
   }
 
+  for (const [type, keywords] of Object.entries(WEAK_KEYWORDS)) {
+    for (const kw of keywords) {
+      if (keywordHit(bodyLower, kw)) {
+        scores[type] += 0.5;
+        evidence[type].push(kw);
+      }
+    }
+  }
+
   // Structural signal: a form you fill in and submit smells like a tool.
   const inputCount = (raw.match(/<input\b/gi) || []).length
     + (raw.match(/<select\b/gi) || []).length;
@@ -127,6 +155,20 @@ export function classifySite(html, url = "") {
   if (inputCount >= 1 && hasButton) {
     scores.tool += 3;
     evidence.tool.push(`form: ${inputCount} input(s) + button`);
+    // Input + action button + tool vocabulary (檢測/audit/checker…) is a
+    // working tool even when the page also carries long explanatory
+    // paragraphs; that combination must outrank the article signal.
+    const toolWord = KEYWORDS.tool.find((kw) => keywordHit(headZone, kw) || keywordHit(bodyLower, kw));
+    const urlInput = /<input[^>]+type\s*=\s*["']?(url|search)/i.test(raw)
+      || /<input[^>]+placeholder\s*=\s*["'][^"']*(url|網址|https?:)/i.test(raw);
+    if (toolWord) {
+      scores.tool += 3;
+      evidence.tool.push(`input + button + tool keyword: ${toolWord}`);
+    }
+    if (urlInput) {
+      scores.tool += 2;
+      evidence.tool.push("url/search input");
+    }
   }
 
   // Structural signal: several long paragraphs smell like articles.
@@ -174,41 +216,85 @@ export function classifySite(html, url = "") {
   };
 }
 
-// detectTracking(html) — what measurement / monetization plumbing is
-// already on the page. Pure pattern matching on the static HTML; tags
-// injected later by a tag manager will not be seen (GTM itself will).
+// detectTracking(html, scriptTexts) — what measurement / monetization
+// plumbing is already on this page. Scans the page HTML plus same-origin
+// script files the caller fetched (many sites inject GA4 from their own
+// JS bundle, so HTML-only scanning false-negatives). Cross-origin script
+// tags are matched by known loader domains only; their contents are
+// never fetched. Scope is this single page: "not detected here" never
+// means "not anywhere on the site".
 const AFFILIATE_HREF = /(shopee\.|momoshop\.|amazon\.[^"'\s]*[?&]tag=|linkprice|ichannels|affiliate|[?&](aff_id|affiliate_id|ref_id|partner_id)=)/i;
 
-export function detectTracking(html) {
+export function detectTracking(html, scriptTexts = []) {
   const raw = String(html || "");
   const text = stripTags(raw);
   const evidence = [];
 
-  const ga4Match = raw.match(/\bG-[A-Z0-9]{6,}\b/);
-  const ga4 = Boolean(ga4Match) || /googletagmanager\.com\/gtag/i.test(raw);
-  if (ga4Match) evidence.push(`GA4: ${ga4Match[0]}`);
-  else if (ga4) evidence.push("GA4: gtag.js loader");
+  // Sources in scan order: page HTML first, then same-origin JS files.
+  const sources = [{ label: "page HTML", labelZh: "頁面 HTML", text: raw }];
+  for (const s of Array.isArray(scriptTexts) ? scriptTexts : []) {
+    if (typeof s === "string" && s) sources.push({ label: "same-origin JS file", labelZh: "同源 JS 檔", text: s });
+    else if (s && typeof s.text === "string" && s.text) {
+      const name = s.url ? String(s.url).replace(/^https?:\/\/[^/]+/i, "") || s.url : "same-origin JS file";
+      sources.push({ label: name, labelZh: name, text: s.text });
+    }
+  }
+  const findInSources = (re) => {
+    for (const src of sources) {
+      const m = src.text.match(re);
+      if (m) return { match: m[0], source: src };
+    }
+    return null;
+  };
+  const srcNote = (src) => ` (found in ${src.label}／來源：${src.labelZh})`;
 
-  const gtmMatch = raw.match(/\bGTM-[A-Z0-9]{4,}\b/);
-  const gtm = Boolean(gtmMatch);
-  if (gtm) evidence.push(`GTM: ${gtmMatch[0]}`);
+  const ga4Id = findInSources(/\bG-[A-Z0-9]{6,}\b/);
+  const ga4Loader = ga4Id ? null : findInSources(/googletagmanager\.com\/gtag/i);
+  const ga4 = Boolean(ga4Id || ga4Loader);
+  if (ga4Id) evidence.push(`GA4: ${ga4Id.match}${srcNote(ga4Id.source)}`);
+  else if (ga4Loader) evidence.push(`GA4: gtag.js loader${srcNote(ga4Loader.source)}`);
 
-  const adsenseMatch = raw.match(/ca-pub-\d+/);
-  const adsense = Boolean(adsenseMatch);
-  if (adsense) evidence.push(`AdSense: ${adsenseMatch[0]}`);
+  const gtmId = findInSources(/\bGTM-[A-Z0-9]{4,}\b/);
+  const gtmLoader = gtmId ? null : findInSources(/googletagmanager\.com\/gtm\.js/i);
+  const gtm = Boolean(gtmId || gtmLoader);
+  if (gtmId) evidence.push(`GTM: ${gtmId.match}${srcNote(gtmId.source)}`);
+  else if (gtmLoader) evidence.push(`GTM: gtm.js loader${srcNote(gtmLoader.source)}`);
+
+  // Cloudflare Web Analytics beacon (privacy-friendly pageview counter).
+  const cfBeacon = findInSources(/cloudflareinsights\.com\/beacon|data-cf-beacon/i);
+  const cloudflareAnalytics = Boolean(cfBeacon);
+  if (cfBeacon) evidence.push(`Cloudflare Web Analytics beacon${srcNote(cfBeacon.source)}`);
+
+  const adsenseId = findInSources(/ca-pub-\d+/);
+  const adsenseLoader = adsenseId ? null
+    : findInSources(/pagead2\.googlesyndication\.com|googlesyndication\.com\/pagead/i);
+  const adsense = Boolean(adsenseId || adsenseLoader);
+  if (adsenseId) evidence.push(`AdSense: ${adsenseId.match}${srcNote(adsenseId.source)}`);
+  else if (adsenseLoader) evidence.push(`AdSense: loader script${srcNote(adsenseLoader.source)}`);
 
   const hrefs = [...raw.matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]);
   const affiliateLinks = hrefs.filter((h) => AFFILIATE_HREF.test(h)).length;
-  if (affiliateLinks > 0) evidence.push(`${affiliateLinks} affiliate link(s)`);
+  if (affiliateLinks > 0) {
+    evidence.push(`${affiliateLinks} affiliate link(s) on this page（本頁有 ${affiliateLinks} 條分潤連結）`);
+  } else {
+    evidence.push("affiliate links: none detected on this page (other pages may have them)（本頁未偵測到分潤連結，其他頁可能有）");
+  }
 
   const hasDisclosure = /(分潤|佣金|廣告揭露|贊助揭露|affiliate disclosure|disclosure)/i.test(text);
-  if (hasDisclosure) evidence.push("affiliate/ads disclosure text found");
+  if (hasDisclosure) evidence.push("affiliate/ads disclosure text found on this page（本頁有分潤／廣告揭露文字）");
 
   const hasPrivacy = hrefs.some((h) => /privacy/i.test(h))
     || /(隱私權|隱私政策|privacy policy)/i.test(text);
-  if (hasPrivacy) evidence.push("privacy policy link/text found");
+  if (hasPrivacy) evidence.push("privacy policy link/text found on this page（本頁有隱私權政策連結或文字）");
 
-  return { ga4, gtm, adsense, affiliateLinks, hasDisclosure, hasPrivacy, evidence };
+  return {
+    ga4, gtm, adsense, cloudflareAnalytics, affiliateLinks, hasDisclosure, hasPrivacy, evidence,
+    scriptsScanned: sources.length - 1,
+    scopeNote: {
+      en: "Tracking and affiliate detection cover this single page (its HTML plus same-origin JS files it loads). Not detected here does not mean absent from the whole site.",
+      zh: "追蹤碼與分潤連結只偵測這一頁（頁面 HTML 加它載入的同源 JS 檔）。本頁沒偵測到，不代表全站沒有。",
+    },
+  };
 }
 
 // trafficReadiness(report, tracking) — can this site receive search /
@@ -224,7 +310,7 @@ export function trafficReadiness(report, tracking) {
   const groupStatus = (ids) => {
     const missing = ids.filter((id) => !byId.has(id) || byId.get(id).status === "unknown");
     if (missing.length === ids.length) {
-      return { status: "warn", note: `not checked: ${ids.join(", ")}（未檢測：${ids.join("、")}）` };
+      return { status: "warn", note: { en: `not checked: ${ids.join(", ")}`, zh: `未檢測：${ids.join("、")}` } };
     }
     const statuses = ids.filter((id) => byId.has(id)).map((id) => byId.get(id).status);
     const status = statuses.includes("fail") ? "fail"
@@ -234,23 +320,35 @@ export function trafficReadiness(report, tracking) {
       .filter((id) => byId.has(id))
       .map((id) => `${id}: ${byId.get(id).status}`)
       .join(", ");
-    return { status, note: missing.length ? `${detail}; not checked: ${missing.join(", ")}` : detail };
+    return { status, note: missing.length
+      ? { en: `${detail}; not checked: ${missing.join(", ")}`, zh: `${detail}；未檢測：${missing.join("、")}` }
+      : { en: detail, zh: detail } };
   };
 
   const t = tracking || {};
-  const trackingItem = (t.ga4 || t.gtm)
+  const installed = [t.ga4 && "GA4", t.gtm && "GTM", t.cloudflareAnalytics && "Cloudflare Web Analytics"].filter(Boolean);
+  const trackingItem = installed.length
     ? {
         status: "pass",
-        evidence: `Analytics installed (${[t.ga4 && "GA4", t.gtm && "GTM"].filter(Boolean).join(" + ")}), so you can see where visitors come from.（已裝流量分析，看得到訪客從哪來。）`,
+        evidence: {
+          en: `Analytics installed (${installed.join(" + ")}), so you can see where visitors come from.`,
+          zh: `已裝流量分析（${installed.join(" + ")}），看得到訪客從哪來。`,
+        },
       }
     : t.adsense
       ? {
           status: "warn",
-          evidence: "AdSense is present but no GA4/GTM was found: ads may run, but you cannot see where traffic comes from.（有廣告碼但沒找到流量分析：看不到訪客從哪來。）",
+          evidence: {
+            en: "AdSense is present but no GA4/GTM/Cloudflare analytics was found: ads may run, but you cannot see where traffic comes from.",
+            zh: "有廣告碼但沒找到流量分析：看不到訪客從哪來。",
+          },
         }
       : {
           status: "fail",
-          evidence: "No GA4/GTM found: even if visitors arrive, you cannot measure them.（沒找到流量分析碼：有人來也量不到。）",
+          evidence: {
+            en: "No GA4/GTM/Cloudflare analytics found: even if visitors arrive, you cannot measure them.",
+            zh: "沒找到流量分析碼：有人來也量不到。",
+          },
         };
 
   const sitemap = groupStatus(["sitemap"]);
@@ -262,7 +360,7 @@ export function trafficReadiness(report, tracking) {
     {
       id: "tracking",
       status: trackingItem.status,
-      label: { en: "Traffic measurement (GA4/GTM)", zh: "流量量測（GA4／GTM）" },
+      label: { en: "Traffic measurement (GA4/GTM/Cloudflare)", zh: "流量量測（GA4／GTM／Cloudflare）" },
       evidence: trackingItem.evidence,
     },
     {
@@ -430,6 +528,44 @@ const PATHS = {
       warning: withDisclosure({
         en: "At low traffic, display ads mostly slow the page down; earn readers first.",
         zh: "流量低時展示廣告多半只是拖慢速度，先累積讀者再說。",
+      }),
+    },
+  ],
+  travel: [
+    {
+      id: "travel-booking-tickets",
+      title: { en: "Hotel / ticket / transport affiliate after the decision content", zh: "決策內容後放訂房／票券／交通分潤" },
+      placement: {
+        en: "After the calendar, comparison or conclusion that helps readers pick dates and places, link to booking, ticket and transport options for that exact trip.",
+        zh: "放在幫讀者選日期和地點的月曆、比較或結論之後，連到該趟行程的訂房、票券與交通選項。",
+      },
+      warning: withDisclosure({
+        en: "Show the date each price was checked and remind readers prices change by date and channel; never present one channel as the standard price.",
+        zh: "要寫明價格查詢日期，提醒價格隨日期與通路變動；不要把任一通路當標準價。",
+      }),
+    },
+    {
+      id: "travel-esim-essentials",
+      title: { en: "eSIM and trip-essentials affiliate", zh: "eSIM 與旅途必需品分潤" },
+      placement: {
+        en: "Near departure checklists or destination guides, link to eSIM/data plans and essentials for that destination.",
+        zh: "放在出發清單或目的地指南旁，連到該目的地的 eSIM 上網與必需品。",
+      },
+      warning: withDisclosure({
+        en: "State coverage and activation limits plainly; a cheap plan that does not work at the destination burns trust fast.",
+        zh: "覆蓋範圍與開通限制要講清楚；便宜但到當地不能用的方案最傷信任。",
+      }),
+    },
+    {
+      id: "travel-own-guide",
+      title: { en: "Your own paid trip-timing guide / report", zh: "自有付費旅期指南／報告" },
+      placement: {
+        en: "After the free calendar or index, offer a deeper paid guide (best weeks, fare windows, crowd avoidance) for one destination.",
+        zh: "免費月曆或指數之後，主推單一目的地的深入付費指南（最佳週次、機票窗口、避人潮）。",
+      },
+      warning: withDisclosure({
+        en: "Keep the free tool genuinely useful and date-stamp every estimate; travel prices and holidays change yearly.",
+        zh: "免費工具要真的好用，每個估計都標日期；機票價格與連假每年都會變。",
       }),
     },
   ],

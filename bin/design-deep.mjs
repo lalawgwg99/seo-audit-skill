@@ -204,7 +204,7 @@ try {
   metrics.designScore = designScore(checks);
   writeFileSync(join(outDir, "metrics.json"), JSON.stringify(metrics, null, 2));
   console.log(`\nRendered design score: ${metrics.designScore ?? "n/a"}/100 (style-only items excluded)`);
-  for (const c of checks) console.log(`  ${c.status.padEnd(7)} ${c.title.en} — ${c.evidence}`);
+  for (const c of checks) console.log(`  ${c.status.padEnd(7)} ${c.title.en} — ${typeof c.evidence === "string" ? c.evidence : c.evidence.en}`);
   console.log(`\nWrote ${join(outDir, "metrics.json")} — import it in the web checker to merge with the SEO report.`);
 } catch (err) {
   console.error(`Deep render failed: ${err?.message || err}`);

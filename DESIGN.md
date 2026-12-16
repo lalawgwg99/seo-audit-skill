@@ -62,3 +62,9 @@
   right column. Mobile: single column, verdict after dimensions.
 - Screenshots: evidence/web-1440-health.png, evidence/web-390-health.png
   (plus result states), verified 2026-12-16.
+- Strict self-audit fixes (2026-12-16): evidence/explanation text raised
+  to 14px (labels stay 12px), every tappable element reaches 44px
+  (style-check checkbox hit area is the whole row with a styled box),
+  mobile hero compressed so H1 + URL input + run button share the first
+  390x844 screen. Deep-render re-measure: rendered design score 58 -> 100,
+  small-text share 47.6% -> 5%, touchSmall 12 -> 0, first screen pass.

@@ -60,6 +60,12 @@ const STACK_HINTS = {
   "SvelteKit": "Use <svelte:head> per route and prerender key pages; add static/robots.txt and a sitemap endpoint.",
 };
 
+const evText = (c, l) => {
+  const e = c?.evidence;
+  if (typeof e === "string") return e;
+  return e?.[l] || e?.en || c?.evidenceText || "";
+};
+
 if (asFixPlan) {
   const L2 = lang === "zh" ? "zh" : "en";
   console.log(`# FIX_PLAN — ${report.finalUrl}`);
@@ -71,14 +77,14 @@ if (asFixPlan) {
   console.log(`\n## Fix in this order (P0 -> P1 -> P2)\n`);
   const planItems = [...report.actionPlan.tiers.P0, ...report.actionPlan.tiers.P1, ...report.actionPlan.tiers.P2];
   planItems.forEach((c, i) => {
-    console.log(`${i + 1}. [${c.tier}/${c.source}] ${c.title[L2]} — evidence: ${c.evidence}`);
+    console.log(`${i + 1}. [${c.tier}/${c.source}] ${c.title[L2]} — evidence: ${evText(c, L2)}`);
     console.log(`   Fix: ${c.fix[L2]} (est. ${c.effortHours}h)`);
     console.log(`   Verify: ${c.verify[L2]}`);
   });
   console.log(`\n## Prompt for your AI coding tool\n`);
   console.log("```text");
   console.log(`Fix the issues below on ${report.finalUrl} (stack: ${report.stack}, site type: ${report.siteType.type}). Work in P0 -> P1 -> P2 order, show the diff for each, and do not change visible copy meaning. After fixing, re-run: node bin/seo-audit.mjs ${report.finalUrl} --md`);
-  planItems.slice(0, 15).forEach((c, i) => console.log(`${i + 1}. [${c.tier}] ${c.title.en}: ${c.evidence}. ${c.fix.en} Verify: ${c.verify.en}`));
+  planItems.slice(0, 15).forEach((c, i) => console.log(`${i + 1}. [${c.tier}] ${c.title.en}: ${evText(c, "en")}. ${c.fix.en} Verify: ${c.verify.en}`));
   console.log("```");
   process.exit(0);
 }
@@ -94,6 +100,7 @@ function healthLines(L) {
   const lines = [];
   lines.push(`${L === "zh" ? "體質判定" : "Verdict"}: ${report.actionPlan.verdict.title[L]} — ${report.actionPlan.verdict.reason[L]}`);
   lines.push(`${L === "zh" ? "站型" : "Site type"}: ${report.siteType.label[L]} (${report.siteType.confidence}) · ${L === "zh" ? "設計分數" : "Design score"}: ${report.design.score ?? "—"}/100 (${report.design.mode})`);
+  if (report.scope?.note) lines.push(report.scope.note[L]);
   lines.push(`${L === "zh" ? "流量承接體質" : "Traffic readiness"}: ${report.trafficReadiness.score}/100`);
   lines.push(report.monetization.gate.pass
     ? (L === "zh" ? "變現閘門：通過" : "Monetization gate: passed")
@@ -111,16 +118,16 @@ if (asMd) {
   if (report.caps?.length) console.log(`> Hard caps: ${report.caps.map((c) => `${c.reason} -> max ${c.limit}`).join("; ")}\n`);
   for (const line of healthLines(L)) console.log(line);
   console.log(`\n## ${L === "zh" ? "先改這三件" : "Fix these three first"}\n`);
-  report.actionPlan.top3.forEach((c, i) => console.log(`${i + 1}. [${c.tier}] **${c.title[L]}** — ${c.evidence}\n   ${c.fix[L]} (est. ${c.effortHours}h)`));
+  report.actionPlan.top3.forEach((c, i) => console.log(`${i + 1}. [${c.tier}] **${c.title[L]}** — ${evText(c, L)}\n   ${c.fix[L]} (est. ${c.effortHours}h)`));
   console.log(`## ${t.dims}\n`);
   for (const d of report.dimensions) console.log(`- ${d[L]}: ${d.score ?? "—"}/100 (weight ${d.weight}%)`);
   console.log(`\n## ${t.fix}\n`);
   report.priorities.forEach((c, i) => {
-    console.log(`${i + 1}. ${icon[c.status]} **${c.title[L]}** — ${c.evidence}`);
+    console.log(`${i + 1}. ${icon[c.status]} **${c.title[L]}** — ${evText(c, L)}`);
     console.log(`   ${c.fix[L]}`);
   });
   console.log(`\n## ${t.all}\n`);
-  for (const c of report.checks) console.log(`- ${icon[c.status]} ${c.title[L]}: ${c.evidence}`);
+  for (const c of report.checks) console.log(`- ${icon[c.status]} ${c.title[L]}: ${evText(c, L)}`);
   if (report.unknownCount) console.log(`\n> ${report.unknownCount} ${t.unknown}.`);
 } else {
   console.log(`\nSEO audit — ${report.finalUrl}`);
@@ -131,12 +138,12 @@ if (asMd) {
   for (const line of healthLines(L)) console.log(line);
   console.log(`\n${L === "zh" ? "先改這三件" : "Fix these three first"}:`);
   report.actionPlan.top3.forEach((c, i) => {
-    console.log(`  ${i + 1}. [${c.tier}] ${c.title[L]} — ${c.evidence}`);
+    console.log(`  ${i + 1}. [${c.tier}] ${c.title[L]} — ${evText(c, L)}`);
     console.log(`     ${c.fix[L]} (est. ${c.effortHours}h)`);
   });
   console.log(`\n${t.fix}:`);
   report.priorities.slice(0, 10).forEach((c, i) => {
-    console.log(`  ${i + 1}. ${icon[c.status]} ${c.title[L]} — ${c.evidence}`);
+    console.log(`  ${i + 1}. ${icon[c.status]} ${c.title[L]} — ${evText(c, L)}`);
     console.log(`     ${c.fix[L]}`);
   });
   if (report.unknownCount) console.log(`\n(${report.unknownCount} ${t.unknown})`);

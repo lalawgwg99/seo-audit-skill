@@ -1,0 +1,27 @@
+# Site Health Check
+
+> Free single-page website health check. Paste a URL and get an SEO score
+> (26 scored checks + 2 info-only), design signals from HTML/CSS, a site-type
+> classification, a monetization gate, and a P0/P1/P2 fix list where every
+> item carries evidence, an estimated effort and a verification step.
+> English and Traditional Chinese. No traffic numbers are guessed: the
+> traffic-readiness score only checks whether a site can receive and
+> measure traffic.
+
+## Pages
+
+- [Health check tool](https://seo-audit-skill.pages.dev/): run an audit in the browser.
+- [Privacy](https://seo-audit-skill.pages.dev/privacy.html): what is collected (public page fetch, anonymous pageviews, nothing stored).
+
+## API
+
+- `GET https://seo-audit-skill.pages.dev/api/audit?url=<url>` returns the full
+  report as JSON: SEO checks, design checks (evidence in English and
+  Traditional Chinese), site type, tracking detection, traffic readiness,
+  monetization plan and the prioritised action plan.
+
+## Open source
+
+- [GitHub repository](https://github.com/lalawgwg99/seo-audit-skill): the same
+  engine as a CLI (`node bin/seo-audit.mjs <url>`), a deep-render tool for real
+  390px/1440px measurements (`node bin/design-deep.mjs <url>`), and an agent skill.

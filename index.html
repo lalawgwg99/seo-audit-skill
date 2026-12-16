@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Site Health Check — SEO, design, monetization: what to fix first</title>
-<meta name="description" content="Free website health check: paste a URL and get an SEO score, design signals, site-type and monetization advice, and a P0/P1/P2 fix list with evidence. English and Traditional Chinese.">
-<link rel="canonical" href="https://lalawgwg99.github.io/seo-audit-skill/">
+<meta name="description" content="Free website health check: paste a URL for an SEO score, design signals, monetization advice and a P0/P1/P2 fix list with evidence.">
+<link rel="canonical" href="https://seo-audit-skill.pages.dev/">
 <meta property="og:title" content="Site Health Check — what to fix first">
 <meta property="og:description" content="Paste a URL, get an SEO score, design signals, a verdict, monetization advice and a P0/P1/P2 fix list with evidence.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://lalawgwg99.github.io/seo-audit-skill/">
-<meta property="og:image" content="https://lalawgwg99.github.io/seo-audit-skill/assets/og.png">
+<meta property="og:url" content="https://seo-audit-skill.pages.dev/">
+<meta property="og:image" content="https://seo-audit-skill.pages.dev/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
@@ -32,7 +32,7 @@
     <div class="hero-copy">
       <p class="kicker" data-i18n="kicker">FREE WEBSITE HEALTH CHECK</p>
       <h1 data-i18n="h1">What should you fix first?</h1>
-      <p class="lede" data-i18n="lede">Paste a URL. You get an SEO score, design signals, a plain-language verdict on whether the site is worth more investment, monetization advice for its type, and a P0/P1/P2 fix list — every item with evidence.</p>
+      <p class="lede" data-i18n="lede">Paste a URL. You get an SEO score, design signals, a plain-language verdict on whether the site is worth more investment, monetization advice for its type, and a P0/P1/P2 fix list. Checks show their evidence; advice shows its reasoning.</p>
     </div>
     <div class="hero-tool">
       <form id="audit-form" autocomplete="off">
@@ -42,9 +42,34 @@
           <button id="run-btn" type="submit" data-i18n="run">Run audit</button>
         </div>
       </form>
-      <p class="hint" data-i18n="hint">SEO (26 checks) + design signals from HTML/CSS + site type + monetization gate. Design here is a static estimate, not a render; run the deep-render CLI for real 390px/1440px measurements and import its JSON below. Nothing is stored.</p>
+      <p class="hint" data-i18n="hint">Single-page check: SEO (26 checks) + design signals from HTML/CSS + site type + monetization gate, for the one URL you paste. Design here is a static estimate, not a render; run the deep-render CLI for real 390px/1440px measurements and import its JSON below. Nothing is stored.</p>
       <p id="status" class="status" role="status" aria-live="polite"></p>
     </div>
+  </section>
+
+  <section class="flow" aria-label="How it works">
+    <ol class="flow-steps">
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 18.5"/></svg>
+        <strong data-i18n="flow1">Paste a URL</strong>
+        <span data-i18n="flow1Sub">Any public page</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="m8.5 11 2 2 3.5-4"/></svg>
+        <strong data-i18n="flow2">We check it</strong>
+        <span data-i18n="flow2Sub">SEO, design, site type</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+        <strong data-i18n="flow3">Fix these three first</strong>
+        <span data-i18n="flow3Sub">P0/P1/P2, with evidence</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <strong data-i18n="flow4">Copy the fix spec</strong>
+        <span data-i18n="flow4Sub">Paste it to your AI to fix</span>
+      </li>
+    </ol>
   </section>
 
   <section id="result" hidden>
@@ -63,6 +88,8 @@
 
     <h2 data-i18n="dims">Dimension scores</h2>
     <div id="dimensions"></div>
+    <div id="summary-chart"></div>
+    <div id="plan-chart"></div>
     <div id="verdict-block">
       <h2 data-i18n="verdictTitle">Verdict</h2>
       <p id="verdict-title" class="verdict-title"></p>
@@ -73,7 +100,7 @@
       <h2 data-i18n="importTitle">Deep render (390px / 1440px)</h2>
       <p class="import-note" data-i18n="importNote">Run node bin/design-deep.mjs &lt;url&gt; with your local Chrome, then import metrics.json here to merge real rendered measurements and screenshots into this report.</p>
       <label class="import-label" for="import-file" data-i18n="importBtn">Import metrics.json</label>
-      <input id="import-file" type="file" accept="application/json,.json" class="sr">
+      <input id="import-file" type="file" accept="application/json,.json" hidden>
       <p id="import-status" class="import-status" role="status"></p>
     </div>
     </div>
@@ -87,7 +114,7 @@
 
     <h2 data-i18n="designTitle">Design signals</h2>
     <p id="design-note" class="design-note"></p>
-    <label class="style-toggle"><input type="checkbox" id="style-toggle" checked> <span data-i18n="styleToggle">Style check (less-box / anti-template) — shown separately, never in the hard score</span></label>
+    <label class="style-toggle"><input type="checkbox" id="style-toggle" checked><span class="box" aria-hidden="true"></span> <span data-i18n="styleToggle">Style check (less-box / anti-template) — shown separately, never in the hard score</span></label>
     <div id="design-checks"></div>
 
     <h2 data-i18n="moneyTitle">Monetization</h2>
@@ -131,9 +158,11 @@
 <footer>
   <span>SITE·HEALTH</span>
   <span data-i18n="footer">Open source (MIT). Scores are a diagnostic, not a ranking guarantee.</span>
+  <a href="privacy.html">Privacy · 隱私</a>
   <a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a>
 </footer>
 
 <script type="module" src="assets/app.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9d177a327b7a48dcb7f0f7d5759751ad"}'></script>
 </body>
 </html>

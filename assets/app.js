@@ -5,9 +5,9 @@ import { RECOMMENDATIONS, CONTACT_EMAIL } from "./config.js";
 const I18N = {
   en: {
     kicker: "FREE WEBSITE HEALTH CHECK", h1: "What should you fix first?",
-    lede: "Paste a URL. You get an SEO score, design signals, a plain-language verdict, monetization advice for your site type, and a P0/P1/P2 fix list — every item with evidence.",
+    lede: "Paste a URL. You get an SEO score, design signals, a plain-language verdict, monetization advice for your site type, and a P0/P1/P2 fix list. Checks show their evidence; advice shows its reasoning.",
     urlLabel: "Website URL", run: "Run audit", running: "Auditing…",
-    hint: "SEO (26 checks) + design signals from HTML/CSS + site type + monetization gate. Design here is a static estimate; import deep-render metrics for real 390px/1440px measurements. Nothing is stored.",
+    hint: "Single-page check: SEO (26 checks) + design signals from HTML/CSS + site type + monetization gate, for the one URL you paste. Design here is a static estimate; import deep-render metrics for real 390px/1440px measurements. Nothing is stored.",
     copy: "Copy report", copied: "Copied ✓", fixPrompt: "Copy fix spec pack", dims: "Dimension scores", fixFirst: "Fix first",
     allPass: "Nothing to fix in this check set. Keep publishing.",
     recTitle: "Tools that help with the gaps above",
@@ -19,6 +19,12 @@ const I18N = {
     footer: "Open source (MIT). Scores are a diagnostic, not a ranking guarantee.",
     missTitle: "What site owners usually miss",
     missBody: "The same gaps show up again and again: a title written for the owner instead of the searcher, no meta description so Google invents one, sharing links with no preview image, a sitemap that was never submitted, headings chosen for font size instead of structure, and images with no alt text. None of these need a rebuild. Most take minutes once you can see them listed with evidence, which is exactly what the audit above does. Fix the top three items, re-run the check, and watch the score move before spending money on ads or a redesign.",
+    flow1: "Paste a URL", flow1Sub: "Any public page",
+    flow2: "We check it", flow2Sub: "SEO, design, site type",
+    flow3: "Fix these three first", flow3Sub: "P0/P1/P2, with evidence",
+    flow4: "Copy the fix spec", flow4Sub: "Paste it to your AI to fix",
+    chartDesign: "Design", chartTraffic: "Traffic readiness",
+    chartPlan: "Fix plan by urgency", chartItems: "items",
     verdictTitle: "Verdict", importTitle: "Deep render (390px / 1440px)",
     importNote: "Run node bin/design-deep.mjs <url> with your local Chrome, then import metrics.json here to merge real rendered measurements into this report.",
     importBtn: "Import metrics.json", importOk: "Rendered measurements merged ✓",
@@ -42,9 +48,9 @@ const I18N = {
   },
   zh: {
     kicker: "免費網站全站健檢", h1: "先改哪裡最有用？",
-    lede: "貼上網址，馬上得到 SEO 分數、設計訊號、白話體質判定、依站型給的分潤建議，還有 P0/P1/P2 施工單——每一項都附證據。",
+    lede: "貼上網址，馬上得到 SEO 分數、設計訊號、白話體質判定、依站型給的分潤建議，還有 P0/P1/P2 施工單。檢查附證據，建議附判斷依據。",
     urlLabel: "網站網址", run: "開始檢測", running: "檢測中…",
-    hint: "SEO 26 項＋HTML/CSS 設計訊號＋站型＋變現閘門。設計是靜態估計；要 390px/1440px 實測請匯入深度渲染量測。不儲存任何資料。",
+    hint: "單頁檢測：SEO 26 項＋HTML/CSS 設計訊號＋站型＋變現閘門，只看你貼的這一個網址。設計是靜態估計；要 390px/1440px 實測請匯入深度渲染量測。不儲存任何資料。",
     copy: "複製報告", copied: "已複製 ✓", fixPrompt: "複製改碼規格包", dims: "各維度分數", fixFirst: "優先修復",
     allPass: "這組檢查沒有要修的，繼續發內容吧。",
     recTitle: "能補上上面缺口的工具",
@@ -56,6 +62,12 @@ const I18N = {
     footer: "開源（MIT）。分數是診斷，不是排名保證。",
     missTitle: "網站主最常漏掉的東西",
     missBody: "同樣的缺口一再出現：標題寫給自己看而不是寫給搜尋的人、沒有 meta description 讓 Google 自己亂湊、分享連結沒有預覽圖、sitemap 從沒提交過、標題階層照字體大小選而不是照結構、圖片沒有 alt。這些都不用重做網站，看得到清單和證據之後多半幾分鐘就修好——這正是上面檢測在做的事。先修前三項、再跑一次檢測，看分數動了再考慮花錢買廣告或改版。",
+    flow1: "貼上網址", flow1Sub: "任何公開頁面",
+    flow2: "我們檢查", flow2Sub: "SEO、設計、站型",
+    flow3: "先改這三件", flow3Sub: "P0/P1/P2，附證據",
+    flow4: "複製改碼規格", flow4Sub: "貼給你的 AI 照著修",
+    chartDesign: "設計", chartTraffic: "流量承接",
+    chartPlan: "施工單分佈（依急迫）", chartItems: "件",
     verdictTitle: "體質判定", importTitle: "深度渲染（390px / 1440px）",
     importNote: "用你電腦的 Chrome 跑 node bin/design-deep.mjs <網址>，再把 metrics.json 匯入這裡，報告就會合併真實渲染量測。",
     importBtn: "匯入 metrics.json", importOk: "已合併渲染量測 ✓",
@@ -181,6 +193,13 @@ async function auditViaProxy(url) {
 }
 
 const icon = { pass: "✓", warn: "!", fail: "✗", unknown: "?" };
+// Evidence may be a plain string (SEO checks) or { en, zh } (design and
+// traffic checks). Pick the current language; fall back to the string.
+const evText = (c, l = lang) => {
+  const e = c?.evidence;
+  if (typeof e === "string") return e;
+  return e?.[l] || e?.en || c?.evidenceText || "";
+};
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function render(report) {
@@ -189,16 +208,17 @@ function render(report) {
   $("score").textContent = report.score ?? "—";
   $("score").style.color = report.score === null ? "var(--warn)" : report.score >= 80 ? "var(--signal)" : report.score >= 55 ? "var(--warn)" : "var(--fail)";
   $("grade").textContent = report.blockedByWaf
-    ? (lang === "zh" ? "被 WAF 擋下，無法評分" : "Blocked by WAF — no score")
+    ? (lang === "zh" ? "無法檢測：被網站防護擋下了" : "Cannot audit: blocked by the site's protection")
     : `${report.grade} · ${gradeLabel(report.score, lang)} · ${report.stack}`;
   $("audited-url").textContent = report.finalUrl;
   const notes = [report.viaProxy ? I18N[lang].proxyNote : I18N[lang].apiNote];
   if (report.blockedByWaf) notes.push(lang === "zh"
-    ? "這不代表網站 SEO 差——是抓取被擋。請改用本機 CLI：node bin/seo-audit.mjs <url>"
-    : "This says nothing about the site's SEO — the fetch was blocked. Run the local CLI instead: node bin/seo-audit.mjs <url>");
+    ? "這不是你的網站有問題，是對方網站的防護（WAF）擋下了我們的抓取，所以這次無法檢測、也不給分。請改用本機 CLI：node bin/seo-audit.mjs <url>"
+    : "This is not a problem with the site: its protection (WAF) blocked our fetch, so this audit cannot run and no score is given. Run the local CLI instead: node bin/seo-audit.mjs <url>");
   if (report.caps?.length) notes.push((lang === "zh" ? "致命錯誤封頂：" : "Hard caps: ") +
     report.caps.map((c) => `${c.reason} → max ${c.limit}`).join("; "));
   if (report.unknownCount) notes.push(I18N[lang].unknownNote(report.unknownCount));
+  if (report.scope?.note) notes.push(report.scope.note[lang]);
   $("fetch-note").textContent = notes.join(" ");
 
   $("dimensions").innerHTML = report.dimensions.map((d) => `
@@ -207,6 +227,34 @@ function render(report) {
       <span class="dim-score">${d.score ?? "—"}</span>
       <div class="dim-bar"><div class="dim-fill" style="width:${d.score ?? 0}%"></div></div>
     </div>`).join("");
+
+  // Visual summary: design + traffic bars join the dimension bars above
+  // (same row pattern, numbers always shown — never colour alone), plus
+  // a P0/P1/P2 distribution bar with item counts and estimated hours.
+  const barRow = (label, score, cls) => `
+    <div class="dim-row">
+      <span class="dim-name">${esc(label)}</span>
+      <span class="dim-score">${score ?? "—"}</span>
+      <div class="dim-bar"><div class="dim-fill ${cls}" style="width:${score ?? 0}%"></div></div>
+    </div>`;
+  $("summary-chart").innerHTML =
+    barRow(I18N[lang].chartDesign, report.design?.score, "fill-design") +
+    barRow(I18N[lang].chartTraffic, report.trafficReadiness?.score, "fill-traffic");
+  const tiers = report.actionPlan?.tiers || { P0: [], P1: [], P2: [] };
+  const tierStats = ["P0", "P1", "P2"].map((tier) => ({
+    tier,
+    count: tiers[tier].length,
+    hours: Math.round(tiers[tier].reduce((s, c) => s + (c.effortHours || 0), 0) * 10) / 10,
+  }));
+  const totalHours = tierStats.reduce((s, t) => s + t.hours, 0);
+  $("plan-chart").innerHTML = totalHours > 0 ? `
+    <p class="check-group">${I18N[lang].chartPlan}</p>
+    <div class="plan-bar" role="img" aria-label="${tierStats.map((t) => `${t.tier} ${t.count} ${I18N[lang].chartItems} ${I18N[lang].effort(t.hours)}`).join(", ")}">
+      ${tierStats.filter((t) => t.hours > 0).map((t) =>
+        `<span class="plan-seg seg-${t.tier}" style="width:${Math.max(6, (t.hours / totalHours) * 100)}%">${t.tier}</span>`).join("")}
+    </div>
+    <p class="plan-legend">${tierStats.map((t) =>
+      `<span><i class="swatch seg-${t.tier}"></i>${t.tier} · ${t.count} ${I18N[lang].chartItems} · ${I18N[lang].effort(t.hours)}</span>`).join("")}</p>` : "";
 
   const plan = report.actionPlan;
   const verdict = plan?.verdict;
@@ -222,7 +270,7 @@ function render(report) {
     <li>
       <span class="tier tier-${c.tier}">${c.tier}</span>
       <span class="fix-head">${esc(c.title[lang])}</span>
-      <span class="evidence"> — ${esc(c.evidence)}</span>
+      <span class="evidence"> — ${esc(evText(c))}</span>
       <p class="fix-body">${esc(c.fix[lang])}</p>
       <p class="fix-meta">${I18N[lang].effort(c.effortHours)} · ${I18N[lang].verifyLabel}: ${esc(c.verify[lang])}</p>
     </li>`;
@@ -242,12 +290,13 @@ function render(report) {
     .map((c) => `<div class="check-row">
       <span class="st-${c.status}">${icon[c.status] || "i"}</span>
       <span>${esc(c.title[lang])}${c.styleOnly ? ` <span class="style-tag">${lang === "zh" ? "風格" : "style"}</span>` : ""}</span>
-      <span class="evidence">${esc(c.evidence)}</span>
+      <span class="evidence">${esc(evText(c))}</span>
     </div>`).join("");
 
   const money = report.monetization;
   $("monetization").innerHTML = money ? `
-    <p class="gate-line ${money.gate.pass ? "gate-pass" : "gate-fail"}">${money.gate.pass ? I18N[lang].gatePass : I18N[lang].gateFail}</p>
+    <p class="gate-line ${money.gate.pass ? "gate-pass" : "gate-fail"}"><span class="gate-icon" aria-hidden="true">${money.gate.pass ? "✓" : "✗"}</span> ${money.gate.pass ? I18N[lang].gatePass : I18N[lang].gateFail}</p>
+    <div class="gate-bar" role="img" aria-label="${money.gate.pass ? I18N[lang].gatePass : I18N[lang].gateFail}"><span class="${money.gate.pass ? "gate-fill-pass" : "gate-fill-fail"}" style="width:${money.gate.pass ? 100 : 25}%"></span></div>
     ${money.gate.reasons.map((r) => `<p class="fix-body">${esc(r[lang])}</p>`).join("")}
     ${money.paths.map((path) => `<div class="rec-row">
       <span class="fix-head">${esc(path.title[lang])}</span>
@@ -262,7 +311,7 @@ function render(report) {
     ${readiness.items.map((it) => `<div class="check-row">
       <span class="st-${it.status}">${icon[it.status] || "i"}</span>
       <span>${esc(it.label[lang])}</span>
-      <span class="evidence">${esc(it.evidence)}</span>
+      <span class="evidence">${esc(evText(it))}</span>
     </div>`).join("")}` : "";
 
   const gapIds = new Set(report.priorities.map((c) => c.id));
@@ -282,7 +331,7 @@ function render(report) {
     return `${head}<div class="check-row">
       <span class="st-${c.status}">${icon[c.status]}</span>
       <span>${esc(c.title[lang])}</span>
-      <span class="evidence">${esc(c.evidence)}</span>
+      <span class="evidence">${esc(evText(c))}</span>
     </div>`;
   }).join("");
 
@@ -298,7 +347,7 @@ $("fixprompt-btn").addEventListener("click", async () => {
   const lines = [
     `Fix the issues below on ${r.finalUrl} (stack: ${r.stack}, site type: ${r.siteType?.type || "other"}). Work in P0 -> P1 -> P2 order, show the diff for each, and do not change visible copy meaning. After each fix, verify as stated.`,
     ...items.slice(0, 15).map((c, i) =>
-      `${i + 1}. [${c.tier}] ${c.title.en} — evidence: ${c.evidence}. Fix: ${c.fix.en} Verify: ${c.verify.en} (est. ${c.effortHours}h)`),
+      `${i + 1}. [${c.tier}] ${c.title.en} — evidence: ${evText(c, "en")}. Fix: ${c.fix.en} Verify: ${c.verify.en} (est. ${c.effortHours}h)`),
   ];
   await navigator.clipboard.writeText(lines.join("\n"));
   $("fixprompt-btn").textContent = I18N[lang].copied;
@@ -315,7 +364,7 @@ $("copy-btn").addEventListener("click", async () => {
     r.actionPlan ? `${I18N[lang].verdictTitle}: ${r.actionPlan.verdict.title[lang]}` : "",
     r.design ? `${I18N[lang].designScoreLabel}: ${r.design.score ?? "—"}/100 (${r.design.mode})` : "",
     "",
-    ...r.priorities.map((c, i) => `${i + 1}. ${icon[c.status]} ${c.title[lang]} — ${c.evidence}\n   ${c.fix[lang]}`),
+    ...r.priorities.map((c, i) => `${i + 1}. ${icon[c.status]} ${c.title[lang]} — ${evText(c)}\n   ${c.fix[lang]}`),
   ];
   await navigator.clipboard.writeText(lines.join("\n"));
   $("copy-btn").textContent = I18N[lang].copied;
@@ -337,6 +386,10 @@ $("audit-form").addEventListener("submit", async (e) => {
     catch { outcome = await auditViaProxy(url); }
     $("status").textContent = "";
     render(outcome.report);
+    // Analytics marker: Cloudflare Web Analytics counts pageviews, so a
+    // completed audit pushes a distinct URL (no audited URL is included)
+    // that shows up separately from the landing pageview.
+    try { history.pushState(null, "", "#audit-complete"); } catch { /* file:// etc. */ }
     $("result").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch {
     $("status").textContent = I18N[lang].error;

@@ -52,13 +52,21 @@ Or copy the `skills/seo-audit/` folder into your agent's skills directory.
 
 Health layer: design signals (font size, line height, breakpoints,
 touch targets, overflow risk, contrast, first screen; style findings
-toggleable and never in the hard score), P0/P1/P2 action plan with
-effort + verification per item, site-type classification, tracking
-detection, traffic-readiness score, and a monetization gate (below the
+toggleable and never in the hard score; table scroll-wrapper widths and
+brand-button colours are unscored hints, not defects), P0/P1/P2 action
+plan with effort + verification per item, site-type classification
+(tool/content/commerce/divination/travel/other), tracking detection
+(including GA4 injected from same-origin JS and Cloudflare Web
+Analytics), traffic-readiness score, and a monetization gate (below the
 bar = no revenue paths shown, fix basics first; commission figures
-never hard-coded, revenue never promised). Deep render
-(`scripts/design-deep.mjs`) measures real layout in local headless
-Chrome at 390px/1440px and writes metrics.json + screenshots to merge.
+never hard-coded, revenue never promised). Reports state their
+single-page scope. Design/traffic evidence is bilingual
+(`evidence: { en, zh }`; `evidenceText` is the legacy zh string).
+Deep render (`scripts/design-deep.mjs`, Node >= 22 + local Chrome)
+measures real layout in headless Chrome at 390px/1440px and writes
+metrics.json + screenshots to merge. If a site's WAF blocks the fetch,
+the report says it cannot audit and gives no score — relay that plainly,
+never as a site failure.
 
 SEO checks (26 scored checks + 2 info-only, dimension weights in
 parentheses): crawlable & indexable (30) HTTPS, HTTP status, redirect

@@ -109,7 +109,9 @@ prerequisites ("fix the basics before ads/affiliate"). Passing sites
 get 2–3 per-type paths with placement rules (e.g. tool sites: below the
 result area, never between input and calculate button; commerce:
 model cards with non-official + price-date + disclosure labels;
-divination: own paid report first, entertainment disclaimer) and
+divination: own paid report first, entertainment disclaimer; travel:
+booking/ticket/transport and eSIM affiliate after the decision content,
+never inside the comparison itself) and
 disclosure/privacy reminders when those pages are missing. Commission
 rates are never hard-coded in the report and revenue is never promised;
 rates change and must be confirmed in each program's dashboard.

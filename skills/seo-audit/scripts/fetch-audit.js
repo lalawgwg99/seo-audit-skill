@@ -166,10 +166,33 @@ export async function auditUrl(rawUrl, opts = {}) {
     }
   }
 
+  // Same-origin script files feed tracking detection: many sites inject
+  // GA4/GTM/AdSense from their own JS bundle, invisible in the HTML.
+  // Capped at 4 files / 256 KB each, same SSRF validation; cross-origin
+  // scripts are never fetched (known loader domains in the HTML tag are
+  // matched by detectTracking instead). Cloudflare's own /cdn-cgi/
+  // helpers are deprioritised so they cannot crowd out the site bundle.
+  const scriptTexts = [];
+  const scriptSrcs = [...page.html.matchAll(/<script\b[^>]*\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)]
+    .map((m) => m[1] ?? m[2] ?? m[3])
+    .filter(Boolean)
+    .sort((a, b) => Number(a.includes("/cdn-cgi/")) - Number(b.includes("/cdn-cgi/")))
+    .slice(0, 8);
+  for (const src of scriptSrcs) {
+    if (scriptTexts.length >= 4) break;
+    let scriptUrl;
+    try { scriptUrl = new URL(src, page.finalUrl); } catch { continue; }
+    if (scriptUrl.origin !== origin) continue;
+    const res = await fetchText(scriptUrl.toString(), opts.resolveCheck);
+    if (res.text && !/<html[\s>]/i.test(res.text.slice(0, 256))) {
+      scriptTexts.push({ url: scriptUrl.toString(), text: res.text.slice(0, 256_000) });
+    }
+  }
+
   const report = analyze(page.html, {
     url: rawUrl, finalUrl: page.finalUrl, status: page.status,
     redirectCount: page.redirectCount, loadMs: page.loadMs, htmlBytes: page.htmlBytes,
     robotsTxt, sitemap, llmsTxt,
   });
-  return enrichReport(report, page.html, { cssTexts });
+  return enrichReport(report, page.html, { cssTexts, scriptTexts });
 }

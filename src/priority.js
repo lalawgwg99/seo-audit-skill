@@ -119,6 +119,7 @@ export function buildActionPlan({ report, designChecks = [] } = {}) {
       severity: check.severity,
       title: check.title || { en: check.id, zh: check.id },
       evidence: check.evidence || "",
+      evidenceText: typeof check.evidence === "string" ? check.evidence : (check.evidence?.zh || ""),
       fix: check.fix || { en: "", zh: "" },
       verify: seoVerify(check.id),
       effortHours: seoEffortHours(check.id),
@@ -138,6 +139,7 @@ export function buildActionPlan({ report, designChecks = [] } = {}) {
       severity: check.severity,
       title: check.title || { en: check.id, zh: check.id },
       evidence: check.evidence || "",
+      evidenceText: check.evidenceText || (typeof check.evidence === "string" ? check.evidence : (check.evidence?.zh || "")),
       fix: check.fix || { en: "", zh: "" },
       verify: check.verify || designVerify(check.id),
       effortHours: typeof check.effortHours === "number" && check.effortHours > 0

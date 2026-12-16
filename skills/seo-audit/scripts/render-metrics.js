@@ -97,7 +97,7 @@ export const METRICS_SCRIPT = `(() => {
   // First screen: h1 / CTA visible without scrolling, nav height share
   const inFirst = (el) => { const r = el.getBoundingClientRect(); return r.top < vh && r.bottom > 0; };
   const h1 = [...document.querySelectorAll("h1")].find((el) => visible(el) && el.textContent.trim());
-  const ctaRe = /開始|計算|試算|查詢|檢測|免費|立即|start|try|calculate|check|get started|sign up/i;
+  const ctaRe = /開始|計算|試算|查詢|檢測|免費|立即|start|try|calculate|check|audit|run|scan|analy[sz]e|get started|sign up/i;
   const cta = interactive.find((el) => inFirst(el) &&
     (ctaRe.test(el.textContent || "") || /cta|btn-primary|primary/i.test(String(el.className))));
   const nav = document.querySelector("header, nav");

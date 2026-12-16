@@ -1,9 +1,18 @@
 # Site Health Check — SEO Audit Skill + Checker
 
 **Paste a URL, see what to fix first: SEO score, design signals, site
-type, a monetization gate, and a P0/P1/P2 fix list with evidence — as an
-AI agent skill, a zero-dependency CLI, and a web page, all running the
-same engine.**
+type, a monetization gate, and a P0/P1/P2 fix list — as an AI agent
+skill, a zero-dependency CLI, and a web page, all running the same
+engine.** SEO and design checks show their measured evidence; site-type
+and monetization advice is judgement from page signals, shown with its
+reasoning — not presented as measured fact.
+
+![Site Health Check home page on desktop: paste a URL, see the four steps](evidence/web-1440-health.png)
+
+![Example report card: example.com scored 55/100 with dimension bars](assets/share-report-example.png)
+
+*Above: a real report card for example.com (SEO 55, design 70, traffic
+readiness 20) — the same numbers the live checker returns.*
 
 🌐 Web checker: https://seo-audit-skill.pages.dev ·
 mirror: https://lalawgwg99.github.io/seo-audit-skill/
@@ -25,7 +34,9 @@ what to fix first."*
 
 ## Use the CLI directly
 
-Requires Node.js ≥ 18. No dependencies, nothing to install:
+The audit CLI requires Node.js ≥ 18. No dependencies, nothing to
+install. The deep-render CLI (`bin/design-deep.mjs`) additionally
+requires Node.js ≥ 22 and a local Chrome/Chromium:
 
 ```bash
 git clone https://github.com/lalawgwg99/seo-audit-skill.git
@@ -58,7 +69,9 @@ Beyond the SEO score, every report now includes:
   import back into the web report. Style findings (box-in-box,
   AI-template features) are toggleable and never enter the hard score.
 - **Site type + monetization gate** — tool / content / commerce /
-  divination / other, tracking detection (GA4/GTM/AdSense/affiliate),
+  divination / travel / other, tracking detection
+  (GA4/GTM/AdSense/Cloudflare Web Analytics/affiliate, including tags
+  injected from same-origin JS files),
   and revenue paths with placement rules — but only if the site passes
   the gate. Below the bar, the report says fix the basics first and
   shows no monetization paths. Commission figures are never hard-coded.
@@ -152,7 +165,9 @@ npm test
 
 一個引擎、三個入口：AI agent skill、零依賴 CLI、網頁檢測器。
 輸入網址就得到 SEO 總分、設計訊號、白話體質判定、先改哪三件、
-P0/P1/P2 施工單、站型與分潤閘門建議，每一項都附證據。網頁版設計
+P0/P1/P2 施工單、站型與分潤閘門建議。SEO 與設計量測附檢查證據；
+站型與變現是依頁面訊號的判斷建議，附判斷依據，不寫成檢測事實。
+網頁版設計
 檢查是 HTML/CSS 靜態估計（明標示）；要 390px/1440px 實測，跑
 `node bin/design-deep.mjs <網址>` 用本機 Chrome 量測再匯入報告。
 流量不猜：沒有 GA/Search Console 授權看不到真流量，只審流量承接體質。報告支援英文與繁體中文；中文標題與描述

@@ -129,7 +129,14 @@ modules, shared by the Pages Function, CLI and web page:
     needs Chrome/Chromium + Node ≥ 22 (global WebSocket for CDP).
   - Style checks (box-in-box nesting, AI-template feature hits) are
     `styleOnly`: shown in a toggleable section, **never** in the design
-    hard score, and capped at P2 in the action plan.
+    hard score, and capped at P2 in the action plan. Two static findings
+    are downgraded to unscored hints instead of defects: fixed widths
+    that plausibly sit in a table horizontal-scroll wrapper (confirm
+    with a rendered 390px check), and white text on well-known brand
+    button colours (LINE/WhatsApp/Facebook/YouTube), where recolouring
+    would hurt recognisability. Design and traffic evidence is
+    bilingual: `evidence: { en, zh }`, with `evidenceText` keeping the
+    old zh string shape for consumers that expect a string.
 - **Priority engine** (`src/priority.js`): SEO + design findings merged
   into P0 (stop the bleeding) / P1 (improve) / P2 (polish) by
   severity × status + lost points, sorted by impact per estimated hour.
@@ -138,9 +145,15 @@ modules, shared by the Pages Function, CLI and web page:
   and top-3 list lead the report. The web page's "Copy fix spec pack"
   button emits the plan as a paste-ready prompt for an AI editor.
 - **Site type + monetization** (`src/site-type.js`): rule-based
-  classification (tool / content / commerce / divination / other),
-  tracking detection (GA4/GTM/AdSense/affiliate links/disclosure/
-  privacy), traffic-readiness score, and a monetization gate. Gate
+  classification (tool / content / commerce / divination / travel /
+  other; tool signals — audit/checker keywords plus an input and a
+  button — outrank long-paragraph content signals), tracking detection
+  (GA4/GTM/AdSense/Cloudflare Web Analytics/affiliate links/disclosure/
+  privacy; same-origin JS files are scanned too, max 4 x 256 KB under
+  the same SSRF guards, because many sites inject GA4 from their own
+  bundle), traffic-readiness score, and a monetization gate. Every
+  report states its single-page scope: not detected on this page never
+  means absent from the whole site. Gate
   failures (WAF block, score <60, hard caps, first screen cannot state
   its value, missing title/H1) return **no** monetization paths — the
   report says fix the basics first. Passing sites get per-type paths

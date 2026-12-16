@@ -83,7 +83,8 @@ test("rendered metrics: overflow and small touch targets fail with evidence", ()
   });
   const byId = Object.fromEntries(checks.map((c) => [c.id, c]));
   assert.equal(byId["r-overflow"].status, "fail");
-  assert.match(byId["r-overflow"].evidence, /120/);
+  assert.match(byId["r-overflow"].evidence.zh, /120/);
+  assert.match(byId["r-overflow"].evidence.en, /overflows by 120px/);
   assert.equal(byId["r-touch"].status, "fail");
   assert.ok(checks.every((c) => c.source === "rendered"));
 });
@@ -157,4 +158,159 @@ test("buildActionPlan handles WAF-blocked report", () => {
   const report = analyze(toolHtml, { ...ctx, status: 403 });
   const plan = buildActionPlan({ report, designChecks: [] });
   assert.equal(plan.verdict.level, "blocked");
+});
+
+// --- 2026-12-16 false-positive fixes (own-site audit findings) ---
+
+test("tracking: GA4 injected from same-origin JS bundle is detected with source", () => {
+  const html = `<html><head><title>旅期指數</title><script src="/assets/app.abc.js"></script></head><body><h1>東京</h1></body></html>`;
+  assert.equal(detectTracking(html).ga4, false); // HTML alone: not visible
+  const tracking = detectTracking(html, [
+    { url: "https://example.com/assets/app.abc.js", text: "const id='G-ABC123XYZ';load('https://www.googletagmanager.com/gtag/js?id='+id)" },
+  ]);
+  assert.equal(tracking.ga4, true);
+  assert.equal(tracking.scriptsScanned, 1);
+  assert.ok(tracking.evidence.some((e) => e.includes("G-ABC123XYZ") && e.includes("/assets/app.abc.js")));
+  // cross-origin loader domains in HTML tags still count
+  assert.equal(detectTracking(`<script src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>`).adsense, true);
+  assert.equal(detectTracking(`<script src="https://www.googletagmanager.com/gtm.js?id=GTM-XXXX"></script>`).gtm, true);
+});
+
+test("site type: travel classification with monetization paths", () => {
+  const travelHtml = `<html><head><title>日韓旅期指數</title></head><body>
+    <h1>東京，什麼時候去最划算</h1>
+    <p>日本韓國旅遊月曆：機票、訂房、飯店價格與自由行行程、景點人潮一次看，附 eSIM 建議。</p>
+    </body></html>`;
+  const cls = classifySite(travelHtml, "https://example.com/");
+  assert.equal(cls.type, "travel");
+  const plan = monetizationPlan({
+    report: { score: 95, caps: [], checks: [{ id: "title", status: "pass" }, { id: "h1", status: "pass" }] },
+    siteType: cls, tracking: { hasDisclosure: true, hasPrivacy: true }, designChecks: [],
+  });
+  assert.equal(plan.gate.pass, true);
+  assert.ok(plan.paths.some((p) => p.id === "travel-booking-tickets"));
+  assert.ok(plan.paths.some((p) => /eSIM/.test(p.title.zh + p.title.en)));
+  // a calculator that merely mentions Japan stays a tool
+  const calcHtml = `<html><head><title>匯率試算工具</title></head><body><h1>日幣匯率試算</h1>
+    <p>去日本旅遊前先算匯率。</p><label>金額 <input type="number"></label><button>開始計算</button></body></html>`;
+  assert.equal(classifySite(calcHtml).type, "tool");
+});
+
+test("site type: audit tool with input+button outranks long paragraphs", () => {
+  const longP = `<p>${"這是一段很長的說明文字，解釋分數怎麼計算、每一項檢查的證據在哪裡、為什麼這樣設計。".repeat(3)}</p>`;
+  const selfHtml = `<html><head><title>Site Health Check — what to fix first</title></head><body>
+    <h1>先改哪裡最有用？</h1><p>貼上網址開始檢測，得到 SEO 分數與施工單。</p>
+    <form><label>網站網址 <input type="url" placeholder="https://example.com"></label>
+    <button>開始檢測</button></form>${longP.repeat(8)}</body></html>`;
+  const cls = classifySite(selfHtml, "https://seo-audit-skill.pages.dev/");
+  assert.equal(cls.type, "tool", JSON.stringify(cls));
+});
+
+test("overflow: table scroll container downgrades fixed width to info hint", () => {
+  const tableHtml = `<html><head><style>
+    .overflow-x-auto{overflow-x:auto}.min-w-\\[520px\\]{min-width:520px}
+    body{font-size:16px}</style></head><body>
+    <div class="overflow-x-auto"><table class="min-w-[520px]"><tr><td>x</td></tr></table></div>
+    </body></html>`;
+  const byId = Object.fromEntries(staticDesignSignals(tableHtml, []).map((c) => [c.id, c]));
+  assert.equal(byId["d-overflow-risk"].status, "info");
+  assert.match(byId["d-overflow-risk"].evidence.zh, /橫滑容器/);
+  assert.match(byId["d-overflow-risk"].evidence.zh, /390px 渲染確認/);
+  // info items never enter the action plan
+  const plan = buildActionPlan({ report: { score: 95, checks: [] }, designChecks: [byId["d-overflow-risk"]] });
+  assert.equal(plan.totalItems, 0);
+  // no scroll container: plain fixed width stays a finding
+  const plain = `<html><head><style>.wrap{width:1200px}</style></head><body><div class="wrap">x</div></body></html>`;
+  const plainById = Object.fromEntries(staticDesignSignals(plain, []).map((c) => [c.id, c]));
+  assert.equal(plainById["d-overflow-risk"].status, "warn");
+  assert.match(plainById["d-overflow-risk"].evidence.zh, /未發現.*橫滑容器/);
+});
+
+test("contrast: brand button color is hint-only, non-brand low contrast still fails", () => {
+  const html = `<html><head><style>
+    .line-btn{color:#fff;background:#06C755}
+    .rv-badge.miss{color:#ffffff;background:#9db8a4}
+    body{font-size:16px;color:#111;background:#fff}</style></head>
+    <body><a class="line-btn">LINE</a><span class="rv-badge miss">x</span></body></html>`;
+  const byId = Object.fromEntries(staticDesignSignals(html, []).map((c) => [c.id, c]));
+  const check = byId["d-contrast-static"];
+  assert.equal(check.status, "fail"); // badge pair still counts
+  assert.match(check.evidence.zh, /品牌色/);
+  assert.match(check.evidence.zh, /LINE/);
+  assert.match(check.evidence.zh, /rv-badge/);
+  // brand-only low contrast: info, excluded from score and plan
+  const brandOnly = `<html><head><style>.line-btn{color:#fff;background:#06C755}
+    body{font-size:16px;color:#111;background:#fff}</style></head><body><a class="line-btn">LINE</a></body></html>`;
+  const brandCheck = Object.fromEntries(staticDesignSignals(brandOnly, []).map((c) => [c.id, c]))["d-contrast-static"];
+  assert.equal(brandCheck.status, "info");
+  assert.match(brandCheck.evidence.zh, /改色傷辨識度/);
+});
+
+test("scope: report states single-page scope and affiliate zero is page-scoped", () => {
+  const report = enrichReport(analyze(toolHtml, ctx), toolHtml);
+  assert.equal(report.scope.singlePage, true);
+  assert.match(report.scope.note.zh, /只看這一頁/);
+  assert.match(report.scope.note.en, /single page/i);
+  const noAffiliate = detectTracking("<html><body><a href='/about'>about</a></body></html>");
+  assert.equal(noAffiliate.affiliateLinks, 0);
+  assert.ok(noAffiliate.evidence.some((e) => /本頁未偵測到分潤連結，其他頁可能有/.test(e)));
+  assert.match(noAffiliate.scopeNote.zh, /不代表全站沒有/);
+});
+
+test("tracking: Cloudflare Web Analytics beacon counts as measurement", () => {
+  const html = `<html><head><title>x</title></head><body><h1>x</h1>
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"abc"}'></script>
+    </body></html>`;
+  const tracking = detectTracking(html);
+  assert.equal(tracking.cloudflareAnalytics, true);
+  const readiness = trafficReadiness({ checks: [] }, tracking);
+  const item = readiness.items.find((i) => i.id === "tracking");
+  assert.equal(item.status, "pass");
+  assert.match(item.evidence.en, /Cloudflare Web Analytics/);
+  assert.match(item.evidence.zh, /已裝流量分析/);
+});
+
+test("evidence is bilingual: English evidence carries no Chinese prose", () => {
+  const checks = staticDesignSignals(toolHtml, []);
+  assert.ok(checks.length >= 9);
+  for (const c of checks) {
+    assert.equal(typeof c.evidence.en, "string", c.id);
+    assert.equal(typeof c.evidence.zh, "string", c.id);
+    assert.equal(c.evidenceText, c.evidence.zh, c.id);
+    // Quoted page text (headlines, button labels) may be Chinese; our own
+    // English prose around it must not contain CJK characters.
+    const prose = c.evidence.en.replace(/"[^"]*"/g, '""');
+    assert.doesNotMatch(prose, /[\u4e00-\u9fff]/, `${c.id}: ${c.evidence.en}`);
+  }
+  const rendered = analyzeRenderedMetrics({
+    viewports: [{ width: 390, height: 844, screenshot: "mobile-390.png", overflowX: 0,
+      smallTextRatio: 0.05, bodyFontSize: 16, lineHeightBad: 0, contrastBad: 0,
+      contrastWorst: null, touchSmall: [], boxNestingMax: 1,
+      firstScreen: { h1Visible: true, ctaVisible: true, navHeightRatio: 0.1 } }],
+  });
+  for (const c of rendered) {
+    assert.doesNotMatch(c.evidence.en, /[\u4e00-\u9fff]/, `${c.id}: ${c.evidence.en}`);
+  }
+});
+
+test("WAF-blocked UI says cannot-audit in plain language, not an error", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const app = await readFile(new URL("../assets/app.js", import.meta.url), "utf8");
+  assert.match(app, /無法檢測：被網站防護擋下了/);
+  assert.match(app, /Cannot audit: blocked by the site's protection/);
+  assert.match(app, /這不是你的網站有問題/);
+  const plan = buildActionPlan({ report: { score: null, blockedByWaf: true, checks: [] }, designChecks: [] });
+  assert.equal(plan.verdict.level, "blocked");
+});
+
+test("report charts and flow diagram are present with bilingual labels", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const app = await readFile(new URL("../assets/app.js", import.meta.url), "utf8");
+  assert.match(html, /flow-steps/);
+  assert.match(html, /summary-chart/);
+  assert.match(html, /plan-chart/);
+  assert.match(app, /chartPlan/);
+  assert.match(app, /施工單分佈/);
+  assert.match(app, /gate-icon/);
 });

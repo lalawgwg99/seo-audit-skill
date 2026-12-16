@@ -246,15 +246,28 @@ function inlineStyleRules(html) {
 
 // ------------------------------------------------------------ check factory
 
+// Evidence is bilingual: { en, zh }. Plain strings are accepted for
+// backwards compatibility and used for both languages. evidenceText
+// keeps the old zh string shape for consumers that expect a string.
+const ev = (en, zh) => ({ en, zh });
+
 function makeCheck(def, source, status, evidence) {
-  const label = source === "static" ? "靜態估計" : "渲染實測";
+  const label = source === "static"
+    ? { en: "Static estimate", zh: "靜態估計" }
+    : { en: "Rendered measurement", zh: "渲染實測" };
+  const body = typeof evidence === "string" ? { en: evidence, zh: evidence } : evidence;
+  const full = {
+    en: `${label.en}: ${body.en}`,
+    zh: `${label.zh}：${body.zh}`,
+  };
   return {
     id: def.id,
     source,
     styleOnly: Boolean(def.styleOnly),
     severity: def.severity,
     status,
-    evidence: `${label}：${evidence}`,
+    evidence: full,
+    evidenceText: full.zh,
     title: def.title,
     fix: def.fix,
     verify: def.verify,
@@ -432,18 +445,22 @@ function checkFontSize(rules) {
     }
   }
   if (!hit) {
-    return makeCheck(def, "static", "unknown",
-      "找不到 body/html 的 font-size 宣告，靜態無法確認實際字級（可能在未提供的外部 CSS 或瀏覽器預設 16px），不判定好壞。");
+    return makeCheck(def, "static", "unknown", ev(
+      "No body/html font-size declaration found, so the real size cannot be confirmed statically (it may live in external CSS we did not get, or be the browser default 16px). Not scored.",
+      "找不到 body/html 的 font-size 宣告，靜態無法確認實際字級（可能在未提供的外部 CSS 或瀏覽器預設 16px），不判定好壞。"));
   }
   const len = lengthToPx(hit.value);
   if (!len) {
-    return makeCheck(def, "static", "unknown",
-      `${hit.selector} { font-size: ${hit.value} } 無法靜態換算成 px，靜態無法確認，不判定好壞。`);
+    return makeCheck(def, "static", "unknown", ev(
+      `${hit.selector} { font-size: ${hit.value} } cannot be converted to px statically. Not scored.`,
+      `${hit.selector} { font-size: ${hit.value} } 無法靜態換算成 px，靜態無法確認，不判定好壞。`));
   }
   const note = len.note ? `（${len.note}）` : "";
-  const ev = `${hit.selector} { font-size: ${hit.value} } ≈ ${fmtPx(len.px)}${note}；門檻：<14px 太小、14–15px 偏小、≥16px 合格。`;
+  const evidence = ev(
+    `${hit.selector} { font-size: ${hit.value} } is about ${fmtPx(len.px)}${note}. Thresholds: under 14px too small, 14-15px small, 16px or more passes.`,
+    `${hit.selector} { font-size: ${hit.value} } ≈ ${fmtPx(len.px)}${note}；門檻：<14px 太小、14–15px 偏小、≥16px 合格。`);
   const status = len.px < 14 ? "fail" : len.px < 16 ? "warn" : "pass";
-  return makeCheck(def, "static", status, ev);
+  return makeCheck(def, "static", status, evidence);
 }
 
 function checkLineHeight(rules, bodyFontPx) {
@@ -459,29 +476,36 @@ function checkLineHeight(rules, bodyFontPx) {
     }
   }
   if (!hit) {
-    return makeCheck(def, "static", "unknown",
-      "找不到 body 的 line-height 宣告，靜態無法確認行距（可能在未提供的外部 CSS），不判定好壞。");
+    return makeCheck(def, "static", "unknown", ev(
+      "No body line-height declaration found, so line spacing cannot be confirmed statically (it may live in external CSS we did not get). Not scored.",
+      "找不到 body 的 line-height 宣告，靜態無法確認行距（可能在未提供的外部 CSS），不判定好壞。"));
   }
   const raw = hit.value.trim().toLowerCase();
-  let ratio = null, how = "";
-  if (/^[\d.]+$/.test(raw)) { ratio = parseFloat(raw); how = "倍率"; }
-  else if (raw.endsWith("%")) { ratio = parseFloat(raw) / 100; how = "百分比換算"; }
+  let ratio = null, how = { en: "", zh: "" };
+  if (/^[\d.]+$/.test(raw)) { ratio = parseFloat(raw); how = { en: "unitless ratio", zh: "倍率" }; }
+  else if (raw.endsWith("%")) { ratio = parseFloat(raw) / 100; how = { en: "converted from percent", zh: "百分比換算" }; }
   else {
     const len = lengthToPx(raw);
     if (len) {
       const base = bodyFontPx || REM_BASE_PX;
       ratio = len.px / base;
-      how = `${fmtPx(len.px)} ÷ 字級 ${fmtPx(base)}${bodyFontPx ? "" : "（字級未知，以 16px 估）"}`;
+      how = {
+        en: `${fmtPx(len.px)} / font size ${fmtPx(base)}${bodyFontPx ? "" : " (font size unknown, estimated at 16px)"}`,
+        zh: `${fmtPx(len.px)} ÷ 字級 ${fmtPx(base)}${bodyFontPx ? "" : "（字級未知，以 16px 估）"}`,
+      };
     }
   }
   if (ratio === null || !Number.isFinite(ratio)) {
-    return makeCheck(def, "static", "unknown",
-      `${hit.selector} { line-height: ${hit.value} } 無法靜態換算成倍率（normal 由字體決定），靜態無法確認，不判定好壞。`);
+    return makeCheck(def, "static", "unknown", ev(
+      `${hit.selector} { line-height: ${hit.value} } cannot be converted to a ratio statically (normal depends on the font). Not scored.`,
+      `${hit.selector} { line-height: ${hit.value} } 無法靜態換算成倍率（normal 由字體決定），靜態無法確認，不判定好壞。`));
   }
   const r = Math.round(ratio * 100) / 100;
-  const ev = `${hit.selector} { line-height: ${hit.value} } ≈ ${r} 倍（${how}）；門檻：<1.25 太擠、1.25–1.4 偏擠、≥1.4 合格。`;
+  const evidence = ev(
+    `${hit.selector} { line-height: ${hit.value} } is about ${r}x (${how.en}). Thresholds: under 1.25 cramped, 1.25-1.4 tight, 1.4 or more passes.`,
+    `${hit.selector} { line-height: ${hit.value} } ≈ ${r} 倍（${how.zh}）；門檻：<1.25 太擠、1.25–1.4 偏擠、≥1.4 合格。`);
   const status = ratio < 1.25 ? "fail" : ratio < 1.4 ? "warn" : "pass";
-  return makeCheck(def, "static", status, ev);
+  return makeCheck(def, "static", status, evidence);
 }
 
 function checkResponsive(html, cssTextsAll) {
@@ -497,19 +521,24 @@ function checkResponsive(html, cssTextsAll) {
     ]),
   )];
   const hasViewport = /<meta\b[^>]*name\s*=\s*["']?viewport/i.test(html);
-  const evBase = `@media 共 ${preludes.length} 個，其中寬度斷點 ${widthQueries.length} 個` +
-    (breakpoints.length ? `（${breakpoints.slice(0, 8).join(", ")}）` : "") +
-    `；viewport meta ${hasViewport ? "有" : "沒有"}。`;
+  const bp = breakpoints.length ? ` (${breakpoints.slice(0, 8).join(", ")})` : "";
+  const evBase = ev(
+    `${preludes.length} @media rules, ${widthQueries.length} of them width breakpoints${bp}; viewport meta ${hasViewport ? "present" : "missing"}.`,
+    `@media 共 ${preludes.length} 個，其中寬度斷點 ${widthQueries.length} 個${breakpoints.length ? `（${breakpoints.slice(0, 8).join(", ")}）` : ""}；viewport meta ${hasViewport ? "有" : "沒有"}。`);
+  const withNote = (en, zh) => ev(evBase.en + en, evBase.zh + zh);
   if (widthQueries.length >= 1) {
-    return makeCheck(def, "static", "pass",
-      evBase + (hasViewport ? "" : "注意：有斷點但缺 viewport meta，手機可能不會照斷點排。"));
+    return makeCheck(def, "static", "pass", hasViewport ? evBase : withNote(
+      " Note: breakpoints exist but the viewport meta is missing, so phones may ignore them.",
+      "注意：有斷點但缺 viewport meta，手機可能不會照斷點排。"));
   }
   if (hasViewport) {
-    return makeCheck(def, "static", "warn",
-      evBase + "有 viewport 但沒有任何寬度斷點，版面可能只是被縮小、沒有為手機重新排（外部 CSS 未提供時也可能漏看）。");
+    return makeCheck(def, "static", "warn", withNote(
+      "Viewport is present but there are no width breakpoints: the layout may only shrink instead of rearranging for phones (external CSS we did not get could hide them).",
+      "有 viewport 但沒有任何寬度斷點，版面可能只是被縮小、沒有為手機重新排（外部 CSS 未提供時也可能漏看）。"));
   }
-  return makeCheck(def, "static", "fail",
-    evBase + "沒有寬度斷點也沒有 viewport meta，手機上多半是桌機版面硬縮小。");
+  return makeCheck(def, "static", "fail", withNote(
+    "No width breakpoints and no viewport meta: on a phone this is most likely the desktop layout squeezed down.",
+    "沒有寬度斷點也沒有 viewport meta，手機上多半是桌機版面硬縮小。"));
 }
 
 const TOUCH_SELECTOR_RE = /(^|[\s>+~])(button|a|input)(?=$|[\s>+~.:\[#])/i;
@@ -539,20 +568,23 @@ function checkTouchCss(rules) {
     measured.push({ selector: rule.selector, ...eff });
   }
   if (!measured.length) {
-    return makeCheck(def, "static", "unknown",
-      "找不到 button/a/input/[role=button] 的 height/min-height 宣告，靜態無法確認按鈕實際高度（可能靠 padding 撐高），不判定好壞。");
+    return makeCheck(def, "static", "unknown", ev(
+      "No height/min-height declarations for button/a/input/[role=button], so real tap height cannot be confirmed statically (padding may provide it). Not scored.",
+      "找不到 button/a/input/[role=button] 的 height/min-height 宣告，靜態無法確認按鈕實際高度（可能靠 padding 撐高），不判定好壞。"));
   }
   const small = measured.filter((m) => m.len.px < 44).sort((a, b) => a.len.px - b.len.px);
-  const list = (arr) => arr.slice(0, 8)
-    .map((m) => `${m.selector} { ${m.prop}: ${m.value} } ≈ ${fmtPx(m.len.px)}`).join("；");
+  const list = (arr, sep = "; ") => arr.slice(0, 8)
+    .map((m) => `${m.selector} { ${m.prop}: ${m.value} } ≈ ${fmtPx(m.len.px)}`).join(sep);
   if (!small.length) {
     const min = measured.reduce((a, b) => (b.len.px < a.len.px ? b : a));
-    return makeCheck(def, "static", "pass",
-      `共 ${measured.length} 條相關規則，最矮的是 ${list([min])}，全部 ≥44px。`);
+    return makeCheck(def, "static", "pass", ev(
+      `${measured.length} relevant rules; the shortest is ${list([min])}; all are 44px or taller.`,
+      `共 ${measured.length} 條相關規則，最矮的是 ${list([min], "；")}，全部 ≥44px。`));
   }
   const status = small.some((m) => m.len.px < 36) ? "fail" : "warn";
-  return makeCheck(def, "static", status,
-    `${small.length}/${measured.length} 條規則高度 <44px：${list(small)}${small.length > 8 ? `；…共 ${small.length} 條` : ""}。門檻：<36px 很難點、36–43px 偏小、≥44px 合格。`);
+  return makeCheck(def, "static", status, ev(
+    `${small.length}/${measured.length} rules are under 44px tall: ${list(small)}${small.length > 8 ? `; ...${small.length} in total` : ""}. Thresholds: under 36px hard to tap, 36-43px small, 44px or more passes.`,
+    `${small.length}/${measured.length} 條規則高度 <44px：${list(small, "；")}${small.length > 8 ? `；…共 ${small.length} 條` : ""}。門檻：<36px 很難點、36–43px 偏小、≥44px 合格。`));
 }
 
 // A rule inside @media (min-width: 768px) never applies on a 390px phone.
@@ -565,7 +597,35 @@ function appliesOnPhone(media) {
   return px <= 390;
 }
 
-function checkOverflowRisk(rules) {
+// Horizontal-scroll containers are the standard way to fit a wide table
+// on a phone: the table keeps its min-width, the wrapper scrolls. A
+// fixed width inside such a wrapper is not a page-overflow bug, and
+// static CSS cannot prove which element wraps which — so when scroll
+// signals exist, table-ish / min-width-utility offenders are downgraded
+// to an info hint that asks for a rendered 390px check instead of
+// entering the fix plan as a defect.
+function scrollContainerSignals(rules, html) {
+  const signals = [];
+  for (const rule of rules) {
+    const ox = (rule.decls.get("overflow-x") || "").trim().toLowerCase();
+    const o = (rule.decls.get("overflow") || "").trim().toLowerCase();
+    if (ox === "auto" || ox === "scroll" || o === "auto" || o === "scroll") {
+      signals.push(`${rule.selector} { overflow${ox ? "-x" : ""}: ${ox || o} }`);
+    }
+  }
+  // Utility classes in markup (Tailwind-style) never appear as CSS rules
+  // in the fetched sheets, so scan class attributes too.
+  if (/class\s*=\s*["'][^"']*\boverflow-x-(auto|scroll)\b/i.test(html || "")) {
+    signals.push("HTML class overflow-x-auto/scroll");
+  } else if (/class\s*=\s*["'][^"']*\boverflow-(auto|scroll)\b/i.test(html || "")) {
+    signals.push("HTML class overflow-auto/scroll");
+  }
+  return [...new Set(signals)].slice(0, 4);
+}
+
+const TABLE_SELECTOR_RE = /(^|[\s>+~.,#:\[])table\b|table[-_]|[-_]table\b|\.min-w-/i;
+
+function checkOverflowRisk(rules, html = "") {
   const def = STATIC_DEFS["d-overflow-risk"];
   const offenders = [];
   for (const rule of rules) {
@@ -581,14 +641,44 @@ function checkOverflowRisk(rules) {
     }
   }
   if (!offenders.length) {
-    return makeCheck(def, "static", "pass",
-      "沒有發現 >390px 且無 max-width:100% 上限的固定寬度（外部 CSS 未提供時可能漏看）。");
+    return makeCheck(def, "static", "pass", ev(
+      "No fixed widths over 390px without a max-width:100% cap were found (external CSS we did not get could hide some).",
+      "沒有發現 >390px 且無 max-width:100% 上限的固定寬度（外部 CSS 未提供時可能漏看）。"));
   }
-  const examples = offenders.slice(0, 5)
-    .map((o) => `${o.selector} { ${o.prop}: ${o.value} } ≈ ${fmtPx(o.px)}`).join("；");
-  const status = offenders.length > 3 ? "fail" : "warn";
-  return makeCheck(def, "static", status,
-    `${offenders.length} 處固定寬度 >390px 且同規則無 max-width:100%：${examples}${offenders.length > 5 ? `；…共 ${offenders.length} 處` : ""}。390px 手機上可能左右捲動或被切掉。`);
+  const examples = (arr, sep = "; ") => arr.slice(0, 5)
+    .map((o) => `${o.selector} { ${o.prop}: ${o.value} } ≈ ${fmtPx(o.px)}`).join(sep);
+  const signals = scrollContainerSignals(rules, html);
+  // Downgrade only offenders that plausibly live in a scroll wrapper:
+  // table-related selectors, or min-width utilities when a scroll
+  // container exists on the page. A plain .wrap{width:1200px} with an
+  // unrelated scroll box elsewhere stays a real finding.
+  const downgraded = offenders.filter((o) =>
+    TABLE_SELECTOR_RE.test(o.selector) && (signals.length > 0 || /table/i.test(o.selector)));
+  const real = offenders.filter((o) => !downgraded.includes(o));
+  const signalNote = signals.length
+    ? ev(`This page has horizontal-scroll container signals: ${signals.join("; ")}.`,
+         `同頁有橫滑容器訊號：${signals.join("；")}。`)
+    : ev("No overflow-x:auto/scroll container signals on this page.",
+         "同頁未發現 overflow-x:auto/scroll 橫滑容器訊號。");
+  if (!real.length) {
+    return makeCheck(def, "static", "info", ev(
+      `${offenders.length} fixed widths over 390px: ${examples(offenders)}. ${signalNote.en} ` +
+      "These may sit inside a table scroll wrapper (table keeps its width, wrapper scrolls sideways — a common pattern). Static checks cannot prove whether the whole page scrolls sideways; " +
+      "confirm with a rendered 390px check before changing anything. Hint only, not in the fix plan.",
+      `${offenders.length} 處固定寬度 >390px：${examples(offenders, "；")}。${signalNote.zh}` +
+      "可能是表格橫滑容器（表格保持寬度、外層左右滑是常見做法），靜態檢查無法確認整頁是否橫捲，" +
+      "需 390px 渲染確認整頁是否橫捲後再決定改不改；先列提示、不進施工單。"));
+  }
+  const status = real.length > 3 ? "fail" : "warn";
+  const downgradeNote = downgraded.length
+    ? ev(` Another ${downgraded.length} widths look like they sit in table scroll wrappers (${examples(downgraded)}) and were downgraded to hints.`,
+         `另有 ${downgraded.length} 處疑似表格橫滑容器內的寬度（${examples(downgraded, "；")}），已降為提示不計入。`)
+    : ev("", "");
+  return makeCheck(def, "static", status, ev(
+    `${real.length} fixed widths over 390px with no max-width:100% in the same rule: ${examples(real)}${real.length > 5 ? `; ...${real.length} in total` : ""}. ` +
+    `${signalNote.en} On a 390px phone these may force sideways scrolling or get cut off.${downgradeNote.en}`,
+    `${real.length} 處固定寬度 >390px 且同規則無 max-width:100%：${examples(real, "；")}${real.length > 5 ? `；…共 ${real.length} 處` : ""}。` +
+    `${signalNote.zh}390px 手機上可能左右捲動或被切掉。${downgradeNote.zh}`));
 }
 
 // First solid color token inside a background shorthand; gradients/images
@@ -604,6 +694,33 @@ function backgroundColorOf(decls) {
   return named || null;
 }
 
+// Well-known brand button colors with white text. Their contrast ratio
+// is low by brand design; telling owners to recolor a LINE/Facebook/
+// WhatsApp/YouTube button trades recognizability for a ratio, so these
+// pairs are reported as a hint only — excluded from the status and the
+// design score. Sources: LINE brand color #06C755 (LINE brand
+// guidelines), WhatsApp #25D366, Facebook #1877F2, YouTube #FF0000
+// (each platform's published brand palette).
+const BRAND_BUTTON_COLORS = new Map([
+  ["#06c755", "LINE"],
+  ["#25d366", "WhatsApp"],
+  ["#1877f2", "Facebook"],
+  ["#ff0000", "YouTube"],
+]);
+
+function normalizeHex(value) {
+  const rgb = parseColor(value);
+  if (!rgb) return null;
+  return "#" + rgb.map((c) => Math.round(c).toString(16).padStart(2, "0")).join("");
+}
+
+function brandButtonOf(fg, bg) {
+  const fgHex = normalizeHex(fg);
+  const bgHex = normalizeHex(bg);
+  if (fgHex !== "#ffffff" || !bgHex) return null; // white text only
+  return BRAND_BUTTON_COLORS.get(bgHex) || null;
+}
+
 function checkContrastStatic(rules) {
   const def = STATIC_DEFS["d-contrast-static"];
   const pairs = [];
@@ -614,19 +731,37 @@ function checkContrastStatic(rules) {
     if (!fg || !bg) continue;
     const ratio = contrastRatio(fg, bg);
     if (ratio === null) { skipped++; continue; } // translucent / var() etc.
-    pairs.push({ selector: rule.selector, fg: fg.trim(), bg: bg.trim(), ratio });
+    pairs.push({ selector: rule.selector, fg: fg.trim(), bg: bg.trim(), ratio, brand: brandButtonOf(fg, bg) });
   }
   if (!pairs.length) {
-    return makeCheck(def, "static", "unknown",
-      `找不到同規則同時寫 color 與 background(-color) 的配對${skipped ? `（${skipped} 組因半透明或 var() 無法計算）` : ""}，靜態無法確認對比，不判定好壞。`);
+    return makeCheck(def, "static", "unknown", ev(
+      `No rule sets both color and background(-color)${skipped ? ` (${skipped} pairs skipped: translucent or var() values cannot be computed)` : ""}, so contrast cannot be confirmed statically. Not scored.`,
+      `找不到同規則同時寫 color 與 background(-color) 的配對${skipped ? `（${skipped} 組因半透明或 var() 無法計算）` : ""}，靜態無法確認對比，不判定好壞。`));
   }
   pairs.sort((a, b) => a.ratio - b.ratio);
-  const worst = pairs[0];
-  const ev = `共 ${pairs.length} 組同規則配對，最差：${worst.selector} { color: ${worst.fg}; background: ${worst.bg} } = ${worst.ratio}:1` +
-    (pairs.length > 1 ? `；次差 ${pairs[1].ratio}:1（${pairs[1].selector}）` : "") +
-    `。門檻：<3:1 幾乎看不清、3–4.5:1 偏弱、≥4.5:1 合格（大字門檻較低，靜態無法分辨字級，一律用 4.5 估）。`;
-  const status = worst.ratio < 3 ? "fail" : worst.ratio < 4.5 ? "warn" : "pass";
-  return makeCheck(def, "static", status, ev);
+  const brandLow = pairs.filter((pair) => pair.brand && pair.ratio < 4.5);
+  const scored = pairs.filter((pair) => !pair.brand);
+  const brandNote = brandLow.length
+    ? ev(` Brand-colour hint (not scored): ${brandLow.map((pair) => `${pair.selector} white text on ${pair.brand} brand colour ${pair.bg} = ${pair.ratio}:1`).join("; ")}. ` +
+      "Recolouring a brand button hurts recognisability, so this is a hint only, not a fix item.",
+      `品牌色提示（不計分）：${brandLow.map((pair) => `${pair.selector} 白字配 ${pair.brand} 品牌色 ${pair.bg} = ${pair.ratio}:1`).join("；")}。` +
+      "品牌色改色傷辨識度，僅提示、不列施工項。")
+    : ev("", "");
+  if (!scored.length) {
+    return makeCheck(def, "static", brandLow.length ? "info" : "pass", ev(
+      `${pairs.length} same-rule colour pairs; the only low-contrast ones are brand buttons.${brandNote.en}`,
+      `共 ${pairs.length} 組同規則配對，低對比的只有品牌色按鈕。${brandNote.zh}`));
+  }
+  const worst = scored[0];
+  const evidence = ev(
+    `${pairs.length} same-rule colour pairs (${scored.length} scored, brand buttons excluded). Worst: ${worst.selector} { color: ${worst.fg}; background: ${worst.bg} } = ${worst.ratio}:1` +
+    (scored.length > 1 ? `; second worst ${scored[1].ratio}:1 (${scored[1].selector})` : "") +
+    `. Thresholds: under 3:1 nearly unreadable, 3-4.5:1 weak, 4.5:1 or more passes (large text has a lower bar; static checks cannot tell font size, so 4.5 is used for all).${brandNote.en}`,
+    `共 ${pairs.length} 組同規則配對（品牌色按鈕除外 ${scored.length} 組計分），最差：${worst.selector} { color: ${worst.fg}; background: ${worst.bg} } = ${worst.ratio}:1` +
+    (scored.length > 1 ? `；次差 ${scored[1].ratio}:1（${scored[1].selector}）` : "") +
+    `。門檻：<3:1 幾乎看不清、3–4.5:1 偏弱、≥4.5:1 合格（大字門檻較低，靜態無法分辨字級，一律用 4.5 估）。${brandNote.zh}`);
+  const status = worst.ratio < 3 ? "fail" : worst.ratio < 4.5 ? "warn" : brandLow.length ? "info" : "pass";
+  return makeCheck(def, "static", status, evidence);
 }
 
 const CTA_TEXT_RE = /開始|計算|試算|查詢|檢測|免費|立即|下載|註冊|訂閱|購買|start|try|calculate|check|get started|sign up|download|subscribe|buy now|free/i;
@@ -647,17 +782,22 @@ function checkFirstScreen(html) {
       break;
     }
   }
-  const approx = "（靜態近似：看 body 前段標記，實際是否在第一屏要渲染實測才算數）";
+  const approx = ev(
+    " (static approximation: looks at the front of the body markup; whether it is truly in the first screen needs a rendered check)",
+    "（靜態近似：看 body 前段標記，實際是否在第一屏要渲染實測才算數）");
   if (!h1Text) {
-    return makeCheck(def, "static", "fail",
-      `body 前段找不到有文字的 H1${h1m ? "（有 H1 但文字是空的）" : ""}${approx}。客人一進來不知道這頁在講什麼。`);
+    return makeCheck(def, "static", "fail", ev(
+      `No H1 with text in the front of the body${h1m ? " (an H1 exists but its text is empty)" : ""}${approx.en}. Visitors cannot tell what this page is about.`,
+      `body 前段找不到有文字的 H1${h1m ? "（有 H1 但文字是空的）" : ""}${approx.zh}。客人一進來不知道這頁在講什麼。`));
   }
   if (!cta) {
-    return makeCheck(def, "static", "warn",
-      `H1「${h1Text.slice(0, 60)}」有，但 body 前段找不到行動型按鈕/連結（文字含開始/計算/查詢/免費/start/try/calculate 等，或 class 含 cta/btn-primary）${approx}。`);
+    return makeCheck(def, "static", "warn", ev(
+      `H1 "${h1Text.slice(0, 60)}" is there, but no action button/link in the front of the body (text containing start/calculate/check/free or similar, or a cta/btn-primary class)${approx.en}.`,
+      `H1「${h1Text.slice(0, 60)}」有，但 body 前段找不到行動型按鈕/連結（文字含開始/計算/查詢/免費/start/try/calculate 等，或 class 含 cta/btn-primary）${approx.zh}。`));
   }
-  return makeCheck(def, "static", "pass",
-    `H1「${h1Text.slice(0, 60)}」＋行動按鈕「${cta.text || cta.cls}」都在 body 前段${approx}。`);
+  return makeCheck(def, "static", "pass", ev(
+    `H1 "${h1Text.slice(0, 60)}" plus action button "${cta.text || cta.cls}" are both in the front of the body${approx.en}.`,
+    `H1「${h1Text.slice(0, 60)}」＋行動按鈕「${cta.text || cta.cls}」都在 body 前段${approx.zh}。`));
 }
 
 const CARD_CLASS_RE = /(^|[-_ ])(card|box|panel|container|wrapper)([-_ ]|$)/i;
@@ -685,11 +825,13 @@ function checkBoxNesting(html) {
       if (chain.length > max) { max = chain.length; maxChain = chain; }
     }
   }
-  const ev = max === 0
-    ? "沒有 card/box/panel/container/wrapper 型 class，框中框 0 層。"
-    : `卡片型 class（card/box/panel/container/wrapper）巢狀最深 ${max} 層：${maxChain.join(" > ")}。門檻：≤2 層合格、3 層偏多、≥4 層太多。`;
+  const evidence = max === 0
+    ? ev("No card/box/panel/container/wrapper classes; box nesting is 0 levels.",
+         "沒有 card/box/panel/container/wrapper 型 class，框中框 0 層。")
+    : ev(`Card-like classes (card/box/panel/container/wrapper) nest ${max} levels deep: ${maxChain.join(" > ")}. Thresholds: 2 or fewer passes, 3 is a lot, 4 or more is too much.`,
+         `卡片型 class（card/box/panel/container/wrapper）巢狀最深 ${max} 層：${maxChain.join(" > ")}。門檻：≤2 層合格、3 層偏多、≥4 層太多。`);
   const status = max <= 2 ? "pass" : max === 3 ? "warn" : "fail";
-  return makeCheck(def, "static", status, ev);
+  return makeCheck(def, "static", status, evidence);
 }
 
 const BUZZWORDS = [
@@ -727,7 +869,8 @@ function checkAiTemplate(html, rules, cssTextsAll) {
     const namedHit = /\b(purple|violet|indigo)\b/i.test(inner);
     const hexHit = (inner.match(/#[0-9a-f]{3,8}\b/gi) || []).find(isPurpleBlueHex);
     if (namedHit || hexHit) {
-      hits.push(`紫藍漸層 linear-gradient(${inner.trim().slice(0, 60)})`);
+      hits.push(ev(`purple-blue gradient linear-gradient(${inner.trim().slice(0, 60)})`,
+                   `紫藍漸層 linear-gradient(${inner.trim().slice(0, 60)})`));
       break;
     }
   }
@@ -739,30 +882,35 @@ function checkAiTemplate(html, rules, cssTextsAll) {
   for (const m of body.matchAll(/<(h2|h3|li)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
     emojiCount += (stripTags(m[2]).match(emojiRe) || []).length;
   }
-  if (emojiCount >= 3) hits.push(`emoji 特色卡（h2/h3/li 裡共 ${emojiCount} 個 emoji）`);
+  if (emojiCount >= 3) hits.push(ev(`emoji feature cards (${emojiCount} emoji across h2/h3/li)`,
+                                     `emoji 特色卡（h2/h3/li 裡共 ${emojiCount} 個 emoji）`));
 
   // 3. buzzwords in visible text
   const text = stripTags(html).toLowerCase();
   const words = BUZZWORDS.filter((w) => text.includes(w.toLowerCase()));
-  if (words.length) hits.push(`套版空話：${words.slice(0, 6).join("、")}`);
+  if (words.length) hits.push(ev(`buzzwords: ${words.slice(0, 6).join(", ")}`,
+                                  `套版空話：${words.slice(0, 6).join("、")}`));
 
   // 4. centered hero
   const heroCentered = rules.some((rule) =>
     /hero/i.test(rule.selector) &&
     (rule.decls.get("text-align") || "").trim().toLowerCase() === "center");
-  if (heroCentered) hits.push("置中 hero（hero 選擇器 text-align: center）");
+  if (heroCentered) hits.push(ev("centred hero (hero selector with text-align: center)",
+                                  "置中 hero（hero 選擇器 text-align: center）"));
 
   // 5. Inter font
   const interInCss = /font-family\s*:[^;}]*\bInter\b/i.test(stripCssComments(allCss)) ||
     rules.some((r) => /\bInter\b/.test(r.decls.get("font-family") || ""));
   const interInLink = /family=Inter\b/i.test(html);
-  if (interInCss || interInLink) hits.push("Inter 字體宣告");
+  if (interInCss || interInLink) hits.push(ev("Inter font declaration", "Inter 字體宣告"));
 
   const status = hits.length >= 3 ? "warn" : hits.length >= 1 ? "info" : "pass";
-  const ev = hits.length
-    ? `命中 ${hits.length}/5 項特徵：${hits.join("；")}。命中 ≥3 項提醒、1–2 項僅供參考（風格項不計分）。`
-    : "5 項特徵（紫藍漸層、emoji 特色卡、套版空話、置中 hero、Inter 字體）都沒命中。";
-  return makeCheck(def, "static", status, ev);
+  const evidence = hits.length
+    ? ev(`${hits.length}/5 template traits matched: ${hits.map((h) => h.en).join("; ")}. 3 or more is a warning, 1-2 is FYI only (style item, not scored).`,
+         `命中 ${hits.length}/5 項特徵：${hits.map((h) => h.zh).join("；")}。命中 ≥3 項提醒、1–2 項僅供參考（風格項不計分）。`)
+    : ev("None of the 5 traits matched (purple-blue gradient, emoji feature cards, buzzwords, centred hero, Inter font).",
+         "5 項特徵（紫藍漸層、emoji 特色卡、套版空話、置中 hero、Inter 字體）都沒命中。");
+  return makeCheck(def, "static", status, evidence);
 }
 
 export function staticDesignSignals(html, cssTexts = []) {
@@ -785,7 +933,7 @@ export function staticDesignSignals(html, cssTexts = []) {
     checkLineHeight(rules, bodyFontPx),
     checkResponsive(safeHtml, cssTextsAll),
     checkTouchCss(rules),
-    checkOverflowRisk(rules),
+    checkOverflowRisk(rules, safeHtml),
     checkContrastStatic(rules),
     checkFirstScreen(safeHtml),
     checkBoxNesting(safeHtml),
@@ -890,9 +1038,12 @@ export function analyzeRenderedMetrics(metrics) {
   const viewports = Array.isArray(metrics?.viewports) ? metrics.viewports.filter((v) => v && typeof v === "object") : [];
   const mobile = viewports.find((v) => v.width === 390) ||
     [...viewports].sort((a, b) => (a.width || 0) - (b.width || 0))[0] || null;
-  const shot = mobile?.screenshot ? `截圖 ${mobile.screenshot}` : "無截圖檔名";
-  const unknown = (id, what) => makeCheck(RENDERED_DEFS[id], "rendered", "unknown",
-    `量測資料缺 ${what}，無法判定（不當作失敗）。`);
+  const shot = mobile?.screenshot
+    ? ev(`screenshot ${mobile.screenshot}`, `截圖 ${mobile.screenshot}`)
+    : ev("no screenshot filename", "無截圖檔名");
+  const unknown = (id, what) => makeCheck(RENDERED_DEFS[id], "rendered", "unknown", ev(
+    `Measurement data is missing ${what}, so this cannot be judged (not counted as a failure).`,
+    `量測資料缺 ${what}，無法判定（不當作失敗）。`));
   const checks = [];
 
   // r-overflow: any viewport
@@ -902,23 +1053,30 @@ export function analyzeRenderedMetrics(metrics) {
     if (!measured.length) checks.push(unknown("r-overflow", "overflowX"));
     else {
       const worst = Math.max(...measured.map((v) => v.overflowX));
-      const ev = measured.map((v) => `${v.width}px 寬溢出 ${v.overflowX}px`).join("；") +
-        `（${shot}）。門檻：0 合格、1–4px 提醒、>4px 客人要左右滑。`;
-      checks.push(makeCheck(def, "rendered", worst > 4 ? "fail" : worst > 0 ? "warn" : "pass", ev));
+      const evidence = ev(
+        measured.map((v) => `${v.width}px wide overflows by ${v.overflowX}px`).join("; ") +
+        ` (${shot.en}). Thresholds: 0 passes, 1-4px is a warning, over 4px forces sideways scrolling.`,
+        measured.map((v) => `${v.width}px 寬溢出 ${v.overflowX}px`).join("；") +
+        `（${shot.zh}）。門檻：0 合格、1–4px 提醒、>4px 客人要左右滑。`);
+      checks.push(makeCheck(def, "rendered", worst > 4 ? "fail" : worst > 0 ? "warn" : "pass", evidence));
     }
   }
 
   // r-small-text: 390px viewport
   {
     const def = RENDERED_DEFS["r-small-text"];
-    if (!mobile || !isNum(mobile.smallTextRatio)) checks.push(unknown("r-small-text", "390px 的 smallTextRatio"));
+    if (!mobile || !isNum(mobile.smallTextRatio)) checks.push(unknown("r-small-text", "smallTextRatio at 390px"));
     else {
       const pct = Math.round(mobile.smallTextRatio * 1000) / 10;
-      const ev = `${mobile.width}px 寬下，${pct}% 的文字元素小於 14px` +
+      const evidence = ev(
+        `At ${mobile.width}px wide, ${pct}% of text elements are under 14px` +
+        (isNum(mobile.bodyFontSize) ? `; body font size ${mobile.bodyFontSize}px` : "") +
+        ` (${shot.en}). Thresholds: 10% or less passes, 10-25% is a lot, over 25% is too much tiny text.`,
+        `${mobile.width}px 寬下，${pct}% 的文字元素小於 14px` +
         (isNum(mobile.bodyFontSize) ? `，body 字級 ${mobile.bodyFontSize}px` : "") +
-        `（${shot}）。門檻：≤10% 合格、10–25% 偏多、>25% 太多小字。`;
+        `（${shot.zh}）。門檻：≤10% 合格、10–25% 偏多、>25% 太多小字。`);
       const status = mobile.smallTextRatio > 0.25 ? "fail" : mobile.smallTextRatio > 0.1 ? "warn" : "pass";
-      checks.push(makeCheck(def, "rendered", status, ev));
+      checks.push(makeCheck(def, "rendered", status, evidence));
     }
   }
 
@@ -929,9 +1087,12 @@ export function analyzeRenderedMetrics(metrics) {
     if (!measured.length) checks.push(unknown("r-line-height", "lineHeightBad"));
     else {
       const worst = Math.max(...measured.map((v) => v.lineHeightBad));
-      const ev = measured.map((v) => `${v.width}px 寬有 ${v.lineHeightBad} 段長文行距 <1.4 倍`).join("；") +
-        `（${shot}）。門檻：0 段合格、1–5 段偏擠、>5 段太擠。`;
-      checks.push(makeCheck(def, "rendered", worst > 5 ? "fail" : worst > 0 ? "warn" : "pass", ev));
+      const evidence = ev(
+        measured.map((v) => `${v.width}px wide has ${v.lineHeightBad} long paragraphs with line-height under 1.4x`).join("; ") +
+        ` (${shot.en}). Thresholds: 0 passes, 1-5 is tight, over 5 is cramped.`,
+        measured.map((v) => `${v.width}px 寬有 ${v.lineHeightBad} 段長文行距 <1.4 倍`).join("；") +
+        `（${shot.zh}）。門檻：0 段合格、1–5 段偏擠、>5 段太擠。`);
+      checks.push(makeCheck(def, "rendered", worst > 5 ? "fail" : worst > 0 ? "warn" : "pass", evidence));
     }
   }
 
@@ -945,15 +1106,20 @@ export function analyzeRenderedMetrics(metrics) {
       const worsts = measured.map((v) => v.contrastWorst).filter(isNum);
       const worst = worsts.length ? Math.min(...worsts) : null;
       const examples = measured.flatMap((v) => (Array.isArray(v.contrastExamples) ? v.contrastExamples : [])).slice(0, 3);
-      const ev = `對比不足的文字元素最多 ${badMax} 個` +
+      const evidence = ev(
+        `At most ${badMax} text elements with insufficient contrast` +
+        (worst !== null ? `; worst ratio ${worst}:1` : "") +
+        (examples.length ? ` (e.g. ${examples.join("; ")})` : "") +
+        ` (${shot.en}). Thresholds: normal text 4.5:1, large text 3:1; a worst ratio under 3:1 is nearly unreadable.`,
+        `對比不足的文字元素最多 ${badMax} 個` +
         (worst !== null ? `，最差比值 ${worst}:1` : "") +
         (examples.length ? `（例：${examples.join("；")}）` : "") +
-        `（${shot}）。門檻：一般文字 4.5:1、大字 3:1；最差 <3:1 幾乎看不清。`;
+        `（${shot.zh}）。門檻：一般文字 4.5:1、大字 3:1；最差 <3:1 幾乎看不清。`);
       let status;
       if (badMax === 0 && (worst === null || worst >= 3)) status = "pass";
       else if ((worst !== null && worst < 3) || badMax > 10) status = "fail";
       else status = "warn";
-      checks.push(makeCheck(def, "rendered", status, ev));
+      checks.push(makeCheck(def, "rendered", status, evidence));
     }
   }
 
@@ -965,20 +1131,26 @@ export function analyzeRenderedMetrics(metrics) {
     else {
       const all = measured.flatMap((v) => v.touchSmall.map((t) => ({ ...t, vw: v.width })));
       if (!all.length) {
-        checks.push(makeCheck(def, "rendered", "pass",
-          `量測的視窗裡沒有小於 44×44px 的可點元素（${shot}）。`));
+        checks.push(makeCheck(def, "rendered", "pass", ev(
+          `No tappable elements under 44x44px in the measured viewports (${shot.en}).`,
+          `量測的視窗裡沒有小於 44×44px 的可點元素（${shot.zh}）。`)));
       } else {
         const sized = all.filter((t) => isNum(t.w) && isNum(t.h));
         const smallest = sized.length
           ? sized.reduce((a, b) => (Math.min(b.w, b.h) < Math.min(a.w, a.h) ? b : a)) : null;
         const examples = all.slice(0, 5)
-          .map((t) => `${t.selector || "(無選擇器)"} ${t.w}×${t.h}px`).join("；");
-        const ev = `${all.length} 個可點元素小於 44×44px：${examples}` +
+          .map((t) => `${t.selector || "(no selector)"} ${t.w}x${t.h}px`);
+        const evidence = ev(
+          `${all.length} tappable elements under 44x44px: ${examples.join("; ")}` +
+          (all.length > 5 ? `; ...${all.length} in total (list may be capped)` : "") +
+          (smallest ? `. Smallest side ${Math.min(smallest.w, smallest.h)}px` : "") +
+          ` (${shot.en}). Thresholds: under 36px hard to tap, 36-43px small, 44px or more passes.`,
+          `${all.length} 個可點元素小於 44×44px：${examples.join("；")}` +
           (all.length > 5 ? `；…共 ${all.length} 個（清單可能有上限）` : "") +
           (smallest ? `。最小邊 ${Math.min(smallest.w, smallest.h)}px` : "") +
-          `（${shot}）。門檻：<36px 很難點、36–43px 偏小、≥44px 合格。`;
+          `（${shot.zh}）。門檻：<36px 很難點、36–43px 偏小、≥44px 合格。`);
         const status = smallest && Math.min(smallest.w, smallest.h) < 36 ? "fail" : "warn";
-        checks.push(makeCheck(def, "rendered", status, ev));
+        checks.push(makeCheck(def, "rendered", status, evidence));
       }
     }
   }
@@ -987,19 +1159,25 @@ export function analyzeRenderedMetrics(metrics) {
   {
     const def = RENDERED_DEFS["r-first-screen"];
     const fs = mobile?.firstScreen;
-    if (!mobile || !fs || typeof fs !== "object") checks.push(unknown("r-first-screen", "390px 的 firstScreen"));
+    if (!mobile || !fs || typeof fs !== "object") checks.push(unknown("r-first-screen", "firstScreen at 390px"));
     else {
       const navPct = isNum(fs.navHeightRatio) ? Math.round(fs.navHeightRatio * 1000) / 10 : null;
-      const ev = `${mobile.width}px 第一屏：H1 ${fs.h1Visible === true ? "看得到" : fs.h1Visible === false ? "看不到" : "未量測"}、` +
-        `行動按鈕 ${fs.ctaVisible === true ? "看得到" : fs.ctaVisible === false ? "看不到" : "未量測"}` +
+      const seen = (v) => v === true ? "visible" : v === false ? "not visible" : "not measured";
+      const seenZh = (v) => v === true ? "看得到" : v === false ? "看不到" : "未量測";
+      const evidence = ev(
+        `${mobile.width}px first screen: H1 ${seen(fs.h1Visible)}, action button ${seen(fs.ctaVisible)}` +
+        (navPct !== null ? `, navigation takes ${navPct}% of screen height` : "") +
+        ` (${shot.en}). Thresholds: headline and button both in the first screen, navigation under 25% of the screen.`,
+        `${mobile.width}px 第一屏：H1 ${seenZh(fs.h1Visible)}、` +
+        `行動按鈕 ${seenZh(fs.ctaVisible)}` +
         (navPct !== null ? `、導覽列佔畫面高 ${navPct}%` : "") +
-        `（${shot}）。門檻：標題和按鈕都要在第一屏，導覽列 >25% 太高。`;
+        `（${shot.zh}）。門檻：標題和按鈕都要在第一屏，導覽列 >25% 太高。`);
       let status;
       if (fs.h1Visible === false) status = "fail";
       else if (fs.ctaVisible === false || (isNum(fs.navHeightRatio) && fs.navHeightRatio > 0.25)) status = "warn";
       else if (fs.h1Visible === true && fs.ctaVisible === true) status = "pass";
       else status = "unknown";
-      checks.push(makeCheck(def, "rendered", status, ev));
+      checks.push(makeCheck(def, "rendered", status, evidence));
     }
   }
 
@@ -1010,9 +1188,12 @@ export function analyzeRenderedMetrics(metrics) {
     if (!measured.length) checks.push(unknown("r-box-nesting", "boxNestingMax"));
     else {
       const max = Math.max(...measured.map((v) => v.boxNestingMax));
-      const ev = `卡片型容器（card/box/panel/container/wrapper）巢狀最深 ${max} 層` +
-        `（${measured.map((v) => `${v.width}px:${v.boxNestingMax}層`).join("、")}，${shot}）。門檻：≤2 層合格、3 層偏多、≥4 層太多（風格項不計分）。`;
-      checks.push(makeCheck(def, "rendered", max <= 2 ? "pass" : max === 3 ? "warn" : "fail", ev));
+      const evidence = ev(
+        `Card-like containers (card/box/panel/container/wrapper) nest ${max} levels deep ` +
+        `(${measured.map((v) => `${v.width}px: ${v.boxNestingMax} levels`).join(", ")}; ${shot.en}). Thresholds: 2 or fewer passes, 3 is a lot, 4 or more is too much (style item, not scored).`,
+        `卡片型容器（card/box/panel/container/wrapper）巢狀最深 ${max} 層` +
+        `（${measured.map((v) => `${v.width}px:${v.boxNestingMax}層`).join("、")}，${shot.zh}）。門檻：≤2 層合格、3 層偏多、≥4 層太多（風格項不計分）。`);
+      checks.push(makeCheck(def, "rendered", max <= 2 ? "pass" : max === 3 ? "warn" : "fail", evidence));
     }
   }
 
