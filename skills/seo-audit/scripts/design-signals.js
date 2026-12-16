@@ -196,8 +196,8 @@ function lengthToPx(value) {
   if (!Number.isFinite(n)) return null;
   const unit = m[2] || "";
   if (unit === "px" || (unit === "" && n === 0)) return { px: n, note: "" };
-  if (unit === "rem" || unit === "em") return { px: n * REM_BASE_PX, note: `${unit}×${REM_BASE_PX}px 基準換算` };
-  if (unit === "pt") return { px: (n * 96) / 72, note: "pt 換算" };
+  if (unit === "rem" || unit === "em") return { px: n * REM_BASE_PX, note: `${unit} x ${REM_BASE_PX}px base` };
+  if (unit === "pt") return { px: (n * 96) / 72, note: "pt converted" };
   if (unit === "%") return { px: (n / 100) * REM_BASE_PX, note: `% 以 ${REM_BASE_PX}px 為基準換算` };
   return null; // unitless non-zero is invalid CSS for lengths
 }
@@ -561,7 +561,10 @@ function checkTouchCss(rules) {
       .map((p) => [p, rule.decls.get(p)])
       .filter(([, v]) => v !== undefined)
       .map(([p, v]) => ({ prop: p, value: v, len: lengthToPx(v) }))
-      .filter((h) => h.len && h.len.px > 0); // min-height:0 is a reset, not a size
+      // min-height:0 is a reset, not a size; percentage heights are
+      // relative to the container (e.g. a full-row checkbox overlay),
+      // so they say nothing about absolute tap height — skip them.
+      .filter((h) => h.len && h.len.px > 0 && !String(h.value).trim().endsWith("%"));
     if (!heights.length) continue;
     // min-height wins over a smaller height, so the effective floor is the max.
     const eff = heights.reduce((a, b) => (b.len.px > a.len.px ? b : a));

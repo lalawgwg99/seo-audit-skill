@@ -314,3 +314,12 @@ test("report charts and flow diagram are present with bilingual labels", async (
   assert.match(app, /施工單分佈/);
   assert.match(app, /gate-icon/);
 });
+
+test("touch CSS: percentage height overlay is not judged as tiny", () => {
+  const html = `<html><head><style>
+    .row input{position:absolute;inset:0;width:100%;height:100%}
+    button{min-height:48px} body{font-size:16px}</style></head>
+    <body><label class="row"><input type="checkbox">x</label><button>go</button></body></html>`;
+  const byId = Object.fromEntries(staticDesignSignals(html, []).map((c) => [c.id, c]));
+  assert.equal(byId["d-touch-css"].status, "pass");
+});
