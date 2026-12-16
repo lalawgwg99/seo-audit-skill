@@ -7,6 +7,7 @@
 // checks are the available layer — documented in docs/architecture.md.
 
 import { analyze } from "./audit-core.js";
+import { enrichReport } from "./health.js";
 
 const MAX_REDIRECTS = 5;
 const MAX_BYTES = 2_000_000;
@@ -144,9 +145,31 @@ export async function auditUrl(rawUrl, opts = {}) {
     ? { found: true, linkCount: (llmsRes.text.match(/https?:\/\//g) || []).length }
     : { found: false };
 
-  return analyze(page.html, {
+  // Same-origin stylesheets feed the static design signals (font sizes,
+  // touch-target declarations, fixed widths, contrast pairs). Capped at
+  // 3 files / 256 KB each, same SSRF validation as every other fetch.
+  // Cross-origin CSS is skipped: static signals say "unknown" instead of
+  // guessing, and the deep-render CLI measures the real layout anyway.
+  const cssTexts = [];
+  const sheetHrefs = [...page.html.matchAll(/<link\b[^>]*rel\s*=\s*["'][^"']*stylesheet[^"']*["'][^>]*>/gi)]
+    .map((m) => (m[0].match(/href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i) || []).slice(1).find(Boolean))
+    .filter(Boolean)
+    .slice(0, 6);
+  for (const href of sheetHrefs) {
+    if (cssTexts.length >= 3) break;
+    let sheetUrl;
+    try { sheetUrl = new URL(href, page.finalUrl); } catch { continue; }
+    if (sheetUrl.origin !== origin) continue;
+    const res = await fetchText(sheetUrl.toString(), opts.resolveCheck);
+    if (res.text && !/<html[\s>]/i.test(res.text.slice(0, 256))) {
+      cssTexts.push(res.text.slice(0, 256_000));
+    }
+  }
+
+  const report = analyze(page.html, {
     url: rawUrl, finalUrl: page.finalUrl, status: page.status,
     redirectCount: page.redirectCount, loadMs: page.loadMs, htmlBytes: page.htmlBytes,
     robotsTxt, sitemap, llmsTxt,
   });
+  return enrichReport(report, page.html, { cssTexts });
 }

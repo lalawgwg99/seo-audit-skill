@@ -1,8 +1,9 @@
-# SEO Audit Skill + Checker
+# Site Health Check — SEO Audit Skill + Checker
 
-**Score any website 0–100 and see exactly what is missing and what to fix
-first — as an AI agent skill, a zero-dependency CLI, and a web page, all
-running the same engine.**
+**Paste a URL, see what to fix first: SEO score, design signals, site
+type, a monetization gate, and a P0/P1/P2 fix list with evidence — as an
+AI agent skill, a zero-dependency CLI, and a web page, all running the
+same engine.**
 
 🌐 Web checker: https://seo-audit-skill.pages.dev ·
 mirror: https://lalawgwg99.github.io/seo-audit-skill/
@@ -33,10 +34,39 @@ node bin/seo-audit.mjs https://example.com          # English report
 node bin/seo-audit.mjs https://example.com --zh     # 繁體中文報告
 node bin/seo-audit.mjs https://example.com --md     # Markdown
 node bin/seo-audit.mjs https://example.com --json   # audit.json
-node bin/seo-audit.mjs https://example.com --fix-plan  # FIX_PLAN + AI fix prompt
+node bin/seo-audit.mjs https://example.com --fix-plan  # P0/P1/P2 plan + AI fix prompt
+node bin/design-deep.mjs https://example.com           # deep render: 390px/1440px screenshots + metrics.json
+node bin/seo-audit.mjs https://example.com --rendered design-deep-out/metrics.json
 ```
 
-## What it checks
+## Full-site health layer
+
+Beyond the SEO score, every report now includes:
+
+- **Verdict + fix these three first** — plain language: stop the
+  bleeding, fix first, or worth continued investment.
+- **P0/P1/P2 action plan** — SEO and design findings merged, ranked by
+  impact per estimated hour, each with evidence, fix, effort and how to
+  verify. The web page copies it as a paste-ready spec pack for an AI
+  editor.
+- **Design signals** — font size, line height, responsive breakpoints,
+  touch-target declarations, fixed-width overflow risk, contrast pairs,
+  first-screen value. On the web these are a **static estimate** from
+  HTML/CSS (labelled as such, never sold as a render). For real
+  measurements, `bin/design-deep.mjs` drives your local headless Chrome
+  at 390px and 1440px, saves screenshots, and writes `metrics.json` to
+  import back into the web report. Style findings (box-in-box,
+  AI-template features) are toggleable and never enter the hard score.
+- **Site type + monetization gate** — tool / content / commerce /
+  divination / other, tracking detection (GA4/GTM/AdSense/affiliate),
+  and revenue paths with placement rules — but only if the site passes
+  the gate. Below the bar, the report says fix the basics first and
+  shows no monetization paths. Commission figures are never hard-coded.
+- **Traffic readiness, not traffic guesses** — without your GA/Search
+  Console permission nobody can see real traffic, so the report scores
+  whether the site can receive and measure it instead.
+
+## What it checks (SEO)
 
 26 scored checks (+2 info-only) in five dimensions, every result
 with the evidence found:
@@ -121,8 +151,11 @@ npm test
 ## 繁體中文摘要
 
 一個引擎、三個入口：AI agent skill、零依賴 CLI、網頁檢測器。
-輸入網址就得到 0–100 總分、五個維度分數、依扣分排序的修復清單，
-每一項都附實際查到的證據。報告支援英文與繁體中文；中文標題與描述
+輸入網址就得到 SEO 總分、設計訊號、白話體質判定、先改哪三件、
+P0/P1/P2 施工單、站型與分潤閘門建議，每一項都附證據。網頁版設計
+檢查是 HTML/CSS 靜態估計（明標示）；要 390px/1440px 實測，跑
+`node bin/design-deep.mjs <網址>` 用本機 Chrome 量測再匯入報告。
+流量不猜：沒有 GA/Search Console 授權看不到真流量，只審流量承接體質。報告支援英文與繁體中文；中文標題與描述
 用加權長度判斷，不拿英文標準硬套。無法驗證的項目排除計分並明示，
 不灌水、不猜測。安裝：`npx skills add lalawgwg99/seo-audit-skill
 --skill seo-audit`。變現規劃見

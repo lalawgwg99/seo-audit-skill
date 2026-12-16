@@ -1,44 +1,77 @@
 import { analyze, gradeLabel } from "../src/audit-core.js";
+import { enrichReport, mergeRenderedMetrics } from "../src/health.js";
 import { RECOMMENDATIONS, CONTACT_EMAIL } from "./config.js";
 
 const I18N = {
   en: {
-    kicker: "FREE WEBSITE SEO CHECKER", h1: "What is your site missing?",
-    lede: "Paste a URL. You get a 0–100 score, five dimension scores, and the fix list in the order that matters — every item with the evidence we found.",
+    kicker: "FREE WEBSITE HEALTH CHECK", h1: "What should you fix first?",
+    lede: "Paste a URL. You get an SEO score, design signals, a plain-language verdict, monetization advice for your site type, and a P0/P1/P2 fix list — every item with evidence.",
     urlLabel: "Website URL", run: "Run audit", running: "Auditing…",
-    hint: "Checks title, meta, canonical, robots, sitemap, headings, Open Graph, JSON-LD, alt text, internal links, speed signals and more. Nothing is stored.",
-    copy: "Copy report", copied: "Copied ✓", fixPrompt: "Copy AI fix prompt", dims: "Dimension scores", fixFirst: "Fix first",
+    hint: "SEO (26 checks) + design signals from HTML/CSS + site type + monetization gate. Design here is a static estimate; import deep-render metrics for real 390px/1440px measurements. Nothing is stored.",
+    copy: "Copy report", copied: "Copied ✓", fixPrompt: "Copy fix spec pack", dims: "Dimension scores", fixFirst: "Fix first",
     allPass: "Nothing to fix in this check set. Keep publishing.",
     recTitle: "Tools that help with the gaps above",
     disclosure: "Affiliate disclosure: links below may earn us a commission at no extra cost to you. Scores are never adjusted for commission.",
     allChecks: "All checks", ctaTitle: "Want the full-site version?",
     ctaBody: "This page checks one URL. A deep audit crawls the whole site, compares competitors, and hands you a fix plan you can give to a developer. Tell us your site and we will reply with scope and price.",
     ctaBtn: "Request a deep audit", howTitle: "How the score works",
-    howBody: "26 scored checks (+2 info-only) in five dimensions — crawlable & indexable 30, page structure & content 25, performance & mobile 20, structured data & trust 15, AI search & social readiness 10 — plus fatal-error hard caps (HTTP 4xx/5xx or noindex caps at 30, robots blocking Googlebot at 35, no HTTPS at 50; a WAF block — 401/403/429 — returns no score). Pass earns full points, warn half, fail zero. Anything we cannot verify on the fetch path is excluded and labelled, never silently scored. The same engine runs in the open-source CLI and agent skill on GitHub.",
+    howBody: "SEO: 26 scored checks (+2 info-only) in five dimensions — crawlable & indexable 30, page structure & content 25, performance & mobile 20, structured data & trust 15, AI search & social readiness 10 — plus fatal-error hard caps (HTTP 4xx/5xx or noindex caps at 30, robots blocking Googlebot at 35, no HTTPS at 50; a WAF block — 401/403/429 — returns no score). Pass earns full points, warn half, fail zero. Anything we cannot verify on the fetch path is excluded and labelled, never silently scored. The same engine runs in the open-source CLI and agent skill on GitHub.",
     footer: "Open source (MIT). Scores are a diagnostic, not a ranking guarantee.",
     missTitle: "What site owners usually miss",
     missBody: "The same gaps show up again and again: a title written for the owner instead of the searcher, no meta description so Google invents one, sharing links with no preview image, a sitemap that was never submitted, headings chosen for font size instead of structure, and images with no alt text. None of these need a rebuild. Most take minutes once you can see them listed with evidence, which is exactly what the audit above does. Fix the top three items, re-run the check, and watch the score move before spending money on ads or a redesign.",
+    verdictTitle: "Verdict", importTitle: "Deep render (390px / 1440px)",
+    importNote: "Run node bin/design-deep.mjs <url> with your local Chrome, then import metrics.json here to merge real rendered measurements into this report.",
+    importBtn: "Import metrics.json", importOk: "Rendered measurements merged ✓",
+    importErr: "That file is not a design-deep metrics.json.",
+    top3Title: "Fix these three first",
+    planTitle: "Full fix plan (P0 stop the bleeding · P1 improve · P2 polish)",
+    designTitle: "Design signals",
+    styleToggle: "Style check (less-box / anti-template) — shown separately, never in the hard score",
+    moneyTitle: "Monetization", trafficTitle: "Traffic readiness (not traffic numbers)",
+    trafficNote: "Without your GA/Search Console permission nobody can see your real traffic, so we never guess it. This checks whether the site can receive and measure traffic.",
+    effort: (h) => `~${h}h`, verifyLabel: "Verify", placementLabel: "Placement", warningLabel: "Watch out",
+    gatePass: "Monetization gate: passed — the site is ready to earn, carefully.",
+    gateFail: "Monetization gate: not yet — fix the basics below before adding ads or affiliate links.",
+    siteTypeLabel: "Site type", designScoreLabel: "Design score",
+    designStaticNote: "Static estimate from HTML/CSS declarations — the page was not rendered. Import deep-render metrics for measured values.",
+    designRenderedNote: "Includes real rendered measurements from headless Chrome (390px + 1440px) plus static signals.",
     fetching: "Fetching the page…", error: "Could not fetch that URL. Check it is public and try again.",
     proxyNote: "Fetched through a public CORS proxy (static hosting has no backend), so load time and redirect count could not be measured and were excluded from scoring.",
     apiNote: "Fetched directly by the audit backend.",
     unknownNote: (n) => `${n} check(s) could not be verified and were excluded from scoring.`,
   },
   zh: {
-    kicker: "免費網站 SEO 檢測", h1: "你的網站還缺什麼？",
-    lede: "貼上網址，馬上得到 0–100 總分、五個維度分數，還有依重要性排好的修復清單——每一項都附我們實際查到的證據。",
+    kicker: "免費網站全站健檢", h1: "先改哪裡最有用？",
+    lede: "貼上網址，馬上得到 SEO 分數、設計訊號、白話體質判定、依站型給的分潤建議，還有 P0/P1/P2 施工單——每一項都附證據。",
     urlLabel: "網站網址", run: "開始檢測", running: "檢測中…",
-    hint: "檢查 title、meta、canonical、robots、sitemap、標題階層、Open Graph、JSON-LD、圖片 alt、內部連結、速度訊號等。不儲存任何資料。",
-    copy: "複製報告", copied: "已複製 ✓", fixPrompt: "複製 AI 修復 prompt", dims: "各維度分數", fixFirst: "優先修復",
+    hint: "SEO 26 項＋HTML/CSS 設計訊號＋站型＋變現閘門。設計是靜態估計；要 390px/1440px 實測請匯入深度渲染量測。不儲存任何資料。",
+    copy: "複製報告", copied: "已複製 ✓", fixPrompt: "複製改碼規格包", dims: "各維度分數", fixFirst: "優先修復",
     allPass: "這組檢查沒有要修的，繼續發內容吧。",
     recTitle: "能補上上面缺口的工具",
     disclosure: "分潤揭露：以下連結可能讓我們取得佣金，你的價格不變。分數絕不因佣金調整。",
     allChecks: "全部檢查", ctaTitle: "想要全站深度版？",
     ctaBody: "這一頁只檢測單一網址。深度審查會爬完整個網站、對照競品，給你一份能直接交給工程師的修復計畫。把你的網站寄給我們，我們回覆範圍與報價。",
     ctaBtn: "申請深度審查", howTitle: "分數怎麼算",
-    howBody: "26 項計分檢查（另 2 項僅供參考）分五個維度——可抓取與可索引 30、頁面結構與內容 25、效能與行動體驗 20、結構化資料與信任 15、AI 搜尋與社群就緒 10——另有致命錯誤封頂（HTTP 4xx/5xx 或 noindex 封頂 30、robots 擋 Googlebot 封頂 35、無 HTTPS 封頂 50；被 WAF 擋下——401/403/429——則不給分）。通過拿滿分、警告拿一半、失敗零分。抓取路徑無法驗證的項目會排除計分並標示，絕不偷偷給分。同一個引擎也跑在 GitHub 上的開源 CLI 與 agent skill。",
+    howBody: "SEO：26 項計分檢查（另 2 項僅供參考）分五個維度——可抓取與可索引 30、頁面結構與內容 25、效能與行動體驗 20、結構化資料與信任 15、AI 搜尋與社群就緒 10——另有致命錯誤封頂（HTTP 4xx/5xx 或 noindex 封頂 30、robots 擋 Googlebot 封頂 35、無 HTTPS 封頂 50；被 WAF 擋下——401/403/429——則不給分）。通過拿滿分、警告拿一半、失敗零分。抓取路徑無法驗證的項目會排除計分並標示，絕不偷偷給分。同一個引擎也跑在 GitHub 上的開源 CLI 與 agent skill。",
     footer: "開源（MIT）。分數是診斷，不是排名保證。",
     missTitle: "網站主最常漏掉的東西",
     missBody: "同樣的缺口一再出現：標題寫給自己看而不是寫給搜尋的人、沒有 meta description 讓 Google 自己亂湊、分享連結沒有預覽圖、sitemap 從沒提交過、標題階層照字體大小選而不是照結構、圖片沒有 alt。這些都不用重做網站，看得到清單和證據之後多半幾分鐘就修好——這正是上面檢測在做的事。先修前三項、再跑一次檢測，看分數動了再考慮花錢買廣告或改版。",
+    verdictTitle: "體質判定", importTitle: "深度渲染（390px / 1440px）",
+    importNote: "用你電腦的 Chrome 跑 node bin/design-deep.mjs <網址>，再把 metrics.json 匯入這裡，報告就會合併真實渲染量測。",
+    importBtn: "匯入 metrics.json", importOk: "已合併渲染量測 ✓",
+    importErr: "這個檔案不是 design-deep 的 metrics.json。",
+    top3Title: "先改這三件",
+    planTitle: "完整施工單（P0 先止血 · P1 提效 · P2 優化）",
+    designTitle: "設計訊號",
+    styleToggle: "風格檢核（少框／去模板味）— 分開呈現，不進硬分數",
+    moneyTitle: "分潤與變現", trafficTitle: "流量承接體質（不是流量數字）",
+    trafficNote: "沒有你的 GA／Search Console 授權，誰都看不到你的真實流量，所以我們不猜。這裡查的是：網站能不能接住流量、量不量得到。",
+    effort: (h) => `約 ${h} 小時`, verifyLabel: "改完怎麼驗", placementLabel: "放哪裡", warningLabel: "注意",
+    gatePass: "變現閘門：通過 — 可以開始賺錢，但版位要小心。",
+    gateFail: "變現閘門：還沒過 — 先補好下面幾件，再掛廣告或分潤連結。",
+    siteTypeLabel: "站型", designScoreLabel: "設計分數",
+    designStaticNote: "這是讀 HTML/CSS 宣告的靜態估計，沒有真的渲染頁面。匯入深度渲染量測才有實測值。",
+    designRenderedNote: "已包含 headless Chrome 在 390px 與 1440px 的真實渲染量測，加上靜態訊號。",
     fetching: "正在抓取頁面…", error: "抓不到這個網址，確認它是公開網站再試一次。",
     proxyNote: "經公開 CORS 代理抓取（靜態託管沒有後端），載入時間與重導向次數無法量測，已排除計分。",
     apiNote: "由審查後端直接抓取。",
@@ -62,7 +95,26 @@ function applyLang() {
 
 $("lang-toggle").addEventListener("click", () => {
   lang = lang === "zh" ? "en" : "zh";
-  applyLang();
+  $("style-toggle").addEventListener("change", () => { if (lastReport) render(lastReport); });
+
+$("import-file").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file || !lastReport) return;
+  try {
+    const metrics = JSON.parse(await file.text());
+    if (metrics.kind !== "design-deep-metrics" || !Array.isArray(metrics.viewports)) {
+      throw new Error("bad metrics file");
+    }
+    render(mergeRenderedMetrics(lastReport, metrics));
+    $("import-status").textContent = I18N[lang].importOk;
+  } catch {
+    $("import-status").textContent = I18N[lang].importErr;
+  } finally {
+    e.target.value = "";
+  }
+});
+
+applyLang();
 });
 
 // Backend endpoints in order: same origin (Cloudflare Pages deploy), then
@@ -121,11 +173,11 @@ async function auditViaProxy(url) {
       llmsTxt = { found: true, linkCount: (l.html.match(/https?:\/\//g) || []).length };
     }
   } catch { /* absent */ }
-  const report = analyze(page.html, {
+  const base = analyze(page.html, {
     url, finalUrl: page.finalUrl, status: page.status ?? undefined,
     robotsTxt, sitemap, llmsTxt, viaProxy: true,
   });
-  return { report, viaProxy: true };
+  return { report: enrichReport(base, page.html), viaProxy: true };
 }
 
 const icon = { pass: "✓", warn: "!", fail: "✗", unknown: "?" };
@@ -156,14 +208,62 @@ function render(report) {
       <div class="dim-bar"><div class="dim-fill" style="width:${d.score ?? 0}%"></div></div>
     </div>`).join("");
 
-  $("all-pass").hidden = report.priorities.length > 0;
-  $("priorities").innerHTML = report.priorities.map((c) => `
+  const plan = report.actionPlan;
+  const verdict = plan?.verdict;
+  $("verdict-title").textContent = verdict ? verdict.title[lang] : "";
+  $("verdict-title").dataset.level = verdict?.level || "";
+  $("verdict-reason").textContent = verdict ? verdict.reason[lang] : "";
+  $("site-type-line").textContent = report.siteType
+    ? `${I18N[lang].siteTypeLabel}: ${report.siteType.label[lang]} (${report.siteType.confidence})` +
+      (report.design ? ` · ${I18N[lang].designScoreLabel}: ${report.design.score ?? "—"}/100` : "")
+    : "";
+
+  const itemHtml = (c) => `
     <li>
-      <span class="st-${c.status}">${icon[c.status]}</span>
+      <span class="tier tier-${c.tier}">${c.tier}</span>
       <span class="fix-head">${esc(c.title[lang])}</span>
       <span class="evidence"> — ${esc(c.evidence)}</span>
       <p class="fix-body">${esc(c.fix[lang])}</p>
-    </li>`).join("");
+      <p class="fix-meta">${I18N[lang].effort(c.effortHours)} · ${I18N[lang].verifyLabel}: ${esc(c.verify[lang])}</p>
+    </li>`;
+  $("all-pass").hidden = !(plan && plan.totalItems === 0);
+  $("top3").innerHTML = (plan?.top3 || []).map(itemHtml).join("");
+  $("action-plan").innerHTML = ["P0", "P1", "P2"].map((tier) => {
+    const items = plan?.tiers?.[tier] || [];
+    if (!items.length) return "";
+    return `<p class="check-group">${tier} · ${items.length}</p><ol class="priorities">${items.map(itemHtml).join("")}</ol>`;
+  }).join("");
+
+  const showStyle = $("style-toggle").checked;
+  $("design-note").textContent = report.design?.mode === "rendered+static"
+    ? I18N[lang].designRenderedNote : I18N[lang].designStaticNote;
+  $("design-checks").innerHTML = (report.design?.checks || [])
+    .filter((c) => showStyle || !c.styleOnly)
+    .map((c) => `<div class="check-row">
+      <span class="st-${c.status}">${icon[c.status] || "i"}</span>
+      <span>${esc(c.title[lang])}${c.styleOnly ? ` <span class="style-tag">${lang === "zh" ? "風格" : "style"}</span>` : ""}</span>
+      <span class="evidence">${esc(c.evidence)}</span>
+    </div>`).join("");
+
+  const money = report.monetization;
+  $("monetization").innerHTML = money ? `
+    <p class="gate-line ${money.gate.pass ? "gate-pass" : "gate-fail"}">${money.gate.pass ? I18N[lang].gatePass : I18N[lang].gateFail}</p>
+    ${money.gate.reasons.map((r) => `<p class="fix-body">${esc(r[lang])}</p>`).join("")}
+    ${money.paths.map((path) => `<div class="rec-row">
+      <span class="fix-head">${esc(path.title[lang])}</span>
+      <p>${I18N[lang].placementLabel}: ${esc(path.placement[lang])}</p>
+      <p class="fix-meta">${I18N[lang].warningLabel}: ${esc(path.warning[lang])}</p>
+    </div>`).join("")}
+    ${money.prerequisites.map((r) => `<p class="fix-body">→ ${esc(r[lang])}</p>`).join("")}` : "";
+
+  const readiness = report.trafficReadiness;
+  $("traffic-readiness").innerHTML = readiness ? `
+    <p class="fix-head">${readiness.score}/100</p>
+    ${readiness.items.map((it) => `<div class="check-row">
+      <span class="st-${it.status}">${icon[it.status] || "i"}</span>
+      <span>${esc(it.label[lang])}</span>
+      <span class="evidence">${esc(it.evidence)}</span>
+    </div>`).join("")}` : "";
 
   const gapIds = new Set(report.priorities.map((c) => c.id));
   const recs = RECOMMENDATIONS.filter((r) => r.url && r.triggers.some((t) => gapIds.has(t)));
@@ -192,9 +292,13 @@ function render(report) {
 $("fixprompt-btn").addEventListener("click", async () => {
   if (!lastReport) return;
   const r = lastReport;
+  const items = r.actionPlan
+    ? [...r.actionPlan.tiers.P0, ...r.actionPlan.tiers.P1, ...r.actionPlan.tiers.P2]
+    : r.priorities.map((c) => ({ tier: "P1", ...c, verify: { en: "Re-run the audit; this check should pass." }, effortHours: 1 }));
   const lines = [
-    `Fix the SEO issues below on ${r.finalUrl} (stack: ${r.stack}). Work in order, show the diff for each, and do not change visible copy meaning.`,
-    ...r.priorities.slice(0, 10).map((c, i) => `${i + 1}. ${c.title.en}: ${c.evidence}. ${c.fix.en}`),
+    `Fix the issues below on ${r.finalUrl} (stack: ${r.stack}, site type: ${r.siteType?.type || "other"}). Work in P0 -> P1 -> P2 order, show the diff for each, and do not change visible copy meaning. After each fix, verify as stated.`,
+    ...items.slice(0, 15).map((c, i) =>
+      `${i + 1}. [${c.tier}] ${c.title.en} — evidence: ${c.evidence}. Fix: ${c.fix.en} Verify: ${c.verify.en} (est. ${c.effortHours}h)`),
   ];
   await navigator.clipboard.writeText(lines.join("\n"));
   $("fixprompt-btn").textContent = I18N[lang].copied;
@@ -208,6 +312,8 @@ $("copy-btn").addEventListener("click", async () => {
     `SEO audit — ${r.finalUrl}`,
     `Score: ${r.score}/100 (${r.grade})`,
     ...r.dimensions.map((d) => `- ${d[lang]}: ${d.score ?? "—"}/100`),
+    r.actionPlan ? `${I18N[lang].verdictTitle}: ${r.actionPlan.verdict.title[lang]}` : "",
+    r.design ? `${I18N[lang].designScoreLabel}: ${r.design.score ?? "—"}/100 (${r.design.mode})` : "",
     "",
     ...r.priorities.map((c, i) => `${i + 1}. ${icon[c.status]} ${c.title[lang]} — ${c.evidence}\n   ${c.fix[lang]}`),
   ];

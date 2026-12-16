@@ -98,3 +98,18 @@ days. Still flat → keep it as a free tool with affiliate links
 demoted to a low-key placement (disclosure still sits next to each
 link, per the rules above — demotion changes prominence, never
 disclosure) and stop investing in paid features.
+
+## Site-type monetization gate (shipped 2026-12-16)
+
+The checker now classifies the audited site (tool / content / commerce /
+divination / other) and applies a gate before suggesting any revenue
+path: WAF-blocked, SEO score <60, hard caps present, first screen
+cannot state its value, or missing title/H1 ⇒ **no paths shown**, only
+prerequisites ("fix the basics before ads/affiliate"). Passing sites
+get 2–3 per-type paths with placement rules (e.g. tool sites: below the
+result area, never between input and calculate button; commerce:
+model cards with non-official + price-date + disclosure labels;
+divination: own paid report first, entertainment disclaimer) and
+disclosure/privacy reminders when those pages are missing. Commission
+rates are never hard-coded in the report and revenue is never promised;
+rates change and must be confirmed in each program's dashboard.

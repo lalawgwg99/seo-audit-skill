@@ -1,4 +1,4 @@
-# Design record — SEO Audit checker page
+# Design record — Site Health checker page
 
 - One sentence: a site owner pastes a URL and immediately sees a score,
   what is missing, and what to fix first.
@@ -44,3 +44,21 @@
 22. 390px screenshots: evidence/web-390.png, evidence/web-390-result.png.
 23. Kept-box rationale: rule 20 above.
 24. Deviations: none known; dark-only theme is a D5 choice, recorded here.
+
+## Health report extension (2026-12-16)
+
+- Stitch was not re-run for this extension: the MVP extends the existing
+  D5/L4 instrument language (recorded above) with new report sections
+  only — verdict, top-3, P0/P1/P2 plan, design signals, monetization,
+  traffic readiness — all as rows with 1px rules, no new containers.
+  Reason: same tool, same audience; a redesign would break the
+  calibrated identity for no user gain. Recorded here per the
+  stitch-design-first rule for scope-limited extensions.
+- New kept boxes: tier tags P0/P1/P2 (labels; removing them removes the
+  priority signal), style-check checkbox + import label (interactive
+  controls). First-screen container boxes unchanged: 1 (URL input row).
+- Desktop: verdict/site-type/design score and deep-render import live
+  in the sticky left column; plan/design/monetization/traffic in the
+  right column. Mobile: single column, verdict after dimensions.
+- Screenshots: evidence/web-1440-health.png, evidence/web-390-health.png
+  (plus result states), verified 2026-12-16.

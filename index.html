@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SEO Audit — score any website, see what to fix first</title>
-<meta name="description" content="Free SEO checker: paste a URL and get a 0–100 score, five dimension scores, and a prioritised fix list with evidence. English and Traditional Chinese.">
+<title>Site Health Check — SEO, design, monetization: what to fix first</title>
+<meta name="description" content="Free website health check: paste a URL and get an SEO score, design signals, site-type and monetization advice, and a P0/P1/P2 fix list with evidence. English and Traditional Chinese.">
 <link rel="canonical" href="https://lalawgwg99.github.io/seo-audit-skill/">
-<meta property="og:title" content="SEO Audit — score any website">
-<meta property="og:description" content="Paste a URL, get a 0–100 SEO score and the exact list of what is missing and what to fix first.">
+<meta property="og:title" content="Site Health Check — what to fix first">
+<meta property="og:description" content="Paste a URL, get an SEO score, design signals, a verdict, monetization advice and a P0/P1/P2 fix list with evidence.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lalawgwg99.github.io/seo-audit-skill/">
 <meta property="og:image" content="https://lalawgwg99.github.io/seo-audit-skill/assets/og.png">
@@ -15,12 +15,12 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"SEO Audit","applicationCategory":"BusinessApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free SEO checker that scores any URL and lists prioritised fixes with evidence."}
+{"@context":"https://schema.org","@type":"WebApplication","name":"Site Health Check","applicationCategory":"BusinessApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free website health check: SEO score, design signals, site type, monetization gate and prioritised fixes with evidence."}
 </script>
 </head>
 <body>
 <header class="top">
-  <span class="brand">SEO·AUDIT</span>
+  <span class="brand">SITE·HEALTH</span>
   <span class="top-links">
     <a href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener">GitHub</a>
     <button id="lang-toggle" type="button" aria-label="Switch language">繁中</button>
@@ -30,9 +30,9 @@
 <main>
   <section class="hero">
     <div class="hero-copy">
-      <p class="kicker" data-i18n="kicker">FREE WEBSITE SEO CHECKER</p>
-      <h1 data-i18n="h1">What is your site missing?</h1>
-      <p class="lede" data-i18n="lede">Paste a URL. You get a 0–100 score, five dimension scores, and the fix list in the order that matters — every item with the evidence we found.</p>
+      <p class="kicker" data-i18n="kicker">FREE WEBSITE HEALTH CHECK</p>
+      <h1 data-i18n="h1">What should you fix first?</h1>
+      <p class="lede" data-i18n="lede">Paste a URL. You get an SEO score, design signals, a plain-language verdict on whether the site is worth more investment, monetization advice for its type, and a P0/P1/P2 fix list — every item with evidence.</p>
     </div>
     <div class="hero-tool">
       <form id="audit-form" autocomplete="off">
@@ -42,7 +42,7 @@
           <button id="run-btn" type="submit" data-i18n="run">Run audit</button>
         </div>
       </form>
-      <p class="hint" data-i18n="hint">Checks title, meta, canonical, robots, sitemap, headings, Open Graph, JSON-LD, alt text, internal links, speed signals and more. Nothing is stored.</p>
+      <p class="hint" data-i18n="hint">SEO (26 checks) + design signals from HTML/CSS + site type + monetization gate. Design here is a static estimate, not a render; run the deep-render CLI for real 390px/1440px measurements and import its JSON below. Nothing is stored.</p>
       <p id="status" class="status" role="status" aria-live="polite"></p>
     </div>
   </section>
@@ -63,11 +63,39 @@
 
     <h2 data-i18n="dims">Dimension scores</h2>
     <div id="dimensions"></div>
+    <div id="verdict-block">
+      <h2 data-i18n="verdictTitle">Verdict</h2>
+      <p id="verdict-title" class="verdict-title"></p>
+      <p id="verdict-reason" class="verdict-reason"></p>
+      <p id="site-type-line" class="site-type-line"></p>
+    </div>
+    <div id="import-block">
+      <h2 data-i18n="importTitle">Deep render (390px / 1440px)</h2>
+      <p class="import-note" data-i18n="importNote">Run node bin/design-deep.mjs &lt;url&gt; with your local Chrome, then import metrics.json here to merge real rendered measurements and screenshots into this report.</p>
+      <label class="import-label" for="import-file" data-i18n="importBtn">Import metrics.json</label>
+      <input id="import-file" type="file" accept="application/json,.json" class="sr">
+      <p id="import-status" class="import-status" role="status"></p>
+    </div>
     </div>
     <div class="result-main">
-    <h2 data-i18n="fixFirst">Fix first</h2>
-    <ol id="priorities" class="priorities"></ol>
+    <h2 data-i18n="top3Title">Fix these three first</h2>
+    <ol id="top3" class="priorities"></ol>
     <p id="all-pass" class="all-pass" hidden data-i18n="allPass">Nothing to fix in this check set. Keep publishing.</p>
+
+    <h2 data-i18n="planTitle">Full fix plan (P0 stop the bleeding · P1 improve · P2 polish)</h2>
+    <div id="action-plan"></div>
+
+    <h2 data-i18n="designTitle">Design signals</h2>
+    <p id="design-note" class="design-note"></p>
+    <label class="style-toggle"><input type="checkbox" id="style-toggle" checked> <span data-i18n="styleToggle">Style check (less-box / anti-template) — shown separately, never in the hard score</span></label>
+    <div id="design-checks"></div>
+
+    <h2 data-i18n="moneyTitle">Monetization</h2>
+    <div id="monetization"></div>
+
+    <h2 data-i18n="trafficTitle">Traffic readiness (not traffic numbers)</h2>
+    <p class="design-note" data-i18n="trafficNote">Without your GA/Search Console permission nobody can see your real traffic, so we never guess it. This checks whether the site can receive and measure traffic.</p>
+    <div id="traffic-readiness"></div>
 
     <div id="recommendations" hidden>
       <h2 data-i18n="recTitle">Tools that help with the gaps above</h2>
@@ -90,7 +118,7 @@
   <div class="how-grid">
   <section class="how">
     <h2 data-i18n="howTitle">How the score works</h2>
-    <p data-i18n="howBody">26 scored checks (+2 info-only) in five dimensions — crawlable &amp; indexable 30, page structure &amp; content 25, performance &amp; mobile 20, structured data &amp; trust 15, AI search &amp; social readiness 10 — plus fatal-error hard caps (HTTP 4xx/5xx or noindex caps at 30; a WAF block, 401/403/429, returns no score). Pass earns full points, warn half, fail zero. Anything we cannot verify on the fetch path is excluded and labelled, never silently scored. The same engine runs in the open-source CLI and agent skill on GitHub.</p>
+    <p data-i18n="howBody">SEO: 26 scored checks (+2 info-only) in five dimensions — crawlable &amp; indexable 30, page structure &amp; content 25, performance &amp; mobile 20, structured data &amp; trust 15, AI search &amp; social readiness 10 — plus fatal-error hard caps (HTTP 4xx/5xx or noindex caps at 30; a WAF block, 401/403/429, returns no score). Pass earns full points, warn half, fail zero. Anything we cannot verify on the fetch path is excluded and labelled, never silently scored. The same engine runs in the open-source CLI and agent skill on GitHub.</p>
   </section>
   <section class="how">
     <h2 data-i18n="missTitle">What site owners usually miss</h2>
@@ -101,7 +129,7 @@
 </main>
 
 <footer>
-  <span>SEO·AUDIT</span>
+  <span>SITE·HEALTH</span>
   <span data-i18n="footer">Open source (MIT). Scores are a diagnostic, not a ranking guarantee.</span>
   <a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a>
 </footer>

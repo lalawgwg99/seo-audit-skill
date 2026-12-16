@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // seo-audit CLI — zero dependencies, Node >= 18
-// Usage: node bin/seo-audit.mjs <url> [--lang en|zh] [--json] [--md]
+// Usage: node bin/seo-audit.mjs <url> [--lang en|zh] [--json] [--md] [--fix-plan] [--rendered metrics.json]
 import { lookup } from "node:dns/promises";
 import { auditUrl, isPrivateIp } from "../src/fetch-audit.js";
 import { gradeLabel } from "../src/audit-core.js";
+import { mergeRenderedMetrics } from "../src/health.js";
+import { readFileSync } from "node:fs";
 
 const args = process.argv.slice(2);
 const url = args.find((a) => !a.startsWith("--"));
@@ -13,7 +15,7 @@ const asMd = args.includes("--md");
 const asFixPlan = args.includes("--fix-plan");
 
 if (!url) {
-  console.error("Usage: seo-audit <url> [--lang en|zh] [--json] [--md] [--fix-plan]");
+  console.error("Usage: seo-audit <url> [--lang en|zh] [--json] [--md] [--fix-plan] [--rendered metrics.json]");
   process.exit(2);
 }
 const target = /^https?:\/\//i.test(url) ? url : `https://${url}`;
@@ -30,6 +32,12 @@ async function resolveCheck(hostname) {
 let report;
 try {
   report = await auditUrl(target, { resolveCheck });
+  const renderedPath = args.includes("--rendered") ? args[args.indexOf("--rendered") + 1] : null;
+  if (renderedPath) {
+    const metrics = JSON.parse(readFileSync(renderedPath, "utf8"));
+    if (metrics.kind !== "design-deep-metrics") throw new Error("--rendered file is not a design-deep metrics.json");
+    report = mergeRenderedMetrics(report, metrics);
+  }
 } catch (err) {
   console.error(`Audit failed for ${target}: ${err?.message || err}`);
   console.error("The site may be unreachable, too slow, or blocking this fetcher. No score was produced.");
@@ -58,15 +66,19 @@ if (asFixPlan) {
   console.log(`\nScore: ${report.score ?? "n/a (blocked)"}/100 · Stack: ${report.stack}`);
   if (report.caps?.length) console.log(`Hard caps applied: ${report.caps.map((c) => `${c.reason} -> max ${c.limit}`).join("; ")}`);
   if (STACK_HINTS[report.stack]) console.log(`\nStack note (${report.stack}): ${STACK_HINTS[report.stack]}`);
-  console.log(`\n## Fix in this order\n`);
-  report.priorities.forEach((c, i) => {
-    console.log(`${i + 1}. [${c.severity}/${c.evidenceLevel}] ${c.title[L2]} — evidence: ${c.evidence}`);
-    console.log(`   Fix: ${c.fix[L2]}`);
+  console.log(`\nVerdict: ${report.actionPlan.verdict.title[L2]} — ${report.actionPlan.verdict.reason[L2]}`);
+  console.log(`Site type: ${report.siteType.label[L2]} · Design score: ${report.design.score ?? "n/a"}/100 (${report.design.mode})`);
+  console.log(`\n## Fix in this order (P0 -> P1 -> P2)\n`);
+  const planItems = [...report.actionPlan.tiers.P0, ...report.actionPlan.tiers.P1, ...report.actionPlan.tiers.P2];
+  planItems.forEach((c, i) => {
+    console.log(`${i + 1}. [${c.tier}/${c.source}] ${c.title[L2]} — evidence: ${c.evidence}`);
+    console.log(`   Fix: ${c.fix[L2]} (est. ${c.effortHours}h)`);
+    console.log(`   Verify: ${c.verify[L2]}`);
   });
   console.log(`\n## Prompt for your AI coding tool\n`);
   console.log("```text");
-  console.log(`Fix the SEO issues below on ${report.finalUrl} (stack: ${report.stack}). Work in order, show the diff for each, and do not change visible copy meaning. After fixing, re-run: node bin/seo-audit.mjs ${report.finalUrl} --md`);
-  report.priorities.slice(0, 10).forEach((c, i) => console.log(`${i + 1}. ${c.title.en}: ${c.evidence}. ${c.fix.en}`));
+  console.log(`Fix the issues below on ${report.finalUrl} (stack: ${report.stack}, site type: ${report.siteType.type}). Work in P0 -> P1 -> P2 order, show the diff for each, and do not change visible copy meaning. After fixing, re-run: node bin/seo-audit.mjs ${report.finalUrl} --md`);
+  planItems.slice(0, 15).forEach((c, i) => console.log(`${i + 1}. [${c.tier}] ${c.title.en}: ${c.evidence}. ${c.fix.en} Verify: ${c.verify.en}`));
   console.log("```");
   process.exit(0);
 }
@@ -78,12 +90,28 @@ const t = {
 }[L];
 const icon = { pass: "✓", warn: "!", fail: "✗", unknown: "?" };
 
+function healthLines(L) {
+  const lines = [];
+  lines.push(`${L === "zh" ? "體質判定" : "Verdict"}: ${report.actionPlan.verdict.title[L]} — ${report.actionPlan.verdict.reason[L]}`);
+  lines.push(`${L === "zh" ? "站型" : "Site type"}: ${report.siteType.label[L]} (${report.siteType.confidence}) · ${L === "zh" ? "設計分數" : "Design score"}: ${report.design.score ?? "—"}/100 (${report.design.mode})`);
+  lines.push(`${L === "zh" ? "流量承接體質" : "Traffic readiness"}: ${report.trafficReadiness.score}/100`);
+  lines.push(report.monetization.gate.pass
+    ? (L === "zh" ? "變現閘門：通過" : "Monetization gate: passed")
+    : (L === "zh" ? "變現閘門：還沒過，先補基礎再掛廣告/分潤" : "Monetization gate: not yet — fix basics before ads/affiliate"));
+  for (const r of report.monetization.gate.reasons) lines.push(`- ${r[L]}`);
+  for (const path of report.monetization.paths) lines.push(`- ${path.title[L]}: ${path.placement[L]} (${path.warning[L]})`);
+  return lines;
+}
+
 if (asMd) {
   console.log(`# SEO audit — ${report.finalUrl}\n`);
   console.log(report.blockedByWaf
     ? `**${L === "zh" ? "被 WAF/機器人防護擋下，無法評分。請改用本機 CLI 檢測。" : "Blocked by WAF/bot protection — no score. Run the local CLI instead."}**\n`
     : `**${t.score}: ${report.score}/100 (${report.grade} · ${gradeLabel(report.score, L)})** · stack: ${report.stack}\n`);
   if (report.caps?.length) console.log(`> Hard caps: ${report.caps.map((c) => `${c.reason} -> max ${c.limit}`).join("; ")}\n`);
+  for (const line of healthLines(L)) console.log(line);
+  console.log(`\n## ${L === "zh" ? "先改這三件" : "Fix these three first"}\n`);
+  report.actionPlan.top3.forEach((c, i) => console.log(`${i + 1}. [${c.tier}] **${c.title[L]}** — ${c.evidence}\n   ${c.fix[L]} (est. ${c.effortHours}h)`));
   console.log(`## ${t.dims}\n`);
   for (const d of report.dimensions) console.log(`- ${d[L]}: ${d.score ?? "—"}/100 (weight ${d.weight}%)`);
   console.log(`\n## ${t.fix}\n`);
@@ -100,6 +128,12 @@ if (asMd) {
   else console.log(`${t.score}: ${report.score}/100  (${report.grade} · ${gradeLabel(report.score, L)})  stack: ${report.stack}\n`);
   if (report.caps?.length) console.log(`Hard caps: ${report.caps.map((c) => `${c.reason} -> max ${c.limit}`).join("; ")}\n`);
   for (const d of report.dimensions) console.log(`  ${d[L].padEnd(28)} ${String(d.score ?? "—").padStart(3)}/100`);
+  for (const line of healthLines(L)) console.log(line);
+  console.log(`\n${L === "zh" ? "先改這三件" : "Fix these three first"}:`);
+  report.actionPlan.top3.forEach((c, i) => {
+    console.log(`  ${i + 1}. [${c.tier}] ${c.title[L]} — ${c.evidence}`);
+    console.log(`     ${c.fix[L]} (est. ${c.effortHours}h)`);
+  });
   console.log(`\n${t.fix}:`);
   report.priorities.slice(0, 10).forEach((c, i) => {
     console.log(`  ${i + 1}. ${icon[c.status]} ${c.title[L]} — ${c.evidence}`);

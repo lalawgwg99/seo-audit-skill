@@ -1,9 +1,9 @@
 ---
 name: seo-audit
-description: Audit any public website URL for SEO problems and produce a 0–100 score with dimension scores and a prioritised fix list backed by evidence. Use when the user asks to check, review, score, or improve a site's SEO, meta tags, sitemap, structured data, or search visibility. Reports in English or Traditional Chinese.
+description: Full website health check for any public URL — SEO score, design signals, site type, monetization gate and a P0/P1/P2 fix list backed by evidence. Use when the user asks to check, review, score, or improve a site's SEO, design, mobile layout, monetization, or asks what to fix first / whether a site is worth continued investment. Reports in English or Traditional Chinese.
 ---
 
-# SEO Audit
+# Site Health Check (SEO + design + monetization)
 
 Requires: Node.js >= 18 (built-in fetch). No npm dependencies.
 Scripts are bundled in `scripts/` next to this file; no install step.
@@ -33,18 +33,34 @@ Or copy the `skills/seo-audit/` folder into your agent's skills directory.
    node scripts/seo-audit.mjs https://example.com --md
    node scripts/seo-audit.mjs https://example.com --lang zh --md   # 繁體中文報告
    node scripts/seo-audit.mjs https://example.com --json          # machine-readable
+   node scripts/seo-audit.mjs https://example.com --fix-plan      # P0/P1/P2 plan + AI fix prompt
+   node scripts/design-deep.mjs https://example.com               # deep render 390px/1440px (local Chrome, Node>=22)
+   node scripts/seo-audit.mjs https://example.com --rendered design-deep-out/metrics.json
    ```
 
-2. Report the total score, the five dimension scores, and the top fixes
-   in the order given (sorted by lost points). Quote the evidence values;
-   do not invent numbers the tool did not produce.
+2. Report the verdict, the top-3 fixes, the SEO total + dimension
+   scores, the design score (labelled static estimate or rendered
+   measurement), site type and monetization gate result. Quote the
+   evidence values; do not invent numbers the tool did not produce.
+   Never present static design signals as rendered measurements, and
+   never guess traffic numbers — traffic readiness is not traffic.
 3. If the user wants fixes applied and you have access to the site's
    source, fix in priority order, then re-run the audit and report the
    score change.
 4. For several pages, run the CLI once per URL and summarise the pattern
    (e.g. "every page is missing og:image") instead of pasting every report.
 
-What it checks (26 scored checks + 2 info-only, dimension weights in
+Health layer: design signals (font size, line height, breakpoints,
+touch targets, overflow risk, contrast, first screen; style findings
+toggleable and never in the hard score), P0/P1/P2 action plan with
+effort + verification per item, site-type classification, tracking
+detection, traffic-readiness score, and a monetization gate (below the
+bar = no revenue paths shown, fix basics first; commission figures
+never hard-coded, revenue never promised). Deep render
+(`scripts/design-deep.mjs`) measures real layout in local headless
+Chrome at 390px/1440px and writes metrics.json + screenshots to merge.
+
+SEO checks (26 scored checks + 2 info-only, dimension weights in
 parentheses): crawlable & indexable (30) HTTPS, HTTP status, redirect
 chain, canonical, robots meta, robots.txt, XML sitemap · page
 structure & content (25) title, meta description, H1, heading

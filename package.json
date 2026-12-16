@@ -1,1 +1,25 @@
-{"bin":{"seo-audit":"bin/seo-audit.mjs"},"description":"Zero-dependency SEO audit skill + web checker: score any URL, see what is missing and what to fix first. English and Traditional Chinese reports.","engines":{"node":">=18"},"keywords":["seo","seo-audit","agent-skill","claude-skill","website-checker"],"license":"MIT","name":"seo-audit-skill","scripts":{"audit":"node bin/seo-audit.mjs","test":"node --test test/audit-core.test.mjs"},"type":"module","version":"1.0.0"}
+{
+  "bin": {
+    "seo-audit": "bin/seo-audit.mjs"
+  },
+  "description": "Zero-dependency website health check skill + web checker: SEO score, design signals, site type, monetization gate and a P0/P1/P2 fix list. English and Traditional Chinese.",
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "seo",
+    "seo-audit",
+    "agent-skill",
+    "claude-skill",
+    "website-checker"
+  ],
+  "license": "MIT",
+  "name": "seo-audit-skill",
+  "scripts": {
+    "audit": "node bin/seo-audit.mjs",
+    "test": "node --test test/*.test.mjs",
+    "design-deep": "node bin/design-deep.mjs"
+  },
+  "type": "module",
+  "version": "1.1.0"
+}

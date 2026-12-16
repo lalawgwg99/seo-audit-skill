@@ -97,3 +97,27 @@ footer a{color:var(--muted)}
 @media (min-width:1280px){
   h1{font-size:80px}
 }
+
+/* Health report (2026-12-16): verdict, tiers, design, monetization.
+   Same D5 instrument language, rows + 1px rules, no new boxes except
+   the import label (interactive control) and tier tags (labels). */
+.verdict-title{font-size:26px;font-weight:800;line-height:1.25;margin:10px 0 6px;color:var(--signal)}
+.verdict-title[data-level="stop-bleeding"],.verdict-title[data-level="blocked"]{color:var(--fail)}
+.verdict-title[data-level="fix-first"]{color:var(--warn)}
+.verdict-reason{color:var(--muted);margin:0 0 8px;max-width:36em}
+.site-type-line{font-family:var(--mono);font-size:13px;color:var(--unknown);margin:0}
+.tier{font-family:var(--mono);font-size:12px;font-weight:700;padding:2px 7px;margin-right:8px;border:1px solid var(--line);color:var(--muted);vertical-align:2px}
+.tier-P0{color:#0c0f0d;background:var(--fail);border-color:var(--fail)}
+.tier-P1{color:var(--warn);border-color:var(--warn)}
+.fix-meta{font-size:13px;color:var(--unknown);margin:4px 0 0}
+.design-note{color:var(--muted);font-size:14px;max-width:44em;margin:8px 0}
+.style-toggle{display:flex;gap:10px;align-items:center;min-height:48px;color:var(--muted);font-size:14px;cursor:pointer}
+.style-toggle input{width:22px;height:22px;accent-color:var(--signal)}
+.style-tag{font-family:var(--mono);font-size:11px;color:var(--unknown);border:1px solid var(--line);padding:1px 6px}
+.gate-line{font-weight:800;font-size:17px;margin:14px 0 6px}
+.gate-pass{color:var(--signal)} .gate-fail{color:var(--warn)}
+.import-note{color:var(--muted);font-size:14px;max-width:36em}
+.import-label{display:inline-flex;align-items:center;min-height:48px;border:1px solid var(--line);color:var(--ink);padding:0 18px;font-size:14px;cursor:pointer}
+.import-label:hover{border-color:var(--signal)}
+.import-status{font-family:var(--mono);font-size:13px;color:var(--signal);min-height:20px}
+.st-info{color:var(--unknown)}

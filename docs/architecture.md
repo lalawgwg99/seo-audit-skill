@@ -106,3 +106,77 @@ the classic accidental-noindex deploy guard.
 Length checks (title, meta description) weight CJK characters double,
 so Chinese/Japanese/Korean pages are not judged by Latin counts.
 Content depth counts CJK characters at half a word each.
+
+## Full-site health layer (2026-12-16)
+
+`src/health.js` enriches the SEO report (`reportVersion: 2`) with three
+modules, shared by the Pages Function, CLI and web page:
+
+- **Design signals** (`src/design-signals.js`). Two honesty levels:
+  - *Static estimate* (web + CLI default): reads HTML/CSS declarations —
+    base font size, line height, media queries, touch-target height
+    declarations, fixed widths over 390px, same-rule contrast pairs,
+    first-screen H1/CTA presence. Same-origin stylesheets are fetched
+    (max 3 × 256 KB, same SSRF guards); cross-origin CSS is skipped and
+    affected checks report `unknown`. The page is **not rendered** and
+    the UI says so.
+  - *Rendered measurement* (`bin/design-deep.mjs`): local headless Chrome
+    at 390×844 and 1440×900 measures real layout (overflow, small-text
+    ratio, line height, contrast, touch targets <44px, box nesting,
+    first-screen H1/CTA/nav share), saves screenshots and writes
+    `metrics.json`. Import it in the web checker (or pass
+    `--rendered metrics.json` to the CLI) to merge. Zero dependencies;
+    needs Chrome/Chromium + Node ≥ 22 (global WebSocket for CDP).
+  - Style checks (box-in-box nesting, AI-template feature hits) are
+    `styleOnly`: shown in a toggleable section, **never** in the design
+    hard score, and capped at P2 in the action plan.
+- **Priority engine** (`src/priority.js`): SEO + design findings merged
+  into P0 (stop the bleeding) / P1 (improve) / P2 (polish) by
+  severity × status + lost points, sorted by impact per estimated hour.
+  Every item carries evidence, fix, verification step and rough effort.
+  The verdict (blocked / stop-bleeding / fix-first / keep-investing)
+  and top-3 list lead the report. The web page's "Copy fix spec pack"
+  button emits the plan as a paste-ready prompt for an AI editor.
+- **Site type + monetization** (`src/site-type.js`): rule-based
+  classification (tool / content / commerce / divination / other),
+  tracking detection (GA4/GTM/AdSense/affiliate links/disclosure/
+  privacy), traffic-readiness score, and a monetization gate. Gate
+  failures (WAF block, score <60, hard caps, first screen cannot state
+  its value, missing title/H1) return **no** monetization paths — the
+  report says fix the basics first. Passing sites get per-type paths
+  with placement and warnings; commission figures are never hard-coded
+  and revenue is never promised.
+
+### Why no hosted rendering
+
+Cloudflare Browser Run (formerly Browser Rendering) pricing/limits,
+checked 2026-12-16 against the official docs
+(developers.cloudflare.com/browser-run/pricing, updated 2026-11-20;
+.../browser-run/limits, updated 2026-12-10): Workers Free includes
+10 browser-minutes/day, 3 concurrent browsers, 1 new browser per
+20 seconds, 1 Quick Action per 10 seconds; beyond that requests are
+blocked until the next UTC day. Workers Paid is a $5/month minimum.
+A public "paste any URL" renderer on the free quota would be exhausted
+by a handful of audits (or one abuser) and then fail for everyone —
+not a reliable $0 layer. So rendering runs on the owner's machine via
+the deep CLI, and the hosted page stays static-fetch only ($0).
+Revisit if a paid deep-report tier ever funds Browser Run properly.
+
+### Traffic numbers
+
+Never guessed. Without the owner's GA4/Search Console OAuth grant,
+real traffic is unobservable; similar-web style estimates for small
+sites are noise. The report instead scores *traffic readiness*
+(tracking installed, sitemap, robots, title intent, OG) — whether the
+site can receive and measure traffic. OAuth cross-diagnosis
+(high-impression/low-CTR vs title, high-bounce vs mobile first screen)
+is phase 2 and not implemented.
+
+### API abuse guards
+
+`/api/audit` keeps the SSRF guards in `src/fetch-audit.js` and adds a
+best-effort per-IP rate limit (30 audits/minute per isolate, 429 with
+Retry-After) plus a 5-minute public cache. The deep CLI applies the
+same URL validation and DNS private-address check before Chrome opens
+the page; the metrics script only reads layout — no clicks, no form
+submission, nothing stored.

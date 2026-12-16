@@ -1,0 +1,93 @@
+// health.js — composition layer for the full-site health report.
+// analyze() (audit-core) stays the SEO engine; this module enriches its
+// report with design signals, site type, traffic readiness, the
+// monetization gate and the P0/P1/P2 action plan. Used identically by
+// the Pages Function, the CLI and the web page's proxy fallback, so every
+// surface shows the same verdict for the same fetched page.
+//
+// Honesty rules baked in here:
+// - Web/CLI static design checks are labelled "static estimate" — they
+//   read HTML/CSS declarations, they do not render the page.
+// - Rendered checks only appear when real headless-Chrome metrics are
+//   merged in (bin/design-deep.mjs -> metrics.json -> web import).
+// - No traffic numbers are ever guessed. trafficReadiness judges whether
+//   the site can receive and measure traffic, not how much it gets.
+//   Real GA/GSC numbers need the owner's OAuth grant (phase 2).
+
+import { staticDesignSignals, analyzeRenderedMetrics, designScore } from "./design-signals.js";
+import { classifySite, detectTracking, trafficReadiness, monetizationPlan } from "./site-type.js";
+import { buildActionPlan } from "./priority.js";
+
+export function enrichReport(report, html, { cssTexts = [], renderedMetrics = null } = {}) {
+  const staticChecks = staticDesignSignals(html, cssTexts);
+  const renderedChecks = renderedMetrics ? analyzeRenderedMetrics(renderedMetrics) : [];
+  const designChecks = [...renderedChecks, ...staticChecks];
+  const siteType = classifySite(html, report.finalUrl || report.url || "");
+  const tracking = detectTracking(html);
+  const readiness = trafficReadiness(report, tracking);
+  const monetization = monetizationPlan({ report, siteType, tracking, designChecks });
+  const actionPlan = buildActionPlan({ report, designChecks });
+
+  return {
+    ...report,
+    reportVersion: 2,
+    design: {
+      mode: renderedMetrics ? "rendered+static" : "static",
+      score: designScore(designChecks),
+      staticScore: designScore(staticChecks),
+      renderedScore: renderedMetrics ? designScore(renderedChecks) : null,
+      checks: designChecks,
+      rendered: renderedMetrics
+        ? {
+            url: renderedMetrics.url || null,
+            capturedAt: renderedMetrics.capturedAt || null,
+            viewports: (renderedMetrics.viewports || []).map((v) => ({
+              width: v.width, height: v.height, label: v.label || null,
+              screenshot: v.screenshot || null, overflowX: v.overflowX,
+            })),
+          }
+        : null,
+    },
+    siteType,
+    tracking,
+    trafficReadiness: readiness,
+    monetization,
+    actionPlan,
+  };
+}
+
+// Merge imported deep-render metrics into an existing enriched report and
+// recompute the parts that depend on design checks (action plan + gate).
+// Works without the page HTML (the web page imports metrics after an API
+// audit): static checks, site type and tracking are kept from the report.
+// The SEO score itself never changes: design is reported alongside it,
+// style-only findings never touch any hard score.
+export function mergeRenderedMetrics(report, renderedMetrics) {
+  const renderedChecks = analyzeRenderedMetrics(renderedMetrics);
+  const staticChecks = (report.design?.checks || []).filter((c) => c.source === "static");
+  const designChecks = [...renderedChecks, ...staticChecks];
+  const monetization = monetizationPlan({
+    report, siteType: report.siteType, tracking: report.tracking, designChecks,
+  });
+  const actionPlan = buildActionPlan({ report, designChecks });
+  return {
+    ...report,
+    design: {
+      mode: "rendered+static",
+      score: designScore(designChecks),
+      staticScore: designScore(staticChecks),
+      renderedScore: designScore(renderedChecks),
+      checks: designChecks,
+      rendered: {
+        url: renderedMetrics.url || null,
+        capturedAt: renderedMetrics.capturedAt || null,
+        viewports: (renderedMetrics.viewports || []).map((v) => ({
+          width: v.width, height: v.height, label: v.label || null,
+          screenshot: v.screenshot || null, overflowX: v.overflowX,
+        })),
+      },
+    },
+    monetization,
+    actionPlan,
+  };
+}
