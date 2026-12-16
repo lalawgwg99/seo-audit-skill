@@ -101,6 +101,8 @@ const I18N = {
     quadFirst: "Do first", quadPlan: "Schedule", quadLater: "When free", quadLast: "Last",
     axisEffort: "Effort (estimated hours) →", axisImpact: "Impact ↑",
     templateTitle: "Template groups — fix once, repair many pages",
+    siteAnalysisTitle: "Whole-site findings",
+    siteTypeChecksTitle: "Checks for this kind of site",
     templatePages: (n) => `${n} sampled pages share this pattern`,
     printBtn: "Print / save PDF for client", printTitle: "Website health report",
     printMeta: (url, date) => `${url} · ${date} · Free check: seo-audit-skill.pages.dev`,
@@ -219,6 +221,8 @@ const I18N = {
     quadFirst: "先做", quadPlan: "排時間做", quadLater: "有空再做", quadLast: "最後再說",
     axisEffort: "工時（估計小時）→", axisImpact: "影響 ↑",
     templateTitle: "版型分組 — 改一處修多頁",
+    siteAnalysisTitle: "全站發現",
+    siteTypeChecksTitle: "這種站專屬的檢查",
     templatePages: (n) => `${n} 頁抽樣共用這個網址模式`,
     printBtn: "列印 / 存 PDF 寄客戶", printTitle: "網站健檢報告",
     printMeta: (url, date) => `${url} · ${date} · 免費健檢：seo-audit-skill.pages.dev`,
@@ -669,6 +673,7 @@ function render(report) {
   $("verdict-title").textContent = verdict ? verdict.title[lang] : "";
   $("verdict-title").dataset.level = verdict?.level || "";
   $("verdict-reason").textContent = verdict ? verdict.reason[lang] : "";
+  renderSiteTypeChecks(report);
   $("site-type-line").textContent = report.siteType
     ? `${I18N[lang].siteTypeLabel}: ${report.siteType.label[lang]} (${report.siteType.confidence})` +
       (report.design ? ` · ${I18N[lang].designScoreLabel}: ${report.design.score ?? "—"}/100` : "")
@@ -761,6 +766,39 @@ function render(report) {
   $("cta-mail").href = "https://github.com/lalawgwg99/seo-audit-skill";
 }
 
+function renderSiteTypeChecks(report) {
+  const box = $("site-type-checks");
+  if (!box) return;
+  const data = report.siteTypeChecks;
+  if (!data?.checks?.length) { box.innerHTML = ""; return; }
+  const icon = { pass: "✓", warn: "!", info: "i" };
+  box.innerHTML = data.checks.map((c) => `<div class="check-row">
+      <span class="st-${c.status}">${icon[c.status] || "i"}</span>
+      <span>${esc(c.title[lang])}</span>
+      <span class="evidence">${esc(c.evidence[lang])}</span>
+    </div>`).join("")
+    + `<p class="fix-body">${esc(data.note[lang])}</p>`;
+}
+
+function renderSiteAnalysis(r) {
+  const box = $("crawl-site-analysis");
+  if (!box) return;
+  const a = r.siteAnalysis;
+  if (!a) { box.innerHTML = ""; return; }
+  const depthLine = lang === "zh"
+    ? `內鏈深度：最深 ${a.linkDepth.maxDepth} 次點擊，${a.linkDepth.reachablePages} 頁從首頁連得到，${a.linkDepth.unreachablePages} 頁在抽樣內連不到。`
+    : `Link depth: max ${a.linkDepth.maxDepth} clicks, ${a.linkDepth.reachablePages} pages reachable from home, ${a.linkDepth.unreachablePages} unreachable within the sample.`;
+  box.innerHTML = (a.findings.length
+    ? a.findings.map((f) => `<div class="template-group">
+        <p class="fix-head">${esc(f.title[lang])} <span class="affected">× ${f.count}</span></p>
+        <p class="fix-body">${esc(f.note[lang])}</p>
+        ${f.examples.map((u) => `<div class="check-row"><span class="st-warn">!</span><span>${esc(u)}</span></div>`).join("")}
+      </div>`).join("")
+    : `<p class="fix-body">${lang === "zh" ? "抽樣範圍內沒有發現壞連結、孤兒頁、重複標題等全站問題。" : "No broken links, orphans or duplicate titles found within the sample."}</p>`)
+    + `<p class="fix-body">${esc(depthLine)}</p>`
+    + `<p class="fix-body">${esc(a.boundary[lang])}</p>`;
+}
+
 function renderCrawl(r) {
   lastCrawl = r;
   lastReport = null;
@@ -823,6 +861,7 @@ function renderCrawl(r) {
           <span class="evidence">${I18N[lang].affectedPages(i.affectedPages)}</span></div>`).join("")}
       </div>`).join("")
     : `<p class="fix-body">${lang === "zh" ? "抽樣頁面沒有共用同一版型的群組（每種網址模式不到 2 頁）。" : "No shared-template groups in the sample (every URL pattern has fewer than 2 pages)."}</p>`;
+  renderSiteAnalysis(r);
   $("crawl-p0-none").hidden = crawlP0.length > 0;
   $("crawl-plan").innerHTML = ["P0", "P1", "P2"].map((tier) => {
     const items = r.actionPlan?.tiers?.[tier] || [];

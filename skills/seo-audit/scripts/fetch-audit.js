@@ -234,6 +234,8 @@ export async function auditFetchedPage(page, opts = {}) {
     });
     return enrichReport(report, page.html, {
       headers: page.headers || {}, securityProbe: false,
+      robotsTxt: opts.siteContext.robotsTxt?.text ?? null,
+      llmsTxt: opts.siteContext.llmsTxt || { found: false },
     });
   }
   const robotsRes = await fetchText(`${origin}/robots.txt`, opts.resolveCheck);
@@ -320,5 +322,6 @@ export async function auditFetchedPage(page, opts = {}) {
     : [null, null];
   return enrichReport(report, page.html, {
     cssTexts, scriptTexts, headers: page.headers || {}, sensitive, httpsRedirect,
+    robotsTxt: robotsText, llmsTxt,
   });
 }

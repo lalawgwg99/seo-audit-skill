@@ -7,6 +7,7 @@
 // fetch-audit.js, so the SSRF guards apply to every hop.
 
 import { fetchPage, fetchText, auditFetchedPage, validateUrl } from "./fetch-audit.js";
+import { analyzeSite } from "./site-analysis.js";
 
 const TRACKING_PARAMS = /^(utm_|fbclid$|gclid$|dclid$|msclkid$|mc_cid$|mc_eid$|igshid$|ref$|_ga$)/i;
 const NON_HTML_EXT = /\.(pdf|zip|gz|tar|rar|7z|jpg|jpeg|png|gif|webp|svg|ico|mp4|mp3|wav|ogg|webm|css|js|mjs|json|xml|txt|md|csv|xlsx?|docx?|pptx?|woff2?|ttf|eot|dmg|exe|apk)$/i;
@@ -335,6 +336,7 @@ export function aggregateReports(pages, meta = {}) {
     })),
     issues,
     templateGroups,
+    siteAnalysis: analyzeSite(pages, { homeUrl: meta.homeUrl }),
     actionPlan: { tiers, top3, totalItems: merged.length },
     security: home?.report?.security ? {
       score: home.report.security.score,

@@ -18,8 +18,9 @@ import { staticDesignSignals, analyzeRenderedMetrics, designScore } from "./desi
 import { classifySite, detectTracking, trafficReadiness, monetizationPlan } from "./site-type.js";
 import { buildActionPlan } from "./priority.js";
 import { securityChecks, securityScore, SECURITY_BOUNDARY } from "./security.js";
+import { siteTypeChecks } from "./site-type-checks.js";
 
-export function enrichReport(report, html, { cssTexts = [], scriptTexts = [], renderedMetrics = null, headers = {}, sensitive = null, httpsRedirect = null } = {}) {
+export function enrichReport(report, html, { cssTexts = [], scriptTexts = [], renderedMetrics = null, headers = {}, sensitive = null, httpsRedirect = null, robotsTxt = null, llmsTxt = null } = {}) {
   const staticChecks = staticDesignSignals(html, cssTexts);
   const renderedChecks = renderedMetrics ? analyzeRenderedMetrics(renderedMetrics) : [];
   const designChecks = [...renderedChecks, ...staticChecks];
@@ -65,6 +66,7 @@ export function enrichReport(report, html, { cssTexts = [], scriptTexts = [], re
         : null,
     },
     siteType,
+    siteTypeChecks: siteTypeChecks({ type: siteType.type, html, robotsTxt, llmsTxt }),
     tracking,
     trafficReadiness: readiness,
     security: {

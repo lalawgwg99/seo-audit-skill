@@ -252,6 +252,22 @@ function printCrawl(r) {
       }
     }
   }
+  if (r.siteAnalysis) {
+    h(L === "zh" ? "全站發現" : "Whole-site findings");
+    if (!r.siteAnalysis.findings.length) {
+      console.log(L === "zh" ? "抽樣範圍內沒有發現壞連結、孤兒頁、重複標題等問題。" : "No broken links, orphans or duplicates within the sample.");
+    }
+    for (const f of r.siteAnalysis.findings) {
+      console.log(`- ${f.title[L]} × ${f.count}`);
+      for (const u of f.examples) console.log(`  · ${u}`);
+      console.log(`  ${f.note[L]}`);
+    }
+    const d = r.siteAnalysis.linkDepth;
+    console.log(L === "zh"
+      ? `內鏈深度：最深 ${d.maxDepth} 次點擊，${d.reachablePages} 頁連得到，${d.unreachablePages} 頁抽樣內連不到。`
+      : `Link depth: max ${d.maxDepth} clicks, ${d.reachablePages} reachable, ${d.unreachablePages} unreachable in sample.`);
+    console.log(r.siteAnalysis.boundary[L]);
+  }
   console.log("");
 }
 
@@ -288,6 +304,12 @@ function healthLines(L) {
     lines.push(report.safeBrowsing.listed
       ? (L === "zh" ? "Safe Browsing：被列管（釣魚／惡意）— 見施工單 P0" : "Safe Browsing: LISTED (phishing/malware) — see P0 in the fix plan")
       : (L === "zh" ? "Safe Browsing：未被列管" : "Safe Browsing: not listed"));
+  }
+  if (report.siteTypeChecks?.checks?.length) {
+    lines.push(L === "zh" ? "站型專屬檢查（不扣分）:" : "Site-type checks (no score deduction):");
+    for (const c of report.siteTypeChecks.checks) {
+      lines.push(`  [${c.status}] ${c.title[L]} — ${c.evidence[L]}`);
+    }
   }
   if (report.emailDns) {
     const d = report.emailDns;
