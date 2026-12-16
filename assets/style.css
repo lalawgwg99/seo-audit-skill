@@ -15,7 +15,7 @@ a{color:var(--signal)}
 .top-links a{color:var(--muted);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 #lang-toggle{background:none;border:1px solid var(--line);color:var(--ink);font-family:var(--mono);font-size:14px;min-height:44px;min-width:56px;padding:0 14px;cursor:pointer}
 main{max-width:880px;margin:0 auto;padding:8px 16px 64px}
-.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--signal);margin:8px 0 8px}
+.kicker{font-family:var(--mono);font-size:14px;letter-spacing:.22em;color:var(--signal);margin:8px 0 8px}
 h1{font-size:clamp(30px,7vw,52px);line-height:1.12;margin:0 0 14px;font-weight:800;letter-spacing:-.01em}
 .lede{font-size:16px;color:var(--muted);max-width:38em;margin:0 0 18px}
 .input-row{display:flex;border:1px solid var(--line)}

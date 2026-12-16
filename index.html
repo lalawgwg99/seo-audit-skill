@@ -379,12 +379,12 @@
       </ul>
       </div>
     </div>
-    <p data-i18n="howBody">How it adds up: each check earns full points for a pass, half for a warning, zero for a fail. Each of the five parts is converted to a percentage, then weighted by the shares above. Fatal problems cap the total no matter what: noindex or an HTTP 4xx/5xx error caps at 30, blocking Googlebot at 35, no HTTPS at 50, a near-empty shell page at 60. Anything we cannot measure is left out — it neither earns nor loses points, and is labelled as such. 26 scored checks (+2 info-only); the same engine runs in the open-source CLI and agent skill on GitHub.</p>
+    <p data-i18n="howBody">How it adds up: each check earns full points for a pass, half for a warning, zero for a fail. Each of the five parts is converted to a percentage, then weighted by the shares above. Fatal problems cap the total. Noindex or an HTTP 4xx/5xx error caps at 30, blocking Googlebot at 35, no HTTPS at 50, a near-empty shell page at 60. Anything we cannot measure is left out — it neither earns nor loses points, and is labelled as such. 26 scored checks (+2 info-only); the same engine runs in the open-source CLI and agent skill on GitHub.</p>
     <p data-i18n="perfNote">About the performance dimension: it looks at HTML fetch time, HTML size, mixed content and the viewport tag. It does not measure real-user experience metrics such as LCP or CLS — pair this check with PageSpeed Insights for those numbers.</p>
   </section>
   <section class="how">
     <h2 data-i18n="missTitle">What site owners usually miss</h2>
-    <p data-i18n="missBody">The same gaps show up again and again: a title written for the owner instead of the searcher, no meta description so Google invents one, sharing links with no preview image, a sitemap that was never submitted, headings chosen for font size instead of structure, and images with no alt text. None of these need a rebuild. Most take minutes once you can see them listed with evidence, which is exactly what the audit above does. Fix the top three items, re-run the check, and watch the score move before spending money on ads or a redesign.</p>
+    <p data-i18n="missBody">Common misses: a title written for the owner, no search summary (meta description) so Google invents one, share links with no preview image, a sitemap never given to Google, images with no alt text. None need a rebuild; most take minutes. Fix the top three, then check again.</p>
     <p><a href="docs/architecture.md">Scoring formula</a> · <a href="docs/monetization.md">Monetization plan</a> · <a href="skills/seo-audit/SKILL.md">Agent skill</a> · <a href="README.md">README</a> · <a href="evidence/audit-example.md">Sample report</a></p>
   </section>
   </div>

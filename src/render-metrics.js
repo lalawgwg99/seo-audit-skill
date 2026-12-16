@@ -57,10 +57,20 @@ export const METRICS_SCRIPT = `(() => {
   const smallExamples = [], contrastExamples = [];
   for (const el of textEls) {
     const s = getComputedStyle(el);
-    const fs = parseFloat(s.fontSize);
-    if (fs && fs < 14) { smallText++; if (smallExamples.length < 3) smallExamples.push(selectorOf(el) + " " + fs + "px"); }
+    let fs = parseFloat(s.fontSize);
+    // SVG text: computed px are viewBox units, not rendered px — scale
+    // by the rendered/viewBox ratio before judging size (strict
+    // self-audit 2026-12-17: pie labels read 11px, render ~16px).
+    const svg = el.ownerSVGElement;
+    if (fs && svg && svg.viewBox?.baseVal?.width) {
+      fs = fs * (svg.getBoundingClientRect().width / svg.viewBox.baseVal.width);
+    }
+    if (fs && fs < 14) { smallText++; if (smallExamples.length < 3) smallExamples.push(selectorOf(el) + " " + Math.round(fs) + "px"); }
     const lh = parseFloat(s.lineHeight);
-    if (fs && lh && lh / fs < 1.4 && el.textContent.trim().length > 40) lineHeightBad++;
+    // Headings legitimately run tighter than body copy; the check is
+    // about long paragraphs, so H1-H3 do not count.
+    if (fs && lh && lh / fs < 1.4 && el.textContent.trim().length > 40
+      && !/^H[1-3]$/.test(el.tagName)) lineHeightBad++;
     const fg = parseRgb(s.color);
     if (fg && fg.a > 0.9) {
       const l1 = lum(fg), l2 = lum(bgOf(el));
