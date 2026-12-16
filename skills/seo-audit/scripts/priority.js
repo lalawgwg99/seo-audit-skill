@@ -47,6 +47,7 @@ const OVERFLOW_IDS = new Set(["r-overflow", "d-overflow-risk"]);
 function tierOf(item, score) {
   if (item.source === "style") return "P2";
   const isDesign = item.source === "design-static" || item.source === "design-rendered";
+  if (item.source === "security" && item.id === "sec-sensitive-files" && item.status === "fail") return "P0";
   if (item.status === "fail" && item.severity === "critical") return "P0";
   if (isDesign && OVERFLOW_IDS.has(item.id) && item.status === "fail") return "P0";
   if (
@@ -94,7 +95,7 @@ const VERDICTS = {
 // report ({ score, caps, blockedByWaf, checks, priorities }); design
 // checks are { id, source:"static"|"rendered", styleOnly, severity,
 // status, evidence, title, fix, verify, effortHours }.
-export function buildActionPlan({ report, designChecks = [] } = {}) {
+export function buildActionPlan({ report, designChecks = [], securityChecks = [] } = {}) {
   const score = report?.score ?? null;
   const caps = Array.isArray(report?.caps) ? report.caps : [];
 
@@ -145,6 +146,23 @@ export function buildActionPlan({ report, designChecks = [] } = {}) {
       effortHours: typeof check.effortHours === "number" && check.effortHours > 0
         ? check.effortHours
         : 1,
+      impact: impactOf(check, 0),
+    });
+  }
+
+  for (const check of Array.isArray(securityChecks) ? securityChecks : []) {
+    if (check.status !== "fail" && check.status !== "warn") continue;
+    items.push({
+      id: check.id,
+      source: "security",
+      status: check.status,
+      severity: check.severity,
+      title: check.title || { en: check.id, zh: check.id },
+      evidence: check.evidence || "",
+      evidenceText: check.evidenceText || (typeof check.evidence === "string" ? check.evidence : (check.evidence?.zh || "")),
+      fix: check.fix || { en: "", zh: "" },
+      verify: check.verify || seoVerify(check.id),
+      effortHours: typeof check.effortHours === "number" && check.effortHours > 0 ? check.effortHours : 0.5,
       impact: impactOf(check, 0),
     });
   }

@@ -173,3 +173,13 @@ footer a{color:var(--muted);display:inline-flex;align-items:center;min-height:44
 .weight-chart{margin:6px 0 18px}
 .weight-chart .dim-row{padding:10px 0}
 .progress-steps[hidden]{display:none}
+
+/* Crawl sample + passive security (2026-12-17). Mode switch is a
+   control (border allowed); results reuse dim-row/check-row language. */
+.mode-switch{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.mode-btn{background:none;border:1px solid var(--line);color:var(--muted);min-height:48px;padding:0 18px;font-size:15px;cursor:pointer}
+.mode-btn.is-active{color:#0c0f0d;background:var(--signal);border-color:var(--signal);font-weight:800}
+.fill-security{background:repeating-linear-gradient(90deg,var(--signal) 0 3px,#57b52e 3px 6px)}
+#crawl-result{margin:56px 0 0}
+.crawl-page-link{background:none;border:none;color:var(--signal);font:inherit;font-size:14px;cursor:pointer;text-align:left;padding:0;word-break:break-all;min-height:44px}
+.affected{font-family:var(--mono);font-size:14px;color:var(--warn)}

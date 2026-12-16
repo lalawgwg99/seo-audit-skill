@@ -7,13 +7,13 @@ const I18N = {
     kicker: "FREE WEBSITE HEALTH CHECK", h1: "What should you fix first?",
     lede: "Paste a URL. You get an SEO score, design signals, a plain-language verdict, monetization advice for your site type, and a P0/P1/P2 fix list. Checks show their evidence; advice shows its reasoning.",
     urlLabel: "Website URL", run: "Run audit", running: "Auditing…",
-    hint: "Single-page check: SEO (26 checks) + design signals from HTML/CSS + site type + monetization gate, for the one URL you paste. Design here is a static estimate; import deep-render metrics for real 390px/1440px measurements. Nothing is stored.",
+    hint: "Single page, or a representative 20-page whole-site sample (sitemap first, robots.txt honoured). SEO (26 checks) + design signals + passive security hygiene + site type + monetization gate. Design is a static estimate, not a render. Nothing is stored.",
     copy: "Copy report", copied: "Copied ✓", fixPrompt: "Copy fix spec pack", dims: "Dimension scores", fixFirst: "Fix first",
     allPass: "Nothing to fix in this check set. Keep publishing.",
     recTitle: "Tools that help with the gaps above",
     disclosure: "Affiliate disclosure: links below may earn us a commission at no extra cost to you. Scores are never adjusted for commission.",
     allChecks: "All checks", ctaTitle: "Want the full-site version?",
-    ctaBody: "This page checks one URL. A deep audit crawls the whole site, compares competitors, and hands you a fix plan you can give to a developer. Tell us your site and we will reply with scope and price.",
+    ctaBody: "The sample above covers 20 pages. A deep audit crawls every page, compares competitors, and hands you a fix plan you can give to a developer. Tell us your site and we will reply with scope and price.",
     ctaBtn: "Request a deep audit", howTitle: "How the score works",
     howBody: "SEO: 26 scored checks (+2 info-only) in five dimensions — crawlable & indexable 30, page structure & content 25, performance & mobile 20, structured data & trust 15, AI search & social readiness 10 — plus fatal-error hard caps (HTTP 4xx/5xx or noindex caps at 30, robots blocking Googlebot at 35, no HTTPS at 50; a WAF block — 401/403/429 — returns no score). Pass earns full points, warn half, fail zero. Anything we cannot verify on the fetch path is excluded and labelled, never silently scored. The same engine runs in the open-source CLI and agent skill on GitHub.",
     footer: "Open source (MIT). Scores are a diagnostic, not a ranking guarantee.",
@@ -61,18 +61,26 @@ const I18N = {
     errNotHtml: "That link points to a file (PDF, image or download), not a web page. Paste the address of a web page instead.",
     errRate: "Too many audits from this address. Wait a minute and try again.",
     errUnreachable: "Could not reach that site — the address may be wrong or the site may be down. Check it opens in your browser, then try again.",
+    modeSingle: "Single page", modeCrawl: "Whole-site sample (20 pages)",
+    chartSecurity: "Security", securityTitle: "Security hygiene (passive)",
+    securityBoundary: "Passive security hygiene check — it only reads public responses (headers, page HTML, and whether well-known sensitive paths exist). It is not a penetration test; finding nothing here does not mean the site has no vulnerabilities.",
+    crawlWorstTitle: "Worst pages in the sample", crawlIssuesTitle: "Most common issues",
+    crawlPlanTitle: "Whole-site fix plan (deduped)", crawlPagesTitle: "Sampled pages",
+    crawlAvg: (avg, audited, total) => `Average of ${audited} sampled pages (of ${total} discovered)`,
+    affectedPages: (n) => `affects ${n} page(s)`,
+    errCrawl: "Whole-site sampling needs the audit backend, which did not respond. Try again, or run the local CLI with --crawl.",
   },
   zh: {
     kicker: "免費網站全站健檢", h1: "先改哪裡最有用？",
     lede: "貼上網址，馬上得到 SEO 分數、設計訊號、白話體質判定、依站型給的分潤建議，還有 P0/P1/P2 施工單。檢查附證據，建議附判斷依據。",
     urlLabel: "網站網址", run: "開始檢測", running: "檢測中…",
-    hint: "單頁檢測：SEO 26 項＋HTML/CSS 設計訊號＋站型＋變現閘門，只看你貼的這一個網址。設計是靜態估計；要 390px/1440px 實測請匯入深度渲染量測。不儲存任何資料。",
+    hint: "單頁檢測，或全站抽樣 20 頁（sitemap 優先、遵守 robots.txt）。SEO 26 項＋設計訊號＋被動安全衛生＋站型＋變現閘門。設計是靜態估計、不是真渲染。不儲存任何資料。",
     copy: "複製報告", copied: "已複製 ✓", fixPrompt: "複製改碼規格包", dims: "各維度分數", fixFirst: "優先修復",
     allPass: "這組檢查沒有要修的，繼續發內容吧。",
     recTitle: "能補上上面缺口的工具",
     disclosure: "分潤揭露：以下連結可能讓我們取得佣金，你的價格不變。分數絕不因佣金調整。",
     allChecks: "全部檢查", ctaTitle: "想要全站深度版？",
-    ctaBody: "這一頁只檢測單一網址。深度審查會爬完整個網站、對照競品，給你一份能直接交給工程師的修復計畫。把你的網站寄給我們，我們回覆範圍與報價。",
+    ctaBody: "上面的抽樣看 20 頁。深度審查會爬完整個網站每一頁、對照競品，給你一份能直接交給工程師的修復計畫。把你的網站寄給我們，我們回覆範圍與報價。",
     ctaBtn: "申請深度審查", howTitle: "分數怎麼算",
     howBody: "SEO：26 項計分檢查（另 2 項僅供參考）分五個維度——可抓取與可索引 30、頁面結構與內容 25、效能與行動體驗 20、結構化資料與信任 15、AI 搜尋與社群就緒 10——另有致命錯誤封頂（HTTP 4xx/5xx 或 noindex 封頂 30、robots 擋 Googlebot 封頂 35、無 HTTPS 封頂 50；被 WAF 擋下——401/403/429——則不給分）。通過拿滿分、警告拿一半、失敗零分。抓取路徑無法驗證的項目會排除計分並標示，絕不偷偷給分。同一個引擎也跑在 GitHub 上的開源 CLI 與 agent skill。",
     footer: "開源（MIT）。分數是診斷，不是排名保證。",
@@ -120,11 +128,21 @@ const I18N = {
     errNotHtml: "這個連結是檔案（PDF、圖片或下載檔），不是網頁。請改貼網頁的網址。",
     errRate: "這個位址檢測太頻繁了，等一分鐘再試。",
     errUnreachable: "連不到這個網站——網址可能打錯，或網站目前掛了。先確認瀏覽器打得開，再試一次。",
+    modeSingle: "單頁檢測", modeCrawl: "全站抽樣（20 頁）",
+    chartSecurity: "安全", securityTitle: "安全衛生（被動檢查）",
+    securityBoundary: "被動安全衛生檢查——只看公開回應（標頭、頁面 HTML、常見敏感路徑存不存在），不等於滲透測試；沒查出問題不代表沒漏洞。",
+    crawlWorstTitle: "抽樣裡最差的頁面", crawlIssuesTitle: "最常見的問題",
+    crawlPlanTitle: "全站施工單（合併去重）", crawlPagesTitle: "抽樣頁面清單",
+    crawlAvg: (avg, audited, total) => `${audited} 頁抽樣平均（共發現 ${total} 頁）`,
+    affectedPages: (n) => `影響 ${n} 頁`,
+    errCrawl: "全站抽樣需要檢測後端，後端沒有回應。稍後再試，或用本機 CLI 的 --crawl。",
   },
 };
 
 let lang = (navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en";
 let lastReport = null;
+let lastCrawl = null;
+let auditMode = "single"; // "single" | "crawl"
 let compareInfo = null; // { prev, date } from localStorage, set once per audit
 const $ = (id) => document.getElementById(id);
 
@@ -135,8 +153,19 @@ function applyLang() {
     if (I18N[lang][key]) el.textContent = I18N[lang][key];
   });
   $("lang-toggle").textContent = lang === "zh" ? "EN" : "繁中";
-  if (lastReport) render(lastReport);
+  if (lastCrawl) renderCrawl(lastCrawl);
+  else if (lastReport) render(lastReport);
 }
+
+function setMode(mode) {
+  auditMode = mode;
+  for (const [id, active] of [["mode-single", mode === "single"], ["mode-crawl", mode === "crawl"]]) {
+    $(id).classList.toggle("is-active", active);
+    $(id).setAttribute("aria-pressed", String(active));
+  }
+}
+$("mode-single").addEventListener("click", () => setMode("single"));
+$("mode-crawl").addEventListener("click", () => setMode("crawl"));
 
 $("lang-toggle").addEventListener("click", () => {
   lang = lang === "zh" ? "en" : "zh";
@@ -167,11 +196,11 @@ applyLang();
 // real audits too), then the CORS-proxy fallback below.
 const API_ENDPOINTS = ["/api/audit", "https://seo-audit-skill.pages.dev/api/audit"];
 
-async function auditViaApi(url) {
+async function auditViaApi(url, crawlPages = 0) {
   let lastErr;
   for (const base of API_ENDPOINTS) {
     try {
-      const resp = await fetch(`${base}?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(30000) });
+      const resp = await fetch(`${base}?url=${encodeURIComponent(url)}${crawlPages ? `&crawl=${crawlPages}` : ""}`, { signal: AbortSignal.timeout(crawlPages ? 60000 : 30000) });
       const data = await resp.json().catch(() => null);
       if (!resp.ok || data?.error) {
         const err = new Error(data?.error || `api ${resp.status}`);
@@ -244,6 +273,8 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 
 function render(report) {
   lastReport = report;
+  lastCrawl = null;
+  $("crawl-result").hidden = true;
   $("result").hidden = false;
   $("score").textContent = report.score ?? "—";
   $("score").style.color = report.score === null ? "var(--warn)" : report.score >= 80 ? "var(--signal)" : report.score >= 55 ? "var(--warn)" : "var(--fail)";
@@ -285,7 +316,13 @@ function render(report) {
     </div>`;
   $("summary-chart").innerHTML =
     barRow(I18N[lang].chartDesign, report.design?.score, "fill-design") +
+    barRow(I18N[lang].chartSecurity, report.security?.score, "fill-security") +
     barRow(I18N[lang].chartTraffic, report.trafficReadiness?.score, "fill-traffic");
+  $("security-checks").innerHTML = (report.security?.checks || []).map((c) => `<div class="check-row">
+      <span class="st-${c.status}">${icon[c.status] || "i"}</span>
+      <span>${esc(c.title[lang])}</span>
+      <span class="evidence">${esc(evText(c))}</span>
+    </div>`).join("");
   const tiers = report.actionPlan?.tiers || { P0: [], P1: [], P2: [] };
   const tierStats = ["P0", "P1", "P2"].map((tier) => ({
     tier,
@@ -384,6 +421,70 @@ function render(report) {
   $("cta-mail").href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Deep SEO audit request")}&body=${encodeURIComponent(report.finalUrl + "\nScore: " + report.score + "/100\n")}`;
 }
 
+function renderCrawl(r) {
+  lastCrawl = r;
+  lastReport = null;
+  $("result").hidden = true;
+  $("crawl-result").hidden = false;
+  $("crawl-score").textContent = r.averageScore ?? "—";
+  $("crawl-score").style.color = r.averageScore === null ? "var(--warn)"
+    : r.averageScore >= 80 ? "var(--signal)" : r.averageScore >= 55 ? "var(--warn)" : "var(--fail)";
+  $("crawl-grade").textContent = I18N[lang].crawlAvg(r.averageScore, r.auditedPages, r.totalDiscovered)
+    + (r.security ? ` · ${I18N[lang].chartSecurity} ${r.security.score}/100` : "");
+  $("crawl-url").textContent = r.homeUrl;
+  $("crawl-note").textContent = [r.scope?.note?.[lang], r.security?.note?.[lang], r.security?.boundary?.[lang]]
+    .filter(Boolean).join(" ");
+  const pageBtn = (url) => `<button type="button" class="crawl-page-link" data-page="${esc(url)}">${esc(url)}</button>`;
+  $("crawl-worst").innerHTML = r.worstPages.map((pg) => `
+    <div class="dim-row">
+      <span class="dim-name">${pageBtn(pg.url)}</span>
+      <span class="dim-score">${pg.score}</span>
+      <div class="dim-bar"><div class="dim-fill" style="width:${pg.score}%"></div></div>
+    </div>`).join("");
+  $("crawl-issues").innerHTML = r.issues.slice(0, 15).map((i) => `<div class="check-row">
+      <span class="st-${i.failPages ? "fail" : "warn"}">${i.failPages ? "✗" : "!"}</span>
+      <span>${esc(i.title[lang])}</span>
+      <span class="evidence">${I18N[lang].affectedPages(i.affectedPages)}</span>
+    </div>`).join("");
+  const itemHtml = (c) => `
+    <li>
+      <span class="tier tier-${c.tier}">${c.tier}</span>
+      <span class="fix-head">${esc(c.title[lang])}</span>
+      <span class="affected"> ${I18N[lang].affectedPages(c.affectedPages)}</span>
+      <span class="evidence"> — ${esc(evText(c))}</span>
+      <p class="fix-body">${esc(c.fix[lang])}</p>
+      <p class="fix-meta">${I18N[lang].effort(c.effortHours)} · ${esc(c.exampleUrl || "")}</p>
+    </li>`;
+  $("crawl-plan").innerHTML = ["P0", "P1", "P2"].map((tier) => {
+    const items = r.actionPlan?.tiers?.[tier] || [];
+    if (!items.length) return "";
+    return `<p class="check-group">${tier} · ${items.length}</p><ol class="priorities">${items.map(itemHtml).join("")}</ol>`;
+  }).join("");
+  $("crawl-pages").innerHTML = r.pages.map((pg) => `<div class="check-row">
+      <span class="st-${pg.score === null ? "fail" : pg.score >= 80 ? "pass" : "warn"}">${pg.score ?? "✗"}</span>
+      <span>${pageBtn(pg.url)}</span>
+      <span class="evidence">${pg.error ? esc(pg.error) : ""}</span>
+    </div>`).join("");
+  document.querySelectorAll(".crawl-page-link").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setMode("single");
+      $("url-input").value = btn.dataset.page;
+      $("audit-form").requestSubmit();
+    });
+  });
+}
+
+$("crawl-share-btn").addEventListener("click", async () => {
+  if (!lastCrawl) return;
+  const link = `${location.origin}${location.pathname}?url=${encodeURIComponent(lastCrawl.homeUrl)}&crawl=20`;
+  await navigator.clipboard.writeText(link);
+  $("crawl-share-btn").textContent = I18N[lang].copied;
+  setTimeout(() => { $("crawl-share-btn").textContent = I18N[lang].shareLink; }, 2000);
+});
+$("crawl-download-json-btn").addEventListener("click", () => {
+  if (lastCrawl) download("site-crawl-report.json", JSON.stringify(lastCrawl, null, 2), "application/json");
+});
+
 $("fixprompt-btn").addEventListener("click", async () => {
   if (!lastReport) return;
   const r = lastReport;
@@ -420,6 +521,7 @@ $("copy-btn").addEventListener("click", async () => {
 const ERROR_KEY = {
   "invalid-url": "errInvalid", "blocked-url": "errBlocked", "timeout": "errTimeout",
   "not-html": "errNotHtml", "rate-limited": "errRate", "unreachable": "errUnreachable",
+  "crawl-unavailable": "errCrawl",
 };
 
 function setProgress(step) {
@@ -510,13 +612,20 @@ $("audit-form").addEventListener("submit", async (e) => {
   const stepTimer = setTimeout(() => setProgress(1), 1200);
   try {
     let outcome;
-    try { outcome = await auditViaApi(url); }
+    try { outcome = await auditViaApi(url, auditMode === "crawl" ? 20 : 0); }
     catch (err) {
       if (err.code) throw err; // verdict about the URL, not an outage
+      if (auditMode === "crawl") { const e = new Error("crawl unavailable"); e.code = "crawl-unavailable"; throw e; }
       outcome = await auditViaProxy(url);
     }
     clearTimeout(stepTimer);
     setProgress(2);
+    if (outcome.report.kind === "site-crawl") {
+      renderCrawl(outcome.report);
+      try { history.pushState(null, "", "#audit-complete"); } catch { /* file:// etc. */ }
+      $("crawl-result").scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     rememberScore(outcome.report);
     render(outcome.report);
     // Analytics marker: Cloudflare Web Analytics counts pageviews, so a
@@ -535,7 +644,9 @@ $("audit-form").addEventListener("submit", async (e) => {
 });
 
 applyLang();
-const preset = new URLSearchParams(location.search).get("url");
+const presetParams = new URLSearchParams(location.search);
+const preset = presetParams.get("url");
+if (presetParams.get("crawl")) setMode("crawl");
 if (preset) {
   $("url-input").value = preset;
   $("audit-form").requestSubmit();

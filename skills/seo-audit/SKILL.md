@@ -1,6 +1,6 @@
 ---
 name: seo-audit
-description: Full website health check for any public URL — SEO score, design signals, site type, monetization gate and a P0/P1/P2 fix list backed by evidence. Use when the user asks to check, review, score, or improve a site's SEO, design, mobile layout, monetization, or asks what to fix first / whether a site is worth continued investment. Reports in English or Traditional Chinese.
+description: Full website health check for any public URL — SEO score, design signals, passive security hygiene score, whole-site crawl, site type, monetization gate and a P0/P1/P2 fix list backed by evidence. Use when the user asks to check, review, score, or improve a site's SEO, design, mobile layout, monetization, or asks what to fix first / whether a site is worth continued investment. Reports in English or Traditional Chinese.
 ---
 
 # Site Health Check (SEO + design + monetization)
@@ -22,8 +22,10 @@ Or copy the `skills/seo-audit/` folder into your agent's skills directory.
   what to fix first.
 - Before/after comparison around a site launch, migration, or redesign.
 - A quick technical + on-page check without signing up for a paid tool.
-- Not for: keyword research, rank tracking, backlink analysis, or
-  full-site crawls — this audits one URL at a time (run it per key page).
+- Whole-site view: `--crawl` walks the site (sitemap first, robots.txt
+  honoured, default max 500 pages) and aggregates worst pages, common
+  issues and one deduped fix plan.
+- Not for: keyword research, rank tracking, or backlink analysis.
 
 ## Procedure
 
@@ -36,6 +38,8 @@ Or copy the `skills/seo-audit/` folder into your agent's skills directory.
    node scripts/seo-audit.mjs https://example.com --fix-plan      # P0/P1/P2 plan + AI fix prompt
    node scripts/design-deep.mjs https://example.com               # deep render 390px/1440px (local Chrome, Node>=22)
    node scripts/seo-audit.mjs https://example.com --rendered design-deep-out/metrics.json
+   node scripts/seo-audit.mjs https://example.com --crawl            # whole site (default max 500 pages)
+   node scripts/seo-audit.mjs https://example.com --crawl --max-pages 50 --md
    ```
 
 2. Report the verdict, the top-3 fixes, the SEO total + dimension
@@ -49,6 +53,14 @@ Or copy the `skills/seo-audit/` folder into your agent's skills directory.
    score change.
 4. For several pages, run the CLI once per URL and summarise the pattern
    (e.g. "every page is missing og:image") instead of pasting every report.
+
+Security layer: passive hygiene score (headers, HTTPS redirect, mixed
+content, form transport, cookie flags, version disclosure,
+known-vulnerable JS library versions, directory listings, sensitive
+paths by content signature — evidence is path + status only, never
+content; exposed sensitive files are P0 and cap the score). It only
+reads public responses: never describe it as a penetration test, and
+never claim a clean result means no vulnerabilities.
 
 Health layer: design signals (font size, line height, breakpoints,
 touch targets, overflow risk, contrast, first screen; style findings

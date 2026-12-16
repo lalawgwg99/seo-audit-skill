@@ -49,6 +49,8 @@ node bin/seo-audit.mjs https://example.com --json   # audit.json
 node bin/seo-audit.mjs https://example.com --fix-plan  # P0/P1/P2 施工單 + AI 修復提示
 node bin/design-deep.mjs https://example.com           # 深度渲染：390px/1440px 截圖 + metrics.json
 node bin/seo-audit.mjs https://example.com --rendered design-deep-out/metrics.json
+node bin/seo-audit.mjs https://example.com --crawl    # 爬全站（預設上限 500 頁）
+node bin/seo-audit.mjs https://example.com --crawl --max-pages 50 --md --zh
 ```
 
 ## 全站健檢層
@@ -74,6 +76,19 @@ node bin/seo-audit.mjs https://example.com --rendered design-deep-out/metrics.js
 - **流量承接體質，不是流量猜測**——沒有你的 GA/Search Console
   授權，誰都看不到真實流量，所以報告改審網站能不能接住並
   量測流量。
+- **爬全站**——網頁版抽樣 20 頁代表頁（sitemap 優先、遵守
+  robots.txt、各區塊分散挑），本機 CLI `--crawl` 真爬全站（預設
+  上限 500 頁）。報告給平均／最低分、最差頁面、最常見問題與
+  影響頁數、全站合併去重的施工單。網頁抽樣明標抽樣，不假裝
+  每一頁都查了。
+- **被動安全衛生分**——安全標頭（CSP、HSTS、防嵌入、nosniff、
+  Referrer／Permissions-Policy）、HTTPS 跳轉、混合內容、表單
+  傳送、Cookie 旗標、版本洩漏、已知漏洞 JS 函式庫版本、目錄
+  列表、常見敏感路徑（`/.env`、`/.git/HEAD`、備份檔…）以內容
+  特徵比對，SPA fallback 不會誤判外露；證據只寫路徑與狀態，
+  絕不回傳內容。敏感檔案外露直接 P0 並封頂安全分。
+  **邊界：這是只看公開回應的被動衛生檢查，不等於滲透測試；
+  沒查出問題不代表沒漏洞。**絕不主動試探注入／XSS／登入。
 
 ## 檢查什麼（SEO）
 

@@ -3,6 +3,7 @@
 // Usage: node bin/seo-audit.mjs <url> [--lang en|zh] [--json] [--md] [--fix-plan] [--rendered metrics.json]
 import { lookup } from "node:dns/promises";
 import { auditUrl, isPrivateIp } from "../src/fetch-audit.js";
+import { crawlSite } from "../src/crawl.js";
 import { gradeLabel } from "../src/audit-core.js";
 import { mergeRenderedMetrics } from "../src/health.js";
 import { readFileSync } from "node:fs";
@@ -13,9 +14,13 @@ const lang = args.includes("--lang") ? args[args.indexOf("--lang") + 1] : (args.
 const asJson = args.includes("--json");
 const asMd = args.includes("--md");
 const asFixPlan = args.includes("--fix-plan");
+const asCrawl = args.includes("--crawl");
+const maxPages = args.includes("--max-pages")
+  ? Math.max(1, Math.min(2000, Number(args[args.indexOf("--max-pages") + 1]) || 500))
+  : 500;
 
 if (!url) {
-  console.error("Usage: seo-audit <url> [--lang en|zh] [--json] [--md] [--fix-plan] [--rendered metrics.json]");
+  console.error("Usage: seo-audit <url> [--lang en|zh] [--json] [--md] [--fix-plan] [--crawl [--max-pages N]] [--rendered metrics.json]");
   process.exit(2);
 }
 const target = /^https?:\/\//i.test(url) ? url : `https://${url}`;
@@ -31,6 +36,17 @@ async function resolveCheck(hostname) {
 
 let report;
 try {
+  if (asCrawl) {
+    report = await crawlSite(target, {
+      maxPages, sample: false, concurrency: 4, delayMs: 250, resolveCheck,
+      onProgress: (done, total) => {
+        if (!asJson) process.stderr.write(`\rCrawling… ${done}/${total} pages`);
+      },
+    });
+    if (!asJson) process.stderr.write("\n");
+    printCrawl(report);
+    process.exit(0);
+  }
   report = await auditUrl(target, { resolveCheck });
   const renderedPath = args.includes("--rendered") ? args[args.indexOf("--rendered") + 1] : null;
   if (renderedPath) {
@@ -96,12 +112,54 @@ const t = {
 }[L];
 const icon = { pass: "✓", warn: "!", fail: "✗", unknown: "?" };
 
+function printCrawl(r) {
+  const L = lang === "zh" ? "zh" : "en";
+  if (asJson) { console.log(JSON.stringify(r, null, 2)); return; }
+  const md = asMd;
+  const h = (t) => console.log(md ? `\n## ${t}\n` : `\n${t}:`);
+  console.log(md ? `# Site crawl — ${r.homeUrl}` : `\nSite crawl — ${r.homeUrl}`);
+  console.log(L === "zh"
+    ? `發現 ${r.totalDiscovered} 頁、檢測 ${r.auditedPages} 頁（${r.discovery} 探索）、平均 ${r.averageScore}/100、最低 ${r.minScore}、最高 ${r.maxScore}、耗時 ${Math.round(r.elapsedMs / 100) / 10}s`
+    : `Discovered ${r.totalDiscovered} pages, audited ${r.auditedPages} (${r.discovery}), average ${r.averageScore}/100, min ${r.minScore}, max ${r.maxScore}, ${Math.round(r.elapsedMs / 100) / 10}s`);
+  console.log(r.scope.note[L]);
+  if (r.security) {
+    console.log(`${L === "zh" ? "安全分" : "Security score"}: ${r.security.score}/100 — ${r.security.boundary[L]}`);
+    console.log(L === "zh"
+      ? `混合內容 ${r.security.mixedContentPages} 頁、表單不安全傳送 ${r.security.insecureFormPages} 頁`
+      : `Mixed content on ${r.security.mixedContentPages} page(s), insecure forms on ${r.security.insecureFormPages} page(s)`);
+  }
+  h(L === "zh" ? "最差的頁面" : "Worst pages");
+  for (const p of r.worstPages) console.log(`- ${p.score}/100 ${p.url}`);
+  if (r.failedPages.length) {
+    h(L === "zh" ? "檢測失敗的頁面" : "Failed pages");
+    for (const p of r.failedPages) console.log(`- ${p.error} ${p.url}`);
+  }
+  h(L === "zh" ? "最常見的問題" : "Most common issues");
+  for (const i of r.issues.slice(0, 15)) {
+    console.log(`- ${i.title[L]}: ${i.affectedPages} ${L === "zh" ? "頁" : "page(s)"} (fail ${i.failPages} / warn ${i.warnPages}) e.g. ${i.exampleUrl}`);
+  }
+  h(L === "zh" ? "全站施工單（合併去重）" : "Merged fix plan (deduped)");
+  for (const tier of ["P0", "P1", "P2"]) {
+    for (const c of r.actionPlan.tiers[tier]) {
+      console.log(`- [${tier}] ${c.title[L]} — ${L === "zh" ? "影響" : "affects"} ${c.affectedPages} ${L === "zh" ? "頁" : "page(s)"}, e.g. ${c.exampleUrl}`);
+      console.log(`  ${c.fix[L]} (est. ${c.effortHours}h)`);
+    }
+  }
+  console.log("");
+}
+
 function healthLines(L) {
   const lines = [];
   lines.push(`${L === "zh" ? "體質判定" : "Verdict"}: ${report.actionPlan.verdict.title[L]} — ${report.actionPlan.verdict.reason[L]}`);
   lines.push(`${L === "zh" ? "站型" : "Site type"}: ${report.siteType.label[L]} (${report.siteType.confidence}) · ${L === "zh" ? "設計分數" : "Design score"}: ${report.design.score ?? "—"}/100 (${report.design.mode})`);
   if (report.scope?.note) lines.push(report.scope.note[L]);
   lines.push(`${L === "zh" ? "流量承接體質" : "Traffic readiness"}: ${report.trafficReadiness.score}/100`);
+  if (report.security) {
+    lines.push(`${L === "zh" ? "安全分" : "Security score"}: ${report.security.score}/100 — ${report.security.boundary[L]}`);
+    for (const c of report.security.checks.filter((x) => x.status !== "pass")) {
+      lines.push(`- ${c.title[L]}: ${evText(c, L)}`);
+    }
+  }
   lines.push(report.monetization.gate.pass
     ? (L === "zh" ? "變現閘門：通過" : "Monetization gate: passed")
     : (L === "zh" ? "變現閘門：還沒過，先補基礎再掛廣告/分潤" : "Monetization gate: not yet — fix basics before ads/affiliate"));

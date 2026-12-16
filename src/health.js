@@ -17,8 +17,9 @@
 import { staticDesignSignals, analyzeRenderedMetrics, designScore } from "./design-signals.js";
 import { classifySite, detectTracking, trafficReadiness, monetizationPlan } from "./site-type.js";
 import { buildActionPlan } from "./priority.js";
+import { securityChecks, securityScore, SECURITY_BOUNDARY } from "./security.js";
 
-export function enrichReport(report, html, { cssTexts = [], scriptTexts = [], renderedMetrics = null } = {}) {
+export function enrichReport(report, html, { cssTexts = [], scriptTexts = [], renderedMetrics = null, headers = {}, sensitive = null, httpsRedirect = null } = {}) {
   const staticChecks = staticDesignSignals(html, cssTexts);
   const renderedChecks = renderedMetrics ? analyzeRenderedMetrics(renderedMetrics) : [];
   const designChecks = [...renderedChecks, ...staticChecks];
@@ -26,7 +27,11 @@ export function enrichReport(report, html, { cssTexts = [], scriptTexts = [], re
   const tracking = detectTracking(html, scriptTexts);
   const readiness = trafficReadiness(report, tracking);
   const monetization = monetizationPlan({ report, siteType, tracking, designChecks });
-  const actionPlan = buildActionPlan({ report, designChecks });
+  const secChecks = securityChecks({
+    headers, html, finalUrl: report.finalUrl || report.url || "",
+    httpsRedirect, sensitive,
+  });
+  const actionPlan = buildActionPlan({ report, designChecks, securityChecks: secChecks });
 
   return {
     ...report,
@@ -62,6 +67,11 @@ export function enrichReport(report, html, { cssTexts = [], scriptTexts = [], re
     siteType,
     tracking,
     trafficReadiness: readiness,
+    security: {
+      score: securityScore(secChecks),
+      checks: secChecks,
+      boundary: SECURITY_BOUNDARY,
+    },
     monetization,
     actionPlan,
   };

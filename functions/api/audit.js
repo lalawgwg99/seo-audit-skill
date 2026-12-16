@@ -7,6 +7,7 @@
 // Errors carry a machine-readable `code` so the web UI can show a
 // plain-language message per failure kind in English or Traditional Chinese.
 import { auditUrl } from "../../src/fetch-audit.js";
+import { crawlSite } from "../../src/crawl.js";
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, OPTIONS" };
 const RATE_LIMIT = 30; // audits per IP per minute
@@ -36,7 +37,13 @@ export async function onRequestOptions() {
 }
 
 export async function onRequestGet({ request }) {
-  const url = new URL(request.url).searchParams.get("url");
+  const params = new URL(request.url).searchParams;
+  const url = params.get("url");
+  // ?crawl=20 -> representative whole-site sample (hard cap 20 pages so
+  // one request stays inside Cloudflare subrequest/time limits).
+  const crawlParam = Number(params.get("crawl"));
+  const crawlPages = Number.isFinite(crawlParam) && crawlParam > 1
+    ? Math.min(20, Math.floor(crawlParam)) : 0;
   if (!url) {
     return Response.json(
       { error: "Missing ?url= parameter", code: "invalid-url" },
@@ -54,7 +61,9 @@ export async function onRequestGet({ request }) {
     );
   }
   try {
-    const report = await auditUrl(url);
+    const report = crawlPages
+      ? await crawlSite(url, { maxPages: crawlPages, sample: true, concurrency: 5 })
+      : await auditUrl(url);
     return Response.json(report, {
       headers: { ...CORS, "cache-control": "public, max-age=300" },
     });

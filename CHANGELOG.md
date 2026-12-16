@@ -4,6 +4,25 @@ All notable changes to this project. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow the
 `package.json` version.
 
+## [1.3.0] - 2026-12-17
+
+### Added
+- Whole-site crawl: web checker samples 20 representative pages
+  (`?crawl=20`, sitemap first, robots.txt honoured, sections spread);
+  CLI `--crawl [--max-pages N]` (default 500) walks the whole site.
+  Aggregated average/min score, worst pages, most-common issues with
+  affected-page counts, and one deduped P0/P1/P2 fix plan. The web
+  sample is labelled as a sample, not every page.
+- Passive security hygiene score alongside SEO/design/traffic:
+  security headers, HTTPS redirect, mixed content, form transport,
+  cookie flags, version disclosure, known-vulnerable JS library
+  versions, directory listings, and sensitive paths (`/.env`,
+  `/.git/HEAD`, backups…) matched by content signature so SPA
+  fallbacks are not misread as leaks. Evidence is path + status only.
+  Exposed sensitive files are P0 and cap the security score. Explicit
+  boundary everywhere: passive hygiene check, not a penetration test.
+- HSTS header on the checker site itself.
+
 ## [1.2.0] - 2026-12-16
 
 ### Added

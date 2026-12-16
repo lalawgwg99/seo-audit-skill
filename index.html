@@ -35,6 +35,10 @@
       <p class="lede" data-i18n="lede">Paste a URL. You get an SEO score, design signals, a plain-language verdict on whether the site is worth more investment, monetization advice for its type, and a P0/P1/P2 fix list. Checks show their evidence; advice shows its reasoning.</p>
     </div>
     <div class="hero-tool">
+      <div class="mode-switch" role="group" aria-label="Audit mode">
+        <button id="mode-single" type="button" class="mode-btn is-active" aria-pressed="true" data-i18n="modeSingle">Single page</button>
+        <button id="mode-crawl" type="button" class="mode-btn" aria-pressed="false" data-i18n="modeCrawl">Whole-site sample (20 pages)</button>
+      </div>
       <form id="audit-form" autocomplete="off">
         <label class="sr" for="url-input" data-i18n="urlLabel">Website URL</label>
         <div class="input-row">
@@ -48,7 +52,7 @@
         <li data-step="check"><span data-i18n="stepCheck">Running the checks</span></li>
         <li data-step="plan"><span data-i18n="stepPlan">Sorting what to fix first</span></li>
       </ol>
-      <p class="hint" data-i18n="hint">Single-page check: SEO (26 checks) + design signals from HTML/CSS + site type + monetization gate, for the one URL you paste. Design here is a static estimate, not a render; run the deep-render CLI for real 390px/1440px measurements and import its JSON below. Nothing is stored.</p>
+      <p class="hint" data-i18n="hint">Single page, or a representative 20-page whole-site sample. SEO (26 checks) + design signals + passive security hygiene + site type + monetization gate. Design is a static estimate, not a render. Nothing is stored.</p>
       <p id="status" class="status" role="status" aria-live="polite"></p>
     </div>
   </section>
@@ -129,6 +133,10 @@
     <label class="style-toggle"><input type="checkbox" id="style-toggle" checked><span class="box" aria-hidden="true"></span> <span data-i18n="styleToggle">Style check (less-box / anti-template) — shown separately, never in the hard score</span></label>
     <div id="design-checks"></div>
 
+    <h2 data-i18n="securityTitle">Security hygiene (passive)</h2>
+    <p class="design-note" data-i18n="securityBoundary">Passive security hygiene check — it only reads public responses (headers, page HTML, and whether well-known sensitive paths exist). It is not a penetration test; finding nothing here does not mean the site has no vulnerabilities.</p>
+    <div id="security-checks"></div>
+
     <h2 data-i18n="moneyTitle">Monetization</h2>
     <p class="design-note" data-i18n="moneyDisclosure">This report contains no affiliate links of ours. Monetization paths below are judgement from page signals, shown with their reasoning; if tool recommendations with affiliate links ever appear, they are labelled as such and scores are never adjusted for commission.</p>
     <div id="monetization"></div>
@@ -153,6 +161,29 @@
       <p data-i18n="ctaBody">This page checks one URL. A deep audit crawls the whole site, compares competitors, and hands you a fix plan you can give to a developer. Tell us your site and we will reply with scope and price.</p>
       <a class="cta-link" id="cta-mail" href="mailto:mumu9988@muse.ai?subject=Deep%20SEO%20audit%20request" data-i18n="ctaBtn">Request a deep audit</a>
     </div>
+  </section>
+
+  <section id="crawl-result" hidden>
+    <div class="score-block">
+      <div class="score-num"><span id="crawl-score">–</span><span class="score-max">/100</span></div>
+      <div class="score-side">
+        <p class="grade" id="crawl-grade"></p>
+        <p class="audited-url" id="crawl-url"></p>
+        <p class="fetch-note" id="crawl-note"></p>
+        <div class="result-actions">
+          <button id="crawl-share-btn" type="button" data-i18n="shareLink">Copy result link</button>
+          <button id="crawl-download-json-btn" type="button" data-i18n="downloadJson">Download data (JSON)</button>
+        </div>
+      </div>
+    </div>
+    <h2 data-i18n="crawlWorstTitle">Worst pages in the sample</h2>
+    <div id="crawl-worst"></div>
+    <h2 data-i18n="crawlIssuesTitle">Most common issues</h2>
+    <div id="crawl-issues"></div>
+    <h2 data-i18n="crawlPlanTitle">Whole-site fix plan (deduped)</h2>
+    <div id="crawl-plan"></div>
+    <h2 data-i18n="crawlPagesTitle">Sampled pages</h2>
+    <div id="crawl-pages"></div>
   </section>
 
   <div class="how-grid">

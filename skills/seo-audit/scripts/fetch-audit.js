@@ -8,6 +8,7 @@
 
 import { analyze } from "./audit-core.js";
 import { enrichReport } from "./health.js";
+import { SENSITIVE_PATHS, sensitiveSignature } from "./security.js";
 
 const MAX_REDIRECTS = 5;
 const MAX_BYTES = 2_000_000;
@@ -117,10 +118,15 @@ export async function fetchPage(rawUrl, { resolveCheck } = {}) {
       continue;
     }
     const { text, bytes } = await readCapped(resp);
+    const headers = {};
+    resp.headers.forEach((v, k) => { headers[k.toLowerCase()] = v; });
+    const setCookie = resp.headers.getSetCookie?.();
+    if (setCookie?.length) headers["set-cookie"] = setCookie;
     return {
       html: text, status: resp.status, finalUrl: url.toString(),
       redirectCount, loadMs: Date.now() - started, htmlBytes: bytes,
       contentType: resp.headers.get("content-type") || "",
+      headers,
     };
   }
 }
@@ -129,7 +135,7 @@ export async function fetchPage(rawUrl, { resolveCheck } = {}) {
 // timeout, network error): a WAF blocking our fetcher must not be scored
 // as a missing robots.txt/sitemap (Wikipedia's declared sitemap 403s
 // this UA; it exists). Returns { text } | { absent: true } | { error }.
-async function fetchText(url, resolveCheck) {
+export async function fetchText(url, resolveCheck) {
   try {
     let u = validateUrl(url);
     let resp;
@@ -152,8 +158,61 @@ async function fetchText(url, resolveCheck) {
   } catch (err) { return { error: String(err?.name || err) }; }
 }
 
+// Probe well-known sensitive paths once per site: existence + content
+// signature only, content itself is never returned. SPA fallbacks that
+// answer 200 + index.html for every path do not match any signature.
+async function probeSensitivePaths(origin, resolveCheck) {
+  const results = [];
+  for (const { path, kind } of SENSITIVE_PATHS) {
+    try {
+      const u = validateUrl(origin + path);
+      if (resolveCheck) await resolveCheck(u.hostname);
+      const resp = await fetch(u.toString(), {
+        redirect: "manual",
+        headers: { "user-agent": UA },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (resp.status !== 200) { results.push({ path, status: resp.status, exposed: false }); continue; }
+      const { text } = await readCapped(resp, 65536);
+      results.push({
+        path, status: resp.status,
+        exposed: sensitiveSignature(kind, text, resp.headers.get("content-type") || ""),
+      });
+    } catch {
+      results.push({ path, status: 0, exposed: false });
+    }
+  }
+  return results;
+}
+
+async function probeHttpsRedirect(finalUrl, resolveCheck) {
+  try {
+    const u = new URL(finalUrl);
+    if (u.protocol !== "https:") return null;
+    const httpUrl = validateUrl(`http://${u.host}/`);
+    if (resolveCheck) await resolveCheck(httpUrl.hostname);
+    const resp = await fetch(httpUrl.toString(), {
+      redirect: "manual",
+      headers: { "user-agent": UA },
+      signal: AbortSignal.timeout(8000),
+    });
+    const loc = resp.headers.get("location") || "";
+    return resp.status >= 300 && resp.status < 400 && /^https:/i.test(new URL(loc, httpUrl).toString());
+  } catch { return null; }
+}
+
 export async function auditUrl(rawUrl, opts = {}) {
   const page = await fetchPage(rawUrl, opts);
+  return auditFetchedPage(page, { ...opts, rawUrl });
+}
+
+// auditFetchedPage(page, opts): opts.lean skips per-page CSS/JS/llms and
+// reuses opts.siteContext { robotsTxt, sitemap, llmsTxt } (crawl mode —
+// keeps web sampling inside Cloudflare subrequest limits).
+// opts.securityProbe (default true unless lean) probes sensitive paths
+// + the http->https redirect once.
+export async function auditFetchedPage(page, opts = {}) {
+  const rawUrl = opts.rawUrl || page.finalUrl;
   // A PDF/image/download URL is not a web page: say so plainly instead of
   // scoring binary bytes as a broken page. Trust the body over a wrong
   // content-type header when the body clearly is HTML.
@@ -166,6 +225,17 @@ export async function auditUrl(rawUrl, opts = {}) {
     throw new AuditError("unreachable", "That URL returned an empty response");
   }
   const origin = new URL(page.finalUrl).origin;
+  if (opts.lean && opts.siteContext) {
+    const report = analyze(page.html, {
+      url: rawUrl, finalUrl: page.finalUrl, status: page.status,
+      redirectCount: page.redirectCount, loadMs: page.loadMs, htmlBytes: page.htmlBytes,
+      robotsTxt: opts.siteContext.robotsTxt, sitemap: opts.siteContext.sitemap,
+      llmsTxt: opts.siteContext.llmsTxt || { found: false },
+    });
+    return enrichReport(report, page.html, {
+      headers: page.headers || {}, securityProbe: false,
+    });
+  }
   const robotsRes = await fetchText(`${origin}/robots.txt`, opts.resolveCheck);
   // SPA fallbacks answer /robots.txt with index.html and HTTP 200; that
   // is not a robots.txt.
@@ -241,5 +311,14 @@ export async function auditUrl(rawUrl, opts = {}) {
     redirectCount: page.redirectCount, loadMs: page.loadMs, htmlBytes: page.htmlBytes,
     robotsTxt, sitemap, llmsTxt,
   });
-  return enrichReport(report, page.html, { cssTexts, scriptTexts });
+  const doProbe = opts.securityProbe !== false;
+  const [sensitive, httpsRedirect] = doProbe
+    ? await Promise.all([
+        probeSensitivePaths(origin, opts.resolveCheck),
+        probeHttpsRedirect(page.finalUrl, opts.resolveCheck),
+      ])
+    : [null, null];
+  return enrichReport(report, page.html, {
+    cssTexts, scriptTexts, headers: page.headers || {}, sensitive, httpsRedirect,
+  });
 }

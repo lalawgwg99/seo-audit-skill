@@ -51,6 +51,8 @@ node bin/seo-audit.mjs https://example.com --json   # audit.json
 node bin/seo-audit.mjs https://example.com --fix-plan  # P0/P1/P2 plan + AI fix prompt
 node bin/design-deep.mjs https://example.com           # deep render: 390px/1440px screenshots + metrics.json
 node bin/seo-audit.mjs https://example.com --rendered design-deep-out/metrics.json
+node bin/seo-audit.mjs https://example.com --crawl    # crawl the whole site (default max 500 pages)
+node bin/seo-audit.mjs https://example.com --crawl --max-pages 50 --md
 ```
 
 ## Full-site health layer
@@ -81,6 +83,23 @@ Beyond the SEO score, every report now includes:
 - **Traffic readiness, not traffic guesses** — without your GA/Search
   Console permission nobody can see real traffic, so the report scores
   whether the site can receive and measure it instead.
+- **Whole-site crawl** — the web checker samples 20 representative
+  pages (sitemap first, robots.txt honoured, sections spread out);
+  the CLI `--crawl` walks the whole site (default max 500 pages).
+  Reports give the average/min score, worst pages, most common issues
+  with affected-page counts, and one deduped fix plan. The web sample
+  is labelled as a sample, never sold as every page.
+- **Passive security hygiene score** — security headers (CSP, HSTS,
+  frame protection, nosniff, Referrer/Permissions-Policy), HTTPS
+  redirect, mixed content, form transport, cookie flags, version
+  disclosure, known-vulnerable JS library versions, directory
+  listings, and well-known sensitive paths (`/.env`, `/.git/HEAD`,
+  backups…) checked by content signature so SPA fallbacks are not
+  misread as leaks; evidence shows path + status only, never content.
+  Exposed sensitive files land in P0 and cap the security score.
+  **Boundary: this is a passive hygiene check of public responses,
+  not a penetration test — finding nothing does not mean a site has
+  no vulnerabilities.** No injection/XSS/login probing, ever.
 
 ## What it checks (SEO)
 
