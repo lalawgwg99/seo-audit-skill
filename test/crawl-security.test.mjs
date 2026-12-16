@@ -239,3 +239,20 @@ test("UI redesign: plain headline, trio scores, P0 first, folded scope, deep CTA
   assert.match(app, /resultModeSingle: "本次結果：單頁檢測"/);
   assert.match(app, /resultModeCrawl: "本次結果：全站抽樣（20 頁）"/);
 });
+
+test("crawl lean pages reuse shared CSS cache for design signals", async () => {
+  const { auditFetchedPage } = await import("../src/fetch-audit.js");
+  const html = `<!doctype html><html lang="en"><head><title>Sub page title here</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/assets/style.css"></head>
+    <body><h1>Sub page</h1><p>${"word ".repeat(80)}</p></body></html>`;
+  const cssCache = new Map([["https://a.example/assets/style.css",
+    "body{font-size:16px}@media (max-width:640px){body{font-size:15px}}"]]);
+  const report = await auditFetchedPage(
+    { html, finalUrl: "https://a.example/sub", status: 200, headers: {} },
+    { lean: true, rawUrl: "https://a.example/sub",
+      siteContext: { robotsTxt: { found: true, text: "" },
+        sitemap: { found: true }, llmsTxt: { found: false }, cssCache } });
+  const responsive = report.design.checks.find((c) => c.id === "d-responsive");
+  assert.equal(responsive.status, "pass", JSON.stringify(responsive.evidence));
+});

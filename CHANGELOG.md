@@ -19,6 +19,10 @@
   in one "For developers" fold in Small tools; the home page
   keeps one visual (the flow diagram); the share-to-unlock panel
   now appears in the result after the score, never mid-flow.
+- Strict self-audit fixes: privacy/API pages get OG/Twitter/JSON-LD
+  and clean-URL links (no redirect hop); API page gets the analytics
+  beacon; crawl lean pages reuse a shared stylesheet cache so design
+  scores match single-page audits instead of penalising unfetched CSS.
 
 ## 1.6.3 — 2026-12-17
 

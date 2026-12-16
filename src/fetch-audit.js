@@ -232,7 +232,31 @@ export async function auditFetchedPage(page, opts = {}) {
       robotsTxt: opts.siteContext.robotsTxt, sitemap: opts.siteContext.sitemap,
       llmsTxt: opts.siteContext.llmsTxt || { found: false },
     });
+    // Shared stylesheet cache: lean pages reuse CSS fetched once per
+    // distinct same-origin sheet, so design signals are not penalised
+    // for CSS the crawler chose not to re-fetch (strict self-audit
+    // 2026-12-17: subpages scored design 83 in crawl vs 100 single).
+    const cssCache = opts.siteContext.cssCache || (opts.siteContext.cssCache = new Map());
+    const cssTexts = [];
+    const sheetHrefs = [...page.html.matchAll(/<link\b[^>]*rel\s*=\s*["'][^"']*stylesheet[^"']*["'][^>]*>/gi)]
+      .map((m) => (m[0].match(/href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i) || []).slice(1).find(Boolean))
+      .filter(Boolean).slice(0, 6);
+    for (const href of sheetHrefs) {
+      if (cssTexts.length >= 3) break;
+      let sheetUrl;
+      try { sheetUrl = new URL(href, page.finalUrl); } catch { continue; }
+      if (sheetUrl.origin !== origin) continue;
+      const key = sheetUrl.toString();
+      if (!cssCache.has(key)) {
+        if (cssCache.size >= 6) continue;
+        const res = await fetchText(key, opts.resolveCheck);
+        cssCache.set(key, res.text && !/<html[\s>]/i.test(res.text.slice(0, 256))
+          ? res.text.slice(0, 256_000) : "");
+      }
+      if (cssCache.get(key)) cssTexts.push(cssCache.get(key));
+    }
     return enrichReport(report, page.html, {
+      cssTexts,
       headers: page.headers || {}, securityProbe: false,
       robotsTxt: opts.siteContext.robotsTxt?.text ?? null,
       llmsTxt: opts.siteContext.llmsTxt || { found: false },
