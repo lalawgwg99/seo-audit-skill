@@ -188,3 +188,49 @@ footer a{color:var(--muted);display:inline-flex;align-items:center;min-height:44
 .unlock-body{color:var(--muted);margin:0 0 14px;max-width:38em}
 #unlock-share-btn,.unlock-inline-btn{background:var(--signal);color:#0c0f0d;border:1px solid var(--signal);font-weight:800;min-height:52px;padding:0 22px;font-size:16px;cursor:pointer}
 .unlock-panel[hidden]{display:none}
+
+/* Gemini review redesign (2026-12-17): result-first first screen,
+   one bright-green primary action at a time, long notes folded. */
+h1{font-size:clamp(28px,6.4vw,44px)}
+.mode-btn.is-active{color:var(--signal);background:transparent;border-color:var(--signal);font-weight:800}
+#example-btn{border:0;padding:0 4px;color:var(--muted);text-decoration:underline;text-underline-offset:4px;min-height:44px}
+.cta-link{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#unlock-share-btn{background:transparent;color:var(--signal);border:1px solid var(--signal)}
+.result-mode{margin:28px 0 10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.mode-tag{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--signal);border:1px solid var(--signal);padding:3px 9px}
+.result-mode .audited-url{margin:0}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:6px 0 4px}
+.trio-item{border-top:2px solid var(--line);padding-top:10px}
+.trio-label{display:block;font-family:var(--mono);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.trio-num{display:block;font-family:var(--mono);font-weight:800;font-size:clamp(44px,11vw,72px);line-height:1.05}
+.summary-line{font-size:18px;font-weight:700;margin:14px 0 6px;max-width:40em}
+.scope-tags{font-family:var(--mono);font-size:13px;color:var(--muted);margin:0 0 6px}
+#p0-block h2,#crawl-p0-block h2{margin-top:30px}
+.primary-action{margin:26px 0 4px}
+#fixprompt-btn,#crawl-fixprompt-btn,#deep-cta-btn{background:var(--signal);color:#0c0f0d;border:1px solid var(--signal);font-weight:800;font-size:16px;min-height:54px;padding:0 24px;cursor:pointer}
+.secondary-actions{display:flex;flex-wrap:wrap;gap:4px 20px;margin:6px 0 0}
+.secondary-actions button{background:none;border:0;color:var(--muted);font-size:14px;min-height:44px;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.secondary-actions button:hover{color:var(--ink)}
+.scope-details{margin-top:56px;border-top:1px solid var(--line);padding-top:6px}
+.scope-details summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--muted)}
+.deep-cta{margin-top:56px;border-top:1px solid var(--line);padding-top:8px}
+.deep-cta p{color:var(--muted);max-width:42em}
+.deep-cta[hidden]{display:none}
+/* Result view: hero collapses to a slim re-test bar, teaching flow hides,
+   and the run button steps back so the fix-spec button is the one green. */
+body.has-result .hero-copy,body.has-result .flow,body.has-result .example-row,body.has-result .hint{display:none}
+body.has-result .hero{padding:10px 0 18px;border-bottom:1px solid var(--line)}
+body.has-result #run-btn{background:transparent;color:var(--ink);border:1px solid var(--line)}
+body.has-result .mode-switch{margin-bottom:12px}
+@media (min-width:1024px){
+  h1{font-size:56px}
+  body.has-result .hero{display:block;padding:18px 0 22px}
+  body.has-result .hero-tool{max-width:760px}
+  .trio{max-width:760px}
+}
+.trio-num.is-locked{font-size:30px;padding-top:16px;white-space:nowrap}
+.secondary-actions #copy-btn{border:0;padding:0 2px;min-height:44px}
+.status:empty{min-height:0;margin:0}
+@media (min-width:1024px){.trio{max-width:none}}
+
+.result-side .grade{font-size:19px;line-height:1.4}

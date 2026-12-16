@@ -1,7 +1,8 @@
 # Site Health Check — SEO Audit Skill + Checker
 
-**Paste a URL, see what to fix first: SEO score, design signals, site
-type, a monetization gate, and a P0/P1/P2 fix list — as an AI agent
+**Paste a URL, find the SEO, design and security issues to fix first:
+SEO/design/security scores, site type, a monetization gate, and a
+P0/P1/P2 fix list — as an AI agent
 skill, a zero-dependency CLI, and a web page, all running the same
 engine.** SEO and design checks show their measured evidence; site-type
 and monetization advice is judgement from page signals, shown with its

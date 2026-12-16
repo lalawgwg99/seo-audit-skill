@@ -4,6 +4,24 @@ All notable changes to this project. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow the
 `package.json` version.
 
+## [1.3.1] - 2026-12-17
+
+### Changed
+- Web UI redesign from an external design review: plain-language,
+  result-oriented headline ("Paste a URL. Find the SEO, design and
+  security issues to fix first." / 「貼上網址，找出該先修的 SEO、設計與
+  安全問題」) with the input and CTA in the first screen; result pages
+  now lead with the three scores (SEO / design / security), a one-line
+  summary, the P0 list, and one bright-green primary action (copy fix
+  spec) — downloads and copy actions are secondary text links.
+- Methodology, sampling-boundary and security-disclaimer text folded
+  into a "Scope and limits" disclosure with short scope tags up top
+  (e.g. sampled 20/175 pages · passive check). Result view collapses
+  the hero to a slim re-test bar and labels which mode the result is.
+- Share-to-unlock guidance also appears at the bottom of the
+  single-page result; "worst pages" relabelled "lowest-scoring pages
+  in the sample" with a note when every sampled page scored high.
+
 ## [1.3.0] - 2026-12-17
 
 ### Added

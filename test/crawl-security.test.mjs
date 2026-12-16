@@ -208,3 +208,34 @@ test("unlock: share-to-unlock deep check, honest intent, no price words in UI", 
     assert.doesNotMatch(src, /NT\$|付費|收費|報價|price/i);
   }
 });
+
+test("UI redesign: plain headline, trio scores, P0 first, folded scope, deep CTA", () => {
+  const app = read("assets/app.js");
+  const html = read("index.html");
+  const css = read("assets/style.css");
+  // Result-oriented headline, bilingual; CTA wording.
+  assert.match(app, /貼上網址，找出該先修的 SEO、設計與安全問題/);
+  assert.match(app, /Paste a URL\. Find the SEO, design and security issues to fix first\./);
+  assert.match(app, /run: "立即健檢"/);
+  // Three scores + summary + P0 + primary fix-spec action in result head.
+  for (const id of ["trio-seo", "trio-design", "trio-security", "summary-line",
+    "p0-list", "result-mode-tag", "scope-tags", "deep-cta", "deep-cta-btn",
+    "crawl-p0-list", "crawl-fixprompt-btn", "crawl-worst-note"]) {
+    assert.match(html, new RegExp(`id="${id}"`), id);
+  }
+  // Long methodology/boundary notes folded, short scope tags instead.
+  assert.match(html, /<details class="scope-details"/);
+  assert.match(app, /scopeTagsCrawl: \(n, total\) => `抽樣 \$\{n\}\/\$\{total\} 頁/);
+  // Result view collapses hero to a re-test bar; one bright-green primary.
+  assert.match(css, /body\.has-result \.hero-copy/);
+  assert.match(css, /body\.has-result #run-btn\{background:transparent/);
+  assert.match(app, /document\.body\.classList\.add\("has-result"\)/);
+  // Unlock guidance also lives at the bottom of the single-page result.
+  assert.match(app, /想一次看全站，不只這一頁/);
+  assert.match(app, /\$\("deep-cta"\)\.hidden = isUnlocked\(\)/);
+  // "Worst pages" relabelled to avoid the perfect-score paradox.
+  assert.match(app, /crawlWorstTitle: "抽樣中相對最低的頁面"/);
+  // Mode of the shown result is labelled, both modes.
+  assert.match(app, /resultModeSingle: "本次結果：單頁檢測"/);
+  assert.match(app, /resultModeCrawl: "本次結果：全站抽樣（20 頁）"/);
+});

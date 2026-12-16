@@ -4,10 +4,10 @@ import { RECOMMENDATIONS, CONTACT_EMAIL } from "./config.js";
 
 const I18N = {
   en: {
-    kicker: "FREE WEBSITE HEALTH CHECK", h1: "What should you fix first?",
-    lede: "Paste a URL. You get an SEO score, design signals, a plain-language verdict, monetization advice for your site type, and a P0/P1/P2 fix list. Checks show their evidence; advice shows its reasoning.",
+    kicker: "FREE WEBSITE HEALTH CHECK", h1: "Paste a URL. Find the SEO, design and security issues to fix first.",
+    lede: "Free single-page check: a P0/P1/P2 fix list with evidence, plus a one-click fix spec you can paste to your AI.",
     urlLabel: "Website URL", run: "Run audit", running: "Auditing…",
-    hint: "Single page, or a representative 20-page whole-site sample (sitemap first, robots.txt honoured). SEO (26 checks) + design signals + passive security hygiene + site type + monetization gate. Design is a static estimate, not a render. Nothing is stored.",
+    hint: "Free, no sign-up, nothing stored. Design score is a static estimate, not a render.",
     copy: "Copy report", copied: "Copied ✓", fixPrompt: "Copy fix spec pack", dims: "Dimension scores", fixFirst: "Fix first",
     allPass: "Nothing to fix in this check set. Keep publishing.",
     recTitle: "Tools that help with the gaps above",
@@ -64,22 +64,43 @@ const I18N = {
     modeSingle: "Single page", modeCrawl: "Whole-site sample (20 pages)",
     chartSecurity: "Security", securityTitle: "Security hygiene (passive)",
     securityBoundary: "Passive security hygiene check — it only reads public responses (headers, page HTML, and whether well-known sensitive paths exist). It is not a penetration test; finding nothing here does not mean the site has no vulnerabilities.",
-    crawlWorstTitle: "Worst pages in the sample", crawlIssuesTitle: "Most common issues",
+    crawlWorstTitle: "Lowest-scoring pages in the sample", crawlIssuesTitle: "Most common issues",
     crawlPlanTitle: "Whole-site fix plan (deduped)", crawlPagesTitle: "Sampled pages",
     crawlAvg: (avg, audited, total) => `Average of ${audited} sampled pages (of ${total} discovered)`,
     affectedPages: (n) => `affects ${n} page(s)`,
     errCrawl: "Whole-site sampling needs the audit backend, which did not respond. Try again, or run the local CLI with --crawl.",
     unlockTitle: "Share with a friend to unlock the deep check, free",
-    unlockBody: "Deep check = 20-page whole-site sample + passive security hygiene. Tap share (or copy the link) and it unlocks on this device for good. No sign-up, nothing to verify — we take your word for it.",
+    unlockBody: "Share it with a friend who runs a site — tap share or copy the link to unlock. No sign-up, no verification, stays unlocked on this device.",
     unlockShare: "Share and unlock", unlocked: "Deep check unlocked ✓",
     securityLocked: "Share with a friend to unlock the security check, free — it stays unlocked on this device.",
     shareText: "Free website health check: paste a URL, see your SEO score and what to fix first.",
+    scoreSeo: "SEO", scoreDesign: "Design", scoreSecurity: "Security",
+    scoreSeoAvg: "SEO (average)", scoreDesignAvg: "Design (average)",
+    lockedShort: "locked",
+    resultModeSingle: "This result: single-page check",
+    resultModeCrawl: "This result: whole-site sample (20 pages)",
+    scopeTitle: "Scope and limits of this check",
+    scopeTagsSingle: "Single page · passive security check · design is a static estimate",
+    scopeTagsCrawl: (n, total) => `Sampled ${n} of ${total} pages · passive security check · design is a static estimate`,
+    p0Title: "P0 — fix these first",
+    p0None: "No P0 issues. Start with the three items below.",
+    summarySingle: (seo, design, security, p0) =>
+      `SEO ${seo}, design ${design}, security ${security}. ` +
+      (p0 ? `${p0} P0 item(s) to fix first — listed below.` : "No P0 items; start with the three fixes below."),
+    summaryCrawl: (avg, min, p0) =>
+      `Sampled pages average ${avg}, lowest ${min}. ` +
+      (p0 ? `${p0} P0 item(s) across the site — listed below.` : "No P0 items across the sampled pages."),
+    securityShort: "Passive check of public responses only — not a penetration test. Details under “Scope and limits” below.",
+    deepCtaTitle: "Want the whole site, not just this page?",
+    deepCtaBody: "Share the link with a friend who runs a site to unlock the deep check free: a 20-page whole-site sample plus the security check. No sign-up, no verification.",
+    deepCtaBtn: "Share and unlock the deep check",
+    worstNote: "Every sampled page scored high — these are simply the relatively lowest ones, not problem pages.",
   },
   zh: {
-    kicker: "免費網站全站健檢", h1: "先改哪裡最有用？",
-    lede: "貼上網址，馬上得到 SEO 分數、設計訊號、白話體質判定、依站型給的分潤建議，還有 P0/P1/P2 施工單。檢查附證據，建議附判斷依據。",
-    urlLabel: "網站網址", run: "開始檢測", running: "檢測中…",
-    hint: "單頁檢測，或全站抽樣 20 頁（sitemap 優先、遵守 robots.txt）。SEO 26 項＋設計訊號＋被動安全衛生＋站型＋變現閘門。設計是靜態估計、不是真渲染。不儲存任何資料。",
+    kicker: "免費網站全站健檢", h1: "貼上網址，找出該先修的 SEO、設計與安全問題",
+    lede: "免費檢測單一頁面，給你 P0/P1/P2 修復清單（附證據），還能一鍵複製改碼規格，貼給你的 AI 照著修。",
+    urlLabel: "網站網址", run: "立即健檢", running: "檢測中…",
+    hint: "免費、不用註冊、不儲存資料。設計分是靜態估計，不是真渲染。",
     copy: "複製報告", copied: "已複製 ✓", fixPrompt: "複製改碼規格包", dims: "各維度分數", fixFirst: "優先修復",
     allPass: "這組檢查沒有要修的，繼續發內容吧。",
     recTitle: "能補上上面缺口的工具",
@@ -136,16 +157,37 @@ const I18N = {
     modeSingle: "單頁檢測", modeCrawl: "全站抽樣（20 頁）",
     chartSecurity: "安全", securityTitle: "安全衛生（被動檢查）",
     securityBoundary: "被動安全衛生檢查——只看公開回應（標頭、頁面 HTML、常見敏感路徑存不存在），不等於滲透測試；沒查出問題不代表沒漏洞。",
-    crawlWorstTitle: "抽樣裡最差的頁面", crawlIssuesTitle: "最常見的問題",
+    crawlWorstTitle: "抽樣中相對最低的頁面", crawlIssuesTitle: "最常見的問題",
     crawlPlanTitle: "全站施工單（合併去重）", crawlPagesTitle: "抽樣頁面清單",
     crawlAvg: (avg, audited, total) => `${audited} 頁抽樣平均（共發現 ${total} 頁）`,
     affectedPages: (n) => `影響 ${n} 頁`,
     errCrawl: "全站抽樣需要檢測後端，後端沒有回應。稍後再試，或用本機 CLI 的 --crawl。",
     unlockTitle: "分享給朋友，免費解鎖深度檢測",
-    unlockBody: "深度檢測＝全站抽樣 20 頁＋被動安全衛生檢查。點分享（或複製連結）就解鎖，這台裝置之後一直可用。不用註冊、不用驗證——你說有分享，我們就信。",
+    unlockBody: "分享給也在做網站的朋友，按分享或複製連結就解鎖。不登入、不驗證，這台裝置之後一直可用。",
     unlockShare: "分享並解鎖", unlocked: "深度檢測已解鎖 ✓",
     securityLocked: "分享給朋友，免費解鎖安全檢查——解鎖後這台裝置一直可用。",
     shareText: "免費網站健檢：貼上網址，馬上看 SEO 分數和先改哪裡最有用。",
+    scoreSeo: "SEO", scoreDesign: "設計", scoreSecurity: "安全",
+    scoreSeoAvg: "SEO（平均）", scoreDesignAvg: "設計（平均）",
+    lockedShort: "未解鎖",
+    resultModeSingle: "本次結果：單頁檢測",
+    resultModeCrawl: "本次結果：全站抽樣（20 頁）",
+    scopeTitle: "檢測範圍與限制",
+    scopeTagsSingle: "單頁檢測・被動安全檢查・設計為靜態估計",
+    scopeTagsCrawl: (n, total) => `抽樣 ${n}/${total} 頁・被動安全檢查・設計為靜態估計`,
+    p0Title: "P0 — 先修這些",
+    p0None: "沒有 P0 問題，先看下面三件。",
+    summarySingle: (seo, design, security, p0) =>
+      `SEO ${seo} 分、設計 ${design} 分、安全 ${security}。` +
+      (p0 ? `有 ${p0} 件 P0 要先修，列在下面。` : "沒有 P0，先從下面三件開始。"),
+    summaryCrawl: (avg, min, p0) =>
+      `抽樣頁面平均 ${avg} 分、最低 ${min} 分。` +
+      (p0 ? `全站有 ${p0} 件 P0，列在下面。` : "抽樣頁面沒有 P0 問題。"),
+    securityShort: "只被動看公開回應，不等於滲透測試。細節在下方「檢測範圍與限制」。",
+    deepCtaTitle: "想一次看全站，不只這一頁？",
+    deepCtaBody: "把連結分享給也在做網站的朋友，就能免費解鎖深度檢測：全站抽樣 20 頁＋安全檢查。不登入、不驗證。",
+    deepCtaBtn: "分享連結，免費解鎖深度檢測",
+    worstNote: "抽樣頁面分數都很高——這幾頁只是相對最低，不是問題頁面。",
   },
 };
 
@@ -209,6 +251,13 @@ function setMode(mode) {
     $(id).setAttribute("aria-pressed", String(active));
   }
 }
+$("deep-cta-btn").addEventListener("click", async () => {
+  if (await shareAndUnlock()) {
+    setMode("crawl");
+    if (lastReport?.finalUrl) $("url-input").value = lastReport.finalUrl;
+    if ($("url-input").value.trim()) $("audit-form").requestSubmit();
+  }
+});
 $("mode-single").addEventListener("click", () => setMode("single"));
 $("mode-crawl").addEventListener("click", () => {
   if (isUnlocked()) { setMode("crawl"); return; }
@@ -218,7 +267,9 @@ $("mode-crawl").addEventListener("click", () => {
 
 $("lang-toggle").addEventListener("click", () => {
   lang = lang === "zh" ? "en" : "zh";
-  $("style-toggle").addEventListener("change", () => { if (lastReport) render(lastReport); });
+  applyLang();
+});
+$("style-toggle").addEventListener("change", () => { if (lastReport) render(lastReport); });
 
 $("import-file").addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
@@ -235,9 +286,6 @@ $("import-file").addEventListener("change", async (e) => {
   } finally {
     e.target.value = "";
   }
-});
-
-applyLang();
 });
 
 // Backend endpoints in order: same origin (Cloudflare Pages deploy), then
@@ -320,17 +368,32 @@ const evText = (c, l = lang) => {
 };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+const scoreColor = (s) => s === null || s === undefined ? "var(--warn)"
+  : s >= 80 ? "var(--signal)" : s >= 55 ? "var(--warn)" : "var(--fail)";
+
 function render(report) {
   lastReport = report;
   lastCrawl = null;
+  document.body.classList.add("has-result");
   $("crawl-result").hidden = true;
   $("result").hidden = false;
-  $("score").textContent = report.score ?? "—";
-  $("score").style.color = report.score === null ? "var(--warn)" : report.score >= 80 ? "var(--signal)" : report.score >= 55 ? "var(--warn)" : "var(--fail)";
+  $("result-mode-tag").textContent = I18N[lang].resultModeSingle;
+  $("audited-url-top").textContent = report.finalUrl;
+  const trio = (id, value) => {
+    const el = $(id);
+    el.textContent = value ?? "—";
+    el.style.color = scoreColor(value);
+  };
+  trio("trio-seo", report.score);
+  trio("trio-design", report.design?.score);
+  if (isUnlocked()) trio("trio-security", report.security?.score);
+  else { const el = $("trio-security"); el.textContent = I18N[lang].lockedShort; el.style.color = "var(--muted)"; el.classList.add("is-locked"); }
+  if (isUnlocked()) $("trio-security").classList.remove("is-locked");
+  $("scope-tags").textContent = I18N[lang].scopeTagsSingle;
+  $("deep-cta").hidden = isUnlocked();
   $("grade").textContent = report.blockedByWaf
     ? (lang === "zh" ? "無法檢測：被網站防護擋下了" : "Cannot audit: blocked by the site's protection")
     : `${report.grade} · ${gradeLabel(report.score, lang)} · ${report.stack}`;
-  $("audited-url").textContent = report.finalUrl;
   const notes = [report.viaProxy ? I18N[lang].proxyNote : I18N[lang].apiNote];
   if (report.blockedByWaf) notes.push(lang === "zh"
     ? "這不是你的網站有問題，是對方網站的防護（WAF）擋下了我們的抓取，所以這次無法檢測、也不給分。請改用本機 CLI：node bin/seo-audit.mjs <url>"
@@ -409,6 +472,15 @@ function render(report) {
       <p class="fix-body">${esc(c.fix[lang])}</p>
       <p class="fix-meta">${I18N[lang].effort(c.effortHours)} · ${I18N[lang].verifyLabel}: ${esc(c.verify[lang])}</p>
     </li>`;
+  const p0Items = plan?.tiers?.P0 || [];
+  $("summary-line").textContent = report.blockedByWaf
+    ? $("grade").textContent
+    : I18N[lang].summarySingle(
+        report.score ?? "—", report.design?.score ?? "—",
+        isUnlocked() ? `${report.security?.score ?? "—"} ${lang === "zh" ? "分" : ""}`.trim() : I18N[lang].lockedShort,
+        p0Items.length);
+  $("p0-list").innerHTML = p0Items.map(itemHtml).join("");
+  $("p0-none").hidden = p0Items.length > 0;
   $("all-pass").hidden = !(plan && plan.totalItems === 0);
   $("top3").innerHTML = (plan?.top3 || []).map(itemHtml).join("");
   $("action-plan").innerHTML = ["P0", "P1", "P2"].map((tier) => {
@@ -477,13 +549,22 @@ function render(report) {
 function renderCrawl(r) {
   lastCrawl = r;
   lastReport = null;
+  document.body.classList.add("has-result");
   $("result").hidden = true;
   $("crawl-result").hidden = false;
-  $("crawl-score").textContent = r.averageScore ?? "—";
-  $("crawl-score").style.color = r.averageScore === null ? "var(--warn)"
-    : r.averageScore >= 80 ? "var(--signal)" : r.averageScore >= 55 ? "var(--warn)" : "var(--fail)";
-  $("crawl-grade").textContent = I18N[lang].crawlAvg(r.averageScore, r.auditedPages, r.totalDiscovered)
-    + (r.security ? ` · ${I18N[lang].chartSecurity} ${r.security.score}/100` : "");
+  $("crawl-mode-tag").textContent = I18N[lang].resultModeCrawl;
+  const designScores = r.pages.map((p) => p.designScore).filter((s) => typeof s === "number");
+  const designAvg = designScores.length
+    ? Math.round(designScores.reduce((a, b) => a + b, 0) / designScores.length) : null;
+  for (const [id, value] of [["crawl-score", r.averageScore], ["crawl-design", designAvg],
+      ["crawl-security", r.security?.score]]) {
+    $(id).textContent = value ?? "—";
+    $(id).style.color = scoreColor(value);
+  }
+  $("crawl-scope-tags").textContent = I18N[lang].scopeTagsCrawl(r.auditedPages, r.totalDiscovered);
+  const crawlP0 = r.actionPlan?.tiers?.P0 || [];
+  $("crawl-summary").textContent = I18N[lang].summaryCrawl(r.averageScore ?? "—", r.minScore ?? "—", crawlP0.length);
+  $("crawl-worst-note").hidden = !(typeof r.minScore === "number" && r.minScore >= 90);
   $("crawl-url").textContent = r.homeUrl;
   $("crawl-note").textContent = [r.scope?.note?.[lang], r.security?.note?.[lang], r.security?.boundary?.[lang]]
     .filter(Boolean).join(" ");
@@ -508,6 +589,8 @@ function renderCrawl(r) {
       <p class="fix-body">${esc(c.fix[lang])}</p>
       <p class="fix-meta">${I18N[lang].effort(c.effortHours)} · ${esc(c.exampleUrl || "")}</p>
     </li>`;
+  $("crawl-p0-list").innerHTML = crawlP0.map(itemHtml).join("");
+  $("crawl-p0-none").hidden = crawlP0.length > 0;
   $("crawl-plan").innerHTML = ["P0", "P1", "P2"].map((tier) => {
     const items = r.actionPlan?.tiers?.[tier] || [];
     if (!items.length) return "";
@@ -527,6 +610,20 @@ function renderCrawl(r) {
   });
 }
 
+$("crawl-fixprompt-btn").addEventListener("click", async () => {
+  if (!lastCrawl) return;
+  const r = lastCrawl;
+  const items = [...(r.actionPlan?.tiers?.P0 || []), ...(r.actionPlan?.tiers?.P1 || []),
+    ...(r.actionPlan?.tiers?.P2 || [])];
+  const lines = [
+    `Fix the issues below across ${r.homeUrl} (sampled ${r.auditedPages} of ${r.totalDiscovered} pages). Work in P0 -> P1 -> P2 order, show the diff for each, and do not change visible copy meaning.`,
+    ...items.slice(0, 15).map((c, i) =>
+      `${i + 1}. [${c.tier}] ${c.title.en} — affects ${c.affectedPages} sampled page(s), e.g. ${c.exampleUrl || ""}. Evidence: ${evText(c, "en")}. Fix: ${c.fix.en} (est. ${c.effortHours}h)`),
+  ];
+  await navigator.clipboard.writeText(lines.join("\n"));
+  $("crawl-fixprompt-btn").textContent = I18N[lang].copied;
+  setTimeout(() => { $("crawl-fixprompt-btn").textContent = I18N[lang].fixPrompt; }, 2000);
+});
 $("crawl-share-btn").addEventListener("click", async () => {
   if (!lastCrawl) return;
   const link = `${location.origin}${location.pathname}?url=${encodeURIComponent(lastCrawl.homeUrl)}&crawl=20`;

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Site Health Check — SEO, design, monetization: what to fix first</title>
-<meta name="description" content="Free website health check: paste a URL for an SEO score, design signals, monetization advice and a P0/P1/P2 fix list with evidence.">
+<title>Site Health Check — paste a URL, find what to fix first</title>
+<meta name="description" content="Free website health check: paste a URL to find the SEO, design and security issues to fix first, with a P0/P1/P2 fix list and evidence.">
 <link rel="canonical" href="https://seo-audit-skill.pages.dev/">
 <meta property="og:title" content="Site Health Check — what to fix first">
 <meta property="og:description" content="Paste a URL, get an SEO score, design signals, a verdict, monetization advice and a P0/P1/P2 fix list with evidence.">
@@ -31,8 +31,8 @@
   <section class="hero">
     <div class="hero-copy">
       <p class="kicker" data-i18n="kicker">FREE WEBSITE HEALTH CHECK</p>
-      <h1 data-i18n="h1">What should you fix first?</h1>
-      <p class="lede" data-i18n="lede">Paste a URL. You get an SEO score, design signals, a plain-language verdict on whether the site is worth more investment, monetization advice for its type, and a P0/P1/P2 fix list. Checks show their evidence; advice shows its reasoning.</p>
+      <h1 data-i18n="h1">Paste a URL. Find the SEO, design and security issues to fix first.</h1>
+      <p class="lede" data-i18n="lede">Free single-page check: a P0/P1/P2 fix list with evidence, plus a one-click fix spec you can paste to your AI.</p>
     </div>
     <div class="hero-tool">
       <div class="mode-switch" role="group" aria-label="Audit mode">
@@ -48,7 +48,7 @@
       </form>
       <div id="unlock-panel" class="unlock-panel" hidden>
         <p class="unlock-title" data-i18n="unlockTitle">Share with a friend to unlock the deep check, free</p>
-        <p class="unlock-body" data-i18n="unlockBody">Deep check = 20-page whole-site sample + passive security hygiene. Tap share (or copy the link) and it unlocks on this device for good. No sign-up, nothing to verify — we take your word for it.</p>
+        <p class="unlock-body" data-i18n="unlockBody">Share it with a friend who runs a site — tap share or copy the link to unlock. No sign-up, no verification, stays unlocked on this device.</p>
         <button id="unlock-share-btn" type="button" data-i18n="unlockShare">Share and unlock</button>
       </div>
       <p class="example-row"><button id="example-btn" type="button" data-i18n="exampleBtn">No site handy? See an example report (example.com)</button></p>
@@ -57,12 +57,12 @@
         <li data-step="check"><span data-i18n="stepCheck">Running the checks</span></li>
         <li data-step="plan"><span data-i18n="stepPlan">Sorting what to fix first</span></li>
       </ol>
-      <p class="hint" data-i18n="hint">Single page, or a representative 20-page whole-site sample. SEO (26 checks) + design signals + passive security hygiene + site type + monetization gate. Design is a static estimate, not a render. Nothing is stored.</p>
+      <p class="hint" data-i18n="hint">Free, no sign-up, nothing stored. Design score is a static estimate, not a render.</p>
       <p id="status" class="status" role="status" aria-live="polite"></p>
     </div>
   </section>
 
-  <section class="flow" aria-label="How it works">
+  <section class="flow" id="flow" aria-label="How it works">
     <ol class="flow-steps">
       <li>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 18.5"/></svg>
@@ -88,24 +88,30 @@
   </section>
 
   <section id="result" hidden>
+    <p class="result-mode"><span id="result-mode-tag" class="mode-tag"></span> <span class="audited-url" id="audited-url-top"></span></p>
+    <div class="trio" role="group" aria-label="Scores">
+      <div class="trio-item"><span class="trio-label" data-i18n="scoreSeo">SEO</span><span class="trio-num" id="trio-seo">–</span></div>
+      <div class="trio-item"><span class="trio-label" data-i18n="scoreDesign">Design</span><span class="trio-num" id="trio-design">–</span></div>
+      <div class="trio-item"><span class="trio-label" data-i18n="scoreSecurity">Security</span><span class="trio-num" id="trio-security">–</span></div>
+    </div>
+    <p id="summary-line" class="summary-line"></p>
+    <p id="scope-tags" class="scope-tags"></p>
+    <div id="p0-block">
+      <h2 data-i18n="p0Title">P0 — fix these first</h2>
+      <ol id="p0-list" class="priorities"></ol>
+      <p id="p0-none" class="all-pass" hidden data-i18n="p0None">No P0 issues. Start with the three items below.</p>
+    </div>
+    <p class="primary-action"><button id="fixprompt-btn" type="button" data-i18n="fixPrompt">Copy fix spec pack</button></p>
+    <p class="secondary-actions">
+      <button id="copy-btn" type="button" data-i18n="copy">Copy report</button>
+      <button id="share-btn" type="button" data-i18n="shareLink">Copy result link</button>
+      <button id="download-md-btn" type="button" data-i18n="downloadMd">Download report (Markdown)</button>
+      <button id="download-json-btn" type="button" data-i18n="downloadJson">Download data (JSON)</button>
+    </p>
    <div class="result-grid">
     <div class="result-side">
-    <div class="score-block">
-      <div class="score-num"><span id="score">–</span><span class="score-max">/100</span></div>
-      <div class="score-side">
-        <p class="grade" id="grade"></p>
-        <p class="audited-url" id="audited-url"></p>
-        <p class="fetch-note" id="fetch-note"></p>
-        <p id="compare-line" class="compare-line" hidden></p>
-        <div class="result-actions">
-        <button id="copy-btn" type="button" data-i18n="copy">Copy report</button>
-        <button id="fixprompt-btn" type="button" data-i18n="fixPrompt">Copy AI fix prompt</button>
-        <button id="share-btn" type="button" data-i18n="shareLink">Copy result link</button>
-        <button id="download-md-btn" type="button" data-i18n="downloadMd">Download report (Markdown)</button>
-        <button id="download-json-btn" type="button" data-i18n="downloadJson">Download data (JSON)</button>
-        </div>
-      </div>
-    </div>
+    <p class="grade" id="grade"></p>
+    <p id="compare-line" class="compare-line" hidden></p>
 
     <h2 data-i18n="dims">Dimension scores</h2>
     <div id="dimensions"></div>
@@ -139,7 +145,7 @@
     <div id="design-checks"></div>
 
     <h2 data-i18n="securityTitle">Security hygiene (passive)</h2>
-    <p class="design-note" data-i18n="securityBoundary">Passive security hygiene check — it only reads public responses (headers, page HTML, and whether well-known sensitive paths exist). It is not a penetration test; finding nothing here does not mean the site has no vulnerabilities.</p>
+    <p class="design-note" data-i18n="securityShort">Passive check of public responses only — not a penetration test. Details under “Scope and limits” below.</p>
     <div id="security-checks"></div>
 
     <h2 data-i18n="moneyTitle">Monetization</h2>
@@ -161,6 +167,19 @@
     </div>
    </div>
 
+    <details class="scope-details" id="scope-details">
+      <summary data-i18n="scopeTitle">Scope and limits of this check</summary>
+      <p class="fetch-note" id="fetch-note"></p>
+      <p class="design-note" data-i18n="securityBoundary">Passive security hygiene check — it only reads public responses (headers, page HTML, and whether well-known sensitive paths exist). It is not a penetration test; finding nothing here does not mean the site has no vulnerabilities.</p>
+      <p class="design-note" data-i18n="perfNote">About the performance dimension: it looks at HTML fetch time, HTML size, mixed content and the viewport tag. It does not measure real-user experience metrics such as LCP or CLS — pair this check with PageSpeed Insights for those numbers.</p>
+    </details>
+
+    <div class="deep-cta" id="deep-cta" hidden>
+      <h2 data-i18n="deepCtaTitle">Want the whole site, not just this page?</h2>
+      <p data-i18n="deepCtaBody">Share the link with a friend who runs a site to unlock the deep check free: a 20-page whole-site sample plus the security check. No sign-up, no verification.</p>
+      <button id="deep-cta-btn" type="button" data-i18n="deepCtaBtn">Share and unlock the deep check</button>
+    </div>
+
     <div class="cta">
       <h2 data-i18n="ctaTitle">Want every page checked?</h2>
       <p data-i18n="ctaBody">The web sample covers 20 pages. The free local CLI crawls every page: node bin/seo-audit.mjs &lt;url&gt; --crawl. It is open source on GitHub.</p>
@@ -169,19 +188,30 @@
   </section>
 
   <section id="crawl-result" hidden>
-    <div class="score-block">
-      <div class="score-num"><span id="crawl-score">–</span><span class="score-max">/100</span></div>
-      <div class="score-side">
-        <p class="grade" id="crawl-grade"></p>
-        <p class="audited-url" id="crawl-url"></p>
-        <p class="fetch-note" id="crawl-note"></p>
-        <div class="result-actions">
-          <button id="crawl-share-btn" type="button" data-i18n="shareLink">Copy result link</button>
-          <button id="crawl-download-json-btn" type="button" data-i18n="downloadJson">Download data (JSON)</button>
-        </div>
-      </div>
+    <p class="result-mode"><span id="crawl-mode-tag" class="mode-tag"></span> <span class="audited-url" id="crawl-url"></span></p>
+    <div class="trio" role="group" aria-label="Scores">
+      <div class="trio-item"><span class="trio-label" data-i18n="scoreSeoAvg">SEO (average)</span><span class="trio-num" id="crawl-score">–</span></div>
+      <div class="trio-item"><span class="trio-label" data-i18n="scoreDesignAvg">Design (average)</span><span class="trio-num" id="crawl-design">–</span></div>
+      <div class="trio-item"><span class="trio-label" data-i18n="scoreSecurity">Security</span><span class="trio-num" id="crawl-security">–</span></div>
     </div>
-    <h2 data-i18n="crawlWorstTitle">Worst pages in the sample</h2>
+    <p id="crawl-summary" class="summary-line"></p>
+    <p id="crawl-scope-tags" class="scope-tags"></p>
+    <div id="crawl-p0-block">
+      <h2 data-i18n="p0Title">P0 — fix these first</h2>
+      <ol id="crawl-p0-list" class="priorities"></ol>
+      <p id="crawl-p0-none" class="all-pass" hidden data-i18n="p0None">No P0 issues. Start with the three items below.</p>
+    </div>
+    <p class="primary-action"><button id="crawl-fixprompt-btn" type="button" data-i18n="fixPrompt">Copy fix spec pack</button></p>
+    <p class="secondary-actions">
+      <button id="crawl-share-btn" type="button" data-i18n="shareLink">Copy result link</button>
+      <button id="crawl-download-json-btn" type="button" data-i18n="downloadJson">Download data (JSON)</button>
+    </p>
+    <details class="scope-details">
+      <summary data-i18n="scopeTitle">Scope and limits of this check</summary>
+      <p class="fetch-note" id="crawl-note"></p>
+    </details>
+    <h2 data-i18n="crawlWorstTitle">Lowest-scoring pages in the sample</h2>
+    <p id="crawl-worst-note" class="design-note" hidden data-i18n="worstNote">Every sampled page scored high — these are simply the relatively lowest ones, not problem pages.</p>
     <div id="crawl-worst"></div>
     <h2 data-i18n="crawlIssuesTitle">Most common issues</h2>
     <div id="crawl-issues"></div>
