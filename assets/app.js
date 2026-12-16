@@ -2,6 +2,7 @@ import { analyze, gradeLabel } from "../src/audit-core.js";
 import { enrichReport, mergeRenderedMetrics } from "../src/health.js";
 import { RECOMMENDATIONS, CONTACT_EMAIL } from "./config.js";
 import { consequenceFor } from "../src/consequences.js";
+import { analyzeCopy } from "../src/copy-check.js";
 
 const I18N = {
   en: {
@@ -69,6 +70,11 @@ const I18N = {
     pkHint: "Enter two sites: side-by-side scores, who wins where, and the one fix that closes the gap.",
     repoLede: "Paste a GitHub repo: README, license, CI/tests and promotion signals, with a fix list.",
     repoHint: "Basic check is free. Deep check (full file tree, secret filenames, README links) unlocks by sharing, same as the website deep check.",
+    toolCopyName: "AI-flavoured copy check",
+    toolCopyDesc: "Paste your text. We mark empty buzzwords, slogans and over-long sentences, with a plain fix for each. It runs in your browser — text is never sent anywhere. It does not judge who wrote it.",
+    copyClean: "No marks. This reads plain and direct.",
+    copyLevel: (n, level) => `${n} mark(s) — flavour level: ${level}. This counts writing patterns only; it is not a judgement of who wrote it.`,
+    copyLevels: { clean: "clean", light: "light", medium: "medium", heavy: "heavy" },
     toolShareName: "Share preview", toolShareDesc: "Paste a URL, see its LINE / Facebook / X share card and what to fix.",
     toolEmailName: "Email health", toolEmailDesc: "Enter a domain, check SPF / DKIM / DMARC / MX so mail is not spoofed or spam-foldered.",
     toolBadgeName: "Health badge", toolBadgeDesc: "After a website check, get an embeddable score badge (dated, static — never pretends to be live).",
@@ -211,6 +217,11 @@ const I18N = {
     pkHint: "輸入兩個網站：並排比三科分數、誰贏在哪、先補哪件能追上。",
     repoLede: "貼 GitHub 倉庫網址。看說明文件（README）、授權、有沒有自動測試（CI），附要修的清單。",
     repoHint: "基本檢測免費。深度檢測（完整檔案樹、疑似密鑰檔名、README 連結）分享解鎖，和網站深度檢測同一套。",
+    toolCopyName: "AI 味文案檢查",
+    toolCopyDesc: "貼上你的文字。我們標出空話、口號和太長的句子，每處給白話改法。在你的瀏覽器裡算，文字不送出。不判斷是不是 AI 寫的。",
+    copyClean: "沒有標記。這段文字讀起來直接、白話。",
+    copyLevel: (n, level) => `共 ${n} 處標記，AI 味濃度：${level}。這只算寫法標記數，不是判斷作者是誰。`,
+    copyLevels: { clean: "乾淨", light: "輕", medium: "中", heavy: "重" },
     toolShareName: "分享預覽模擬", toolShareDesc: "貼網址，看它在 LINE／Facebook／X 分享時的預覽卡，以及要修什麼。",
     toolEmailName: "網域信件健康", toolEmailDesc: "輸入網域，查信件防偽設定（SPF／DKIM／DMARC／MX）。沒設好，信容易被冒名或進垃圾桶。",
     toolBadgeName: "健檢徽章", toolBadgeDesc: "網站健檢後，產生可嵌入的分數徽章（標日期、靜態，不假裝即時）。",
@@ -1314,6 +1325,14 @@ $("repo-form").addEventListener("submit", async (e) => {
   }
 });
 
+$("copy-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const r = analyzeCopy($("copy-input").value);
+  const out = $("copy-out");
+  if (!r.count) { out.innerHTML = `<p class="fix-body">${esc(I18N[lang].copyClean)}</p>`; return; }
+  out.innerHTML = `<p class="fix-body">${esc(I18N[lang].copyLevel(r.count, I18N[lang].copyLevels[r.level]))}</p>` +
+    r.marks.map((m) => `<div class="check-row"><span class="st-warn">!</span><span>${esc(m.match)}</span><span class="evidence">${esc(m.suggestion[lang])}</span></div>`).join("");
+});
 $("share-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   let url = $("share-input").value.trim();

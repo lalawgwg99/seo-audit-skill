@@ -69,7 +69,9 @@ node bin/seo-audit.mjs --compare old.json new.json      # diff two saved JSON re
 - **Repo check** — GitHub repository health (`--repo owner/repo` in
   the CLI): README, license, CI/tests, promotion signals, suspected
   secret filenames (names only). Basic free, deep share-unlock.
-- **Small tools** — share preview simulator (LINE/Facebook/X),
+- **Small tools** — AI-flavoured copy check (paste text, marks
+  buzzwords/slogans/long sentences with plain fixes, runs in-browser,
+  never judges the author), share preview simulator (LINE/Facebook/X),
   domain email health (SPF/DKIM/DMARC/MX), dated static health badge,
   and the public API docs (`api.html`).
 

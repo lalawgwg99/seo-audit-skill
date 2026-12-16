@@ -350,3 +350,6 @@ body.has-result .mode-switch{margin-bottom:12px}
 #pk-row{border-top:0}
 .pk-table td:first-child,.pk-table th:first-child{white-space:nowrap;width:5.5em}
 .pk-table th{word-break:break-all}
+#copy-input{width:100%;background:transparent;border:1px solid var(--line);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;padding:12px;resize:vertical}
+#copy-input:focus{border-color:var(--signal);outline:none}
+#copy-form button{background:var(--signal);color:#0c0f0d;border:0;font-weight:800;font-size:16px;padding:0 22px;min-height:48px;cursor:pointer}

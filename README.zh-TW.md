@@ -64,7 +64,8 @@ node bin/seo-audit.mjs --compare old.json new.json --zh      # 兩份 JSON 報�
 - **倉庫健檢**——GitHub 倉庫健康（CLI `--repo owner/repo`）：README、
   授權、CI／測試、推廣訊號、疑似密鑰檔名（只看檔名）。
   基本免費、深度分享解鎖。
-- **小工具**——分享預覽模擬（LINE／Facebook／X）、網域信件健康
+- **小工具**——AI 味文案檢查（貼文字標空話/口號/長句、附白話改法、
+  瀏覽器內運算不送出、不判斷作者）、分享預覽模擬（LINE／Facebook／X）、網域信件健康
   （SPF／DKIM／DMARC／MX）、標日期的靜態健檢徽章、公開 API 說明
   （`api.html`）。
 

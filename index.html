@@ -75,6 +75,15 @@
       <div id="panel-tools" hidden>
         <div class="tool-list">
           <div class="tool-item">
+            <p class="tool-name" data-i18n="toolCopyName">AI-flavoured copy check</p>
+            <p class="tool-desc" data-i18n="toolCopyDesc">Paste your text. We mark empty buzzwords, slogans and over-long sentences, with a plain fix for each. It runs in your browser — text is never sent anywhere. It does not judge who wrote it.</p>
+            <form id="copy-form" autocomplete="off">
+              <textarea id="copy-input" rows="6" required></textarea>
+              <p><button type="submit" data-i18n="toolRun">Check</button></p>
+            </form>
+            <div id="copy-out"></div>
+          </div>
+          <div class="tool-item">
             <p class="tool-name" data-i18n="toolShareName">Share preview</p>
             <p class="tool-desc" data-i18n="toolShareDesc">Paste a URL, see its LINE / Facebook / X share card and what to fix.</p>
             <form id="share-form" autocomplete="off"><div class="input-row">

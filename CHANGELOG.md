@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.3 — 2026-12-17
+
+- New small tool: AI-flavoured copy check. Paste text, get marks for
+  buzzwords, slogans, stock patterns (不僅…更… / not only…but also),
+  over-long sentences, repeated sentence starts and adjective stacking,
+  each with a plain fix. Runs entirely in the browser, text never sent.
+  Honest boundary stated in the UI: it counts writing patterns only and
+  never judges who wrote the text or gives an AI probability.
+
 ## 1.6.2 — 2026-12-17
 
 - Plain-language copy pass across the site (zh + en): shorter sentences,

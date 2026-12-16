@@ -68,3 +68,19 @@ test("GSC opportunities: striking distance + low CTR", () => {
   assert.equal(r.strikingDistance[0].query, "關鍵字");
   assert.ok(r.lowCtr.length >= 1);
 });
+
+import { analyzeCopy } from "../src/copy-check.js";
+test("copy check: buzzwords and stock patterns are marked with fixes", () => {
+  const r = analyzeCopy("我們全方位賦能，打造無縫卓越體驗，不僅快速更強大。值得注意的是，這是領先方案。");
+  assert.ok(r.count >= 7, `count ${r.count}`);
+  assert.equal(r.level, "heavy");
+  assert.ok(r.marks.every((m) => m.suggestion.zh && m.suggestion.en));
+});
+test("copy check: plain text gets zero marks", () => {
+  const r = analyzeCopy("貼上網址就檢測。告訴你哪裡有問題、先修哪件，每件附證據。");
+  assert.equal(r.count, 0); assert.equal(r.level, "clean");
+});
+test("copy check: long sentence detected", () => {
+  const r = analyzeCopy("這是一個" + "很長".repeat(40) + "的句子。");
+  assert.ok(r.marks.some((m) => m.type === "long"));
+});
