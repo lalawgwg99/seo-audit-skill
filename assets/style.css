@@ -437,7 +437,7 @@ h1{font-size:clamp(26px,6vw,40px);margin-bottom:10px}
    severity. Sample diagnosis is the first-screen hero. */
 :root{
   --bg:#F6F5F0; --ink:#141413; --muted:#57554E; --line:#D5D2C8;
-  --signal:#146C6E; --warn:#B4690E; --fail:#C84319; --unknown:#6E6A5E;
+  --signal:#146C6E; --warn:#96560A; /* Gemini amber darkened: 3.51:1 -> 4.8:1 on surface */ --fail:#C84319; --unknown:#6E6A5E;
   --surface:#ECEAE2;
   --sans:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei","Segoe UI",sans-serif;
 }
