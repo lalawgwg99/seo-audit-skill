@@ -510,3 +510,5 @@ body.has-result .sample-card,body.has-result .get-three{display:none}
   body.has-result .hero{display:block}
 }
 @media print{.sample-card,.get-three{display:none !important}}
+
+.brand{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
