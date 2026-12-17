@@ -8,12 +8,13 @@ engine.** SEO and design checks show their measured evidence; site-type
 and monetization advice is judgement from page signals, shown with its
 reasoning — not presented as measured fact.
 
-![Site Health Check home page on desktop: paste a URL, see the four steps](evidence/web-1440-health.png)
+![Site Health Check home page on desktop: paste a URL, see what to fix first](evidence/cut-1440-home.png)
 
-![Example report card: example.com scored 55/100 with dimension bars](assets/share-report-example.png)
+![Example report card: example.com scored 48/100 with dimension bars](assets/share-report-example.png)
 
-*Above: a real report card for example.com (SEO 55, design 70, traffic
-readiness 20) — the same numbers the live checker returns.*
+*Above: a real report card for example.com (SEO 48, design 75, security
+70, traffic readiness 10) — the same numbers the live checker returns.
+Scoring is strict: 85+ is good, 95+ is excellent.*
 
 🌐 Web checker: https://seo-audit-skill.pages.dev ·
 mirror: https://lalawgwg99.github.io/seo-audit-skill/
@@ -235,9 +236,9 @@ never silently scored. The fix list is sorted by lost points, so the
 first item is the one worth doing first. Full formula:
 [docs/architecture.md](docs/architecture.md).
 
-Sample (real run, 2026-12-12): `example.com` scores **55/100** —
+Sample (real run, 2026-12-17): `example.com` scores **48/100** —
 no meta description, no Open Graph, no JSON-LD, no sitemap, thin
-content. A well-built site scores in the 90s. Evidence:
+content. A well-built site scores 85+; 95+ is excellent. Evidence:
 [evidence/](evidence/).
 
 ## Why another SEO checker?

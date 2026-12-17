@@ -6,12 +6,13 @@ AI agent skill、零依賴 CLI、網頁檢測器。** SEO 與設計量測附檢�
 證據；站型與變現是依頁面訊號的判斷建議，附判斷依據，不寫成
 檢測事實。
 
-![網站健檢首頁（桌機）：貼網址、四個步驟](evidence/web-1440-health.png)
+![網站健檢首頁（桌機）：貼上網址，看出哪裡該先修](evidence/cut-1440-home.png)
 
-![範例報告卡：example.com 得分 55/100，附各維度條](assets/share-report-example.png)
+![範例報告卡：example.com 得分 48/100，附各維度條](assets/share-report-example.png)
 
-*上圖是 example.com 的真實報告卡（SEO 55、設計 70、流量承接
-20），和線上檢測器回傳的數字相同。*
+*上圖是 example.com 的真實報告卡（SEO 48、設計 75、安全 70、
+流量承接 10），和線上檢測器回傳的數字相同。評分已收緊：
+85 以上算好、95 以上才優秀。*
 
 🌐 網頁檢測器：https://seo-audit-skill.pages.dev ·
 鏡像：https://lalawgwg99.github.io/seo-audit-skill/
@@ -205,9 +206,9 @@ keywords、關鍵字密度、文字比例這類灌水項目。
 排除計分並標示，絕不偷偷給分。施工單依遺失分數排序，第一項
 就是最值得先修的。完整公式：[docs/architecture.md](docs/architecture.md)。
 
-範例（真實檢測，2026-12-12）：`example.com` 得 **55/100**——
+範例（真實檢測，2026-12-17）：`example.com` 得 **48/100**——
 沒有 meta description、沒有 Open Graph、沒有 JSON-LD、沒有
-sitemap、內容單薄。做得好的網站會在 90 分以上。證據：
+sitemap、內容單薄。做得好的網站 85 分以上，95 以上才優秀。證據：
 [evidence/](evidence/)。
 
 ## 為什麼再做一個 SEO 檢測器？

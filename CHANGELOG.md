@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.1 — 2026-12-17
+
+- Stale sample numbers fixed after the strict calibration: README
+  (en/zh), home sample card and share card now show the measured
+  example.com scores (SEO 48, design 75, security 70, traffic
+  readiness 10) instead of the old 55/70/20. README hero screenshot
+  and og.png replaced (old dark-terminal images). Guard test keeps
+  every surface on the same measured constants.
+
 ## 1.9.0 — 2026-12-17
 
 - Strict scoring calibration (docs/calibration-2026-12-17-strict.md):

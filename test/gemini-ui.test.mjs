@@ -15,7 +15,7 @@ test("gemini-ui: sample diagnosis on first screen with real example scores", () 
   const i = html.indexOf('id="sample-card"');
   assert.ok(i > 0 && i < html.indexOf('class="get-three"'));
   assert.match(html, /sample-num num-warn">48</);
-  assert.match(html, /sample-num num-ok">70</);
+  assert.match(html, /sample-num num-ok">75</);
   assert.match(app, /範例結果/);
   assert.match(app, /example\.com 的真實檢測/);
   // security stays behind the share unlock, same as a real result
