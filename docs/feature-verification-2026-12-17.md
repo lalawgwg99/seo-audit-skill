@@ -27,7 +27,7 @@
 | 雙站 PK | API example.com vs .org | 兩份報告＋判定 tie |
 | 分享預覽 | API share=本站 | title/description 真抓取 |
 | 信件健康 | API email=google.com | 85 分，SPF 真紀錄 |
-| 倉庫健檢 | API repo=本 repo | ⚠ GitHub 未登入額度用完，誠實錯誤訊息（CLI 同功能通過）；API 快取已拉長至 1 小時緩解 |
+| 倉庫健檢 | API repo=本 repo | ⚠ GitHub 未登入額度用完，誠實錯誤訊息（CLI 同功能通過）；API 快取標頭已拉長至 1 小時（平台可能覆寫，實測回 must-revalidate，緩解效果有限） |
 | SSRF 防護 | API url=localhost | 400 blocked-url |
 | Email 訂閱 | POST /api/subscribe | 503 未開通＋開通步驟（誠實） |
 | GitHub 鏡像 | GET github.io | 200 |
@@ -58,7 +58,7 @@
    SKILL.md 補 autofix 指令。
 2. 新增 test/feature-verification.test.mjs 守門：副本再漂移測試就紅。
 3. MCP serverInfo 版號 1.5.0 → 1.10.2，守門綁 package.json。
-4. 倉庫健檢 API 快取 5 分鐘 → 1 小時，緩解 GitHub 額度。
+4. 倉庫健檢 API 快取標頭 5 分鐘 → 1 小時（平台實測覆寫為 must-revalidate，效果有限，明寫）。
 
 ## 仍存在的限制（明寫，不藏）
 - Email 追蹤：未設定 KV/Resend，503 誠實回報，開通需維護者決定。

@@ -8,8 +8,8 @@
   drifted from src/ (skill CLI scored example.com 55 vs live 48);
   resynced byte-for-byte, added autofix to the skill bundle, and a
   drift-guard test so it cannot silently recur. MCP serverInfo
-  version updated. Repo-audit API responses now cache 1 hour to ease
-  the unauthenticated GitHub rate limit.
+  version updated. Repo-audit API cache header raised to 1 hour (platform may
+  override; measured must-revalidate).
 
 ## 1.10.1 — 2026-12-17
 
