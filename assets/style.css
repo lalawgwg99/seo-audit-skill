@@ -512,3 +512,9 @@ body.has-result .sample-card,body.has-result .get-three{display:none}
 @media print{.sample-card,.get-three{display:none !important}}
 
 .brand{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.autofix-block{margin:28px 0 0}
+.autofix-block p{font-size:15px;line-height:1.6;max-width:62ch}
+.autofix-cols{display:grid;grid-template-columns:1fr;gap:8px 32px;margin:8px 0 0}
+.autofix-cols h3{font-size:15px;margin:12px 0 6px}
+.autofix-cols ul{margin:0;padding-left:18px;font-size:14px;line-height:1.7;color:var(--muted)}
+@media (min-width:760px){.autofix-cols{grid-template-columns:1fr 1fr}}

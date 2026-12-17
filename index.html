@@ -17,6 +17,8 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"Site Health Check","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Free website health check: SEO score, design signals, site type, monetization gate and prioritised fixes with evidence."}
 </script>
+  <meta name="twitter:title" content="Site Health Check — paste a URL, find what to fix first">
+  <meta name="twitter:description" content="Free website health check: paste a URL to find the SEO, design and security issues to fix first, with a P0/P1/P2 fix list and evidence.">
 </head>
 <body>
 <header class="top">
@@ -214,6 +216,18 @@
       <button id="download-json-btn" type="button" data-i18n="downloadJson">Data (JSON)</button>
       <button id="print-btn" type="button" data-i18n="printBtn">Print / PDF</button>
     </p>
+    <div id="autofix-block" class="autofix-block">
+      <h2 data-i18n="autofixTitle">Autofix (open a fix PR)</h2>
+      <p data-i18n="autofixBody">Mechanical items only: missing tags and config files. Copy and titles are never rewritten. The web page cannot change your repo — run the CLI in your repo, preview the diff, then confirm to open a PR.</p>
+      <div class="autofix-cols">
+        <div><h3 data-i18n="autofixCan">Can auto-fix</h3><ul id="autofix-can"></ul></div>
+        <div><h3 data-i18n="autofixCant">Needs your judgement</h3><ul id="autofix-cant"></ul></div>
+      </div>
+      <p class="secondary-actions">
+        <button id="autofix-cmd-btn" type="button" data-i18n="autofixCmd">Copy CLI command</button>
+        <button id="autofix-pack-btn" type="button" data-i18n="autofixPack">Download fix pack</button>
+      </p>
+    </div>
     <details class="fold-block" id="matrix-block">
       <summary data-i18n="matrixTitle">Which fix pays off first (chart)</summary>
       <div id="matrix-chart"></div>

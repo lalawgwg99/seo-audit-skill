@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.10.0 — 2026-12-17
+
+- Autofix PR (docs/autofix.md): `bin/autofix.mjs` turns mechanical
+  findings into a previewable diff — missing meta description
+  skeleton, canonical, OG/Twitter tags, JSON-LD skeleton, viewport,
+  lang, favicon link, filename alt placeholders (flagged for human
+  confirmation), robots.txt, sitemap.xml, safe `_headers` (no CSP
+  auto-added). Dry run by default; `--apply` writes, `--pr` opens a
+  branch + PR (never main). Copy/titles never rewritten; idempotent.
+  Result page gains an Autofix section (can/can't lists, copy CLI
+  command, download fix pack). Dogfooded: added missing
+  twitter:title/description to our own three pages. Fixture: SEO
+  42 -> 74 locally.
+
 ## 1.9.1 — 2026-12-17
 
 - Stale sample numbers fixed after the strict calibration: README

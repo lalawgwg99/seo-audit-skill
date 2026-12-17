@@ -59,6 +59,23 @@ node bin/seo-audit.mjs https://example.com --pagespeed  # measured CWV via Googl
 node bin/seo-audit.mjs --compare old.json new.json      # diff two saved JSON reports
 ```
 
+## Autofix: open a fix PR
+
+Mechanical items only — missing meta/OG/Twitter tags, canonical,
+JSON-LD skeleton, viewport, lang, favicon link, alt placeholders
+(flagged for human confirmation), robots.txt, sitemap.xml and safe
+`_headers`. Copy and titles are never rewritten; CSP is never
+auto-added. Dry run by default; you confirm before anything is
+written or a PR is opened (never to main).
+
+```bash
+node bin/autofix.mjs . --site-url https://your-site.example        # preview diff
+node bin/autofix.mjs . --site-url https://your-site.example --pr   # branch + PR
+```
+
+Details: [docs/autofix.md](docs/autofix.md). Fixture test: SEO
+42 -> 74 locally, idempotent on re-run.
+
 ## Three doors: website, repo, small tools
 
 - **Website check** — single page, whole-site sample (20 pages), and

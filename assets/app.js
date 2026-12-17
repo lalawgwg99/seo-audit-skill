@@ -3,6 +3,7 @@ import { enrichReport, mergeRenderedMetrics } from "../src/health.js";
 import { RECOMMENDATIONS, CONTACT_EMAIL } from "./config.js";
 import { consequenceFor } from "../src/consequences.js";
 import { analyzeCopy } from "../src/copy-check.js";
+import { AUTOFIX_CATALOG, MANUAL_ONLY } from "../src/autofix.js";
 
 const I18N = {
   en: {
@@ -59,6 +60,10 @@ const I18N = {
     unknownNote: (n) => `${n} check(s) could not be verified and were excluded from scoring.`,
     exampleBtn: "See an example report",
     stepFetch: "Fetching the page", stepCheck: "Running the checks", stepPlan: "Sorting what to fix first",
+    autofixTitle: "Autofix (open a fix PR)",
+    autofixBody: "Mechanical items only: missing tags and config files. Copy and titles are never rewritten. The web page cannot change your repo — run the CLI in your repo, preview the diff, then confirm to open a PR.",
+    autofixCan: "Can auto-fix", autofixCant: "Needs your judgement",
+    autofixCmd: "Copy CLI command", autofixPack: "Download fix pack",
     shareLink: "Copy result link", downloadMd: "Report (Markdown)", downloadJson: "Data (JSON)",
     feedback: "Feedback",
     dimCrawl: "Crawlable & indexable", dimStructure: "Page structure & content",
@@ -221,6 +226,10 @@ const I18N = {
     unknownNote: (n) => `${n} 項檢查無法驗證，已排除計分。`,
     exampleBtn: "看範例報告",
     stepFetch: "抓取頁面", stepCheck: "逐項檢查", stepPlan: "整理先改哪幾件",
+    autofixTitle: "自動修復（開修復 PR）",
+    autofixBody: "只修機械項目：缺的標籤和設定檔。文案和標題不自動改。網頁不能直接改你的 repo——在你的 repo 跑 CLI，先看 diff，確認才開 PR。",
+    autofixCan: "能自動修", autofixCant: "要你判斷",
+    autofixCmd: "複製 CLI 指令", autofixPack: "下載修復包",
     shareLink: "複製結果連結", downloadMd: "報告（Markdown）", downloadJson: "資料（JSON）",
     feedback: "意見回饋",
     dimCrawl: "可抓取與可索引", dimStructure: "頁面結構與內容",
@@ -345,6 +354,7 @@ function applyLang() {
     if (I18N[lang][key]) el.textContent = I18N[lang][key];
   });
   $("lang-toggle").textContent = lang === "zh" ? "EN" : "繁中";
+  renderAutofix();
   if (lastCrawl) renderCrawl(lastCrawl);
   else if (lastReport) render(lastReport);
 }
@@ -1189,6 +1199,39 @@ $("download-md-btn").addEventListener("click", () => {
 $("download-json-btn").addEventListener("click", () => {
   if (lastReport) download("site-health-report.json", JSON.stringify(lastReport, null, 2), "application/json");
 });
+
+function renderAutofix() {
+  const can = $("autofix-can"), cant = $("autofix-cant");
+  if (!can || !cant) return;
+  can.innerHTML = AUTOFIX_CATALOG.map((c) => `<li>${esc(c[lang])}</li>`).join("");
+  cant.innerHTML = MANUAL_ONLY.map((c) => `<li>${esc(c[lang])}</li>`).join("");
+}
+function autofixCommand() {
+  const site = lastReport?.finalUrl || "https://your-site.example";
+  return `npx --yes -p github:lalawgwg99/seo-audit-skill autofix . --site-url ${site} --pr`;
+}
+$("autofix-cmd-btn")?.addEventListener("click", async () => {
+  await navigator.clipboard.writeText(autofixCommand());
+  $("autofix-cmd-btn").textContent = I18N[lang].copied;
+  setTimeout(() => { $("autofix-cmd-btn").textContent = I18N[lang].autofixCmd; }, 2000);
+});
+$("autofix-pack-btn")?.addEventListener("click", () => {
+  const site = lastReport?.finalUrl || "";
+  const open = (lastReport?.checks || []).filter((c) => c.status === "fail" || c.status === "warn");
+  const lines = [
+    `# ${I18N[lang].autofixTitle} — ${site}`, "",
+    I18N[lang].autofixBody, "",
+    "```bash", autofixCommand(), "```", "",
+    `## ${I18N[lang].autofixCan}`,
+    ...AUTOFIX_CATALOG.map((c) => `- ${c[lang]}`), "",
+    `## ${I18N[lang].autofixCant}`,
+    ...MANUAL_ONLY.map((c) => `- ${c[lang]}`), "",
+    ...(open.length ? ["## Open checks", ...open.map((c) => `- [${c.status}] ${c.title[lang]}`), ""] : []),
+    "Dry run first: the CLI prints the diff and writes nothing until you add --apply or --pr.",
+  ];
+  download("autofix-pack.md", lines.join("\n"), "text/markdown");
+});
+renderAutofix();
 
 $("audit-form").addEventListener("submit", async (e) => {
   e.preventDefault();

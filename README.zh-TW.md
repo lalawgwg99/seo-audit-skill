@@ -56,6 +56,21 @@ node bin/seo-audit.mjs https://example.com --pagespeed --zh  # Google PageSpeed 
 node bin/seo-audit.mjs --compare old.json new.json --zh      # 兩份 JSON 報告差異
 ```
 
+## 自動修復：開修復 PR
+
+只修機械項目——缺的 meta/OG/Twitter 標籤、canonical、JSON-LD
+骨架、viewport、lang、favicon 連結、alt 佔位（標記人工確認）、
+robots.txt、sitemap.xml 與安全的 `_headers`。文案和標題不自動
+改，CSP 不自動加。預設先看 diff，確認才寫入或開 PR（絕不推 main）。
+
+```bash
+node bin/autofix.mjs . --site-url https://your-site.example        # 預覽 diff
+node bin/autofix.mjs . --site-url https://your-site.example --pr   # 開分支＋PR
+```
+
+細節見 [docs/autofix.md](docs/autofix.md)。Fixture 實測：SEO
+本機估算 42 → 74，重跑冪等。
+
 ## 三大分類：網站、倉庫、小工具
 
 - **網站健檢**——單頁、全站抽樣（20 頁）、雙站 PK（並排三科分數、
