@@ -73,6 +73,11 @@ node bin/autofix.mjs . --site-url https://your-site.example --pr   # 開分支�
 細節見 [docs/autofix.md](docs/autofix.md)。Fixture 實測：SEO
 本機估算 42 → 74，重跑冪等。
 
+每份報告最後還有「成長清單」：工具代做不了的三件人工事項——到
+Google Search Console 提交 sitemap、寫針對搜尋詞的文章、寫一篇
+跟競品的比較文，依站型給對應建議。分數高只是地基，流量靠內容，
+不承諾訪客數。
+
 ## 三大分類：網站、倉庫、小工具
 
 - **網站健檢**——單頁、全站抽樣（20 頁）、雙站 PK（並排三科分數、

@@ -78,6 +78,13 @@ node bin/autofix.mjs . --site-url https://your-site.example --pr   # branch + PR
 Details: [docs/autofix.md](docs/autofix.md). Fixture test: SEO
 42 -> 74 locally, idempotent on re-run.
 
+Every report also ends with a growth checklist: the three manual jobs
+a checker cannot do — submit the sitemap in Google Search Console,
+write articles for the words people search, and write one comparison
+against the alternatives, tuned by site type. A high score is only
+the foundation; traffic comes from content, and no visitor numbers
+are promised.
+
 ## Three doors: website, repo, small tools
 
 - **Website check** — single page, whole-site sample (20 pages), and

@@ -443,6 +443,11 @@ function healthLines(L) {
     : (L === "zh" ? "變現閘門：還沒過，先補基礎再掛廣告/分潤" : "Monetization gate: not yet — fix basics before ads/affiliate"));
   for (const r of report.monetization.gate.reasons) lines.push(`- ${r[L]}`);
   for (const path of report.monetization.paths) lines.push(`- ${path.title[L]}: ${path.placement[L]} (${path.warning[L]})`);
+  if (report.growth) {
+    lines.push(`${report.growth.title[L]}: ${report.growth.note[L]}`);
+    report.growth.items.forEach((it, i) =>
+      lines.push(`  G${i + 1}. [${L === "zh" ? "人工" : "manual"}] ${it.title[L]} — ${it.body[L]}`));
+  }
   return lines;
 }
 

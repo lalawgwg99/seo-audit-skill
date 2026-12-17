@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.11.0 — 2026-12-17
+
+- Growth checklist on the result page, in the copyable fix spec pack
+  (marked manual/human work), the Markdown report and the CLI: the
+  three things a checker cannot do for you — submit the sitemap in
+  Google Search Console, write articles for the words people search,
+  and write one comparison against the alternatives. Article and
+  comparison advice is tuned by site type (tool / content / commerce /
+  divination / travel / other). Plainly stated: a high score is only
+  the foundation, traffic comes from content, and no visitor numbers
+  are promised.
+
 ## 1.10.3 — 2026-12-17
 
 - Privacy audit: removed the maintainer's personal name from internal

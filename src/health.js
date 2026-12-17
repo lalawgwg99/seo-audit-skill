@@ -19,6 +19,7 @@ import { classifySite, detectTracking, trafficReadiness, monetizationPlan } from
 import { buildActionPlan } from "./priority.js";
 import { securityChecks, securityScore, SECURITY_BOUNDARY } from "./security.js";
 import { siteTypeChecks } from "./site-type-checks.js";
+import { growthChecklist } from "./growth.js";
 
 export function enrichReport(report, html, { cssTexts = [], scriptTexts = [], renderedMetrics = null, headers = {}, sensitive = null, httpsRedirect = null, robotsTxt = null, llmsTxt = null } = {}) {
   const staticChecks = staticDesignSignals(html, cssTexts);
@@ -75,6 +76,7 @@ export function enrichReport(report, html, { cssTexts = [], scriptTexts = [], re
       boundary: SECURITY_BOUNDARY,
     },
     monetization,
+    growth: growthChecklist(siteType.type),
     actionPlan,
   };
 }

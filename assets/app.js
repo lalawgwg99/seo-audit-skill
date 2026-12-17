@@ -46,7 +46,7 @@ const I18N = {
     planTitle: "Everything to fix",
     designTitle: "Design signals",
     styleToggle: "Style check (separate, never scored)",
-    moneyTitle: "Ways to earn", trafficTitle: "Can it handle visitors?",
+    moneyTitle: "Ways to earn", trafficTitle: "Can it handle visitors?", growthTitle: "Growth checklist (manual work)",
     trafficNote: "No GA/Search Console access, so no traffic guesses. Only: can it receive and measure visitors?",
     effort: (h) => `~${h}h`, verifyLabel: "Verify", placementLabel: "Placement", warningLabel: "Watch out",
     gatePass: "Ready to earn. Place ads/links carefully.",
@@ -212,7 +212,7 @@ const I18N = {
     planTitle: "全部要修的",
     designTitle: "設計檢查",
     styleToggle: "風格檢核（分開看，不計分）",
-    moneyTitle: "怎麼賺錢", trafficTitle: "客人來了接得住嗎",
+    moneyTitle: "怎麼賺錢", trafficTitle: "客人來了接得住嗎", growthTitle: "成長清單（要自己做的事）",
     trafficNote: "沒授權 GA／Search Console，不猜流量。只查接不接得住、量不量得到。",
     effort: (h) => `約 ${h} 小時`, verifyLabel: "改完怎麼驗", placementLabel: "放哪裡", warningLabel: "注意",
     gatePass: "可以賺錢了。廣告位置小心放。",
@@ -894,6 +894,13 @@ function render(report) {
       <span class="evidence">${esc(evText(it))}</span>
     </div>`).join("")}` : "";
 
+  const growth = report.growth;
+  $("growth-note").textContent = growth ? growth.note[lang] : "";
+  $("growth-checklist").innerHTML = growth ? growth.items.map((it) => `<li>
+      <span class="fix-head">${esc(it.title[lang])}</span>
+      <p class="fix-body">${esc(it.body[lang])}</p>
+    </li>`).join("") : "";
+
   const gapIds = new Set(report.priorities.map((c) => c.id));
   const recs = RECOMMENDATIONS.filter((r) => r.url && r.triggers.some((t) => gapIds.has(t)));
   $("recommendations").hidden = recs.length === 0;
@@ -1071,6 +1078,11 @@ $("fixprompt-btn").addEventListener("click", async () => {
     `Fix the issues below on ${r.finalUrl} (stack: ${r.stack}, site type: ${r.siteType?.type || "other"}). Work in P0 -> P1 -> P2 order, show the diff for each, and do not change visible copy meaning. After each fix, verify as stated.`,
     ...items.slice(0, 15).map((c, i) =>
       `${c.jobId || i + 1}. [${c.tier}] ${c.title.en} — evidence: ${evText(c, "en")}. Fix: ${c.fix.en} Verify: ${c.verify.en} (est. ${c.effortHours}h) Report back by job id when done.`),
+    ...(r.growth ? [
+      "",
+      `Manual growth tasks (human work, not code fixes — do not auto-implement; flag for the site owner): ${r.growth.note.en}`,
+      ...r.growth.items.map((it, i) => `G${i + 1}. [manual] ${it.title.en} — ${it.body.en}`),
+    ] : []),
   ];
   await navigator.clipboard.writeText(lines.join("\n"));
   $("fixprompt-btn").textContent = I18N[lang].copied;
@@ -1185,6 +1197,11 @@ function reportMarkdown(r) {
     ...(r.actionPlan?.top3 || []).map((c, i) =>
       `${i + 1}. [${c.tier}] ${c.title[lang]} — ${evText(c)}\n   ${c.fix[lang]}`),
     "",
+    ...(r.growth ? [
+      `## ${r.growth.title[lang]}`, "", r.growth.note[lang], "",
+      ...r.growth.items.map((it, i) => `${i + 1}. [${lang === "zh" ? "人工" : "manual"}] **${it.title[lang]}** — ${it.body[lang]}`),
+      "",
+    ] : []),
     `## ${I18N[lang].allChecks}`,
     ...r.checks.map((c) => `- ${icon[c.status]} ${c.title[lang]} — ${evText(c)}`),
     "",

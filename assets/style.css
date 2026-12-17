@@ -50,6 +50,11 @@ h2{font-family:var(--mono);font-size:14px;letter-spacing:.2em;text-transform:upp
 .check-group{font-family:var(--mono);font-size:14px;letter-spacing:.18em;color:var(--muted);margin:26px 0 0;text-transform:uppercase}
 .disclosure{font-size:14px;color:var(--warn);max-width:44em}
 .rec-row{padding:14px 0;border-bottom:1px solid var(--line)}
+.growth-list{list-style:none;margin:0;padding:0;counter-reset:growth}
+.growth-list li{padding:14px 0 14px 44px;border-bottom:1px solid var(--line);position:relative;counter-increment:growth}
+.growth-list li::before{content:counter(growth);position:absolute;left:0;top:14px;font-family:var(--mono);font-size:15px;font-weight:700;color:var(--muted)}
+.growth-list .fix-head{font-weight:800;font-size:17px}
+.growth-list .fix-body{color:var(--muted);margin:4px 0 0;max-width:44em}
 .rec-row a{font-weight:800;font-size:17px;text-decoration:none}
 .rec-row p{margin:4px 0 0;color:var(--muted)}
 .all-pass{font-size:18px;font-weight:700;color:var(--signal)}
