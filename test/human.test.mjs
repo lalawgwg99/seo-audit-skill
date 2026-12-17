@@ -10,7 +10,7 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 test("human1: every check id has a plain-language consequence, both languages", () => {
   const designIds = ["d-ai-template", "d-box-nesting", "d-contrast-static",
     "d-first-screen", "d-font-size", "d-line-height", "d-overflow-risk",
-    "d-responsive", "d-touch-css", "r-box-nesting", "r-contrast",
+    "d-responsive", "d-touch-css", "d-heading-scale", "d-palette", "r-box-nesting", "r-contrast",
     "r-first-screen", "r-line-height", "r-overflow", "r-small-text", "r-touch"];
   const securityIds = ["sec-cookies", "sec-csp", "sec-dir-listing",
     "sec-form-transport", "sec-frame", "sec-hsts", "sec-https",

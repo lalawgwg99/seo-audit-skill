@@ -170,20 +170,28 @@ export function securityChecks({
 
   // --- headers ---
   const csp = h("content-security-policy");
-  add("sec-csp", csp ? "pass" : "warn", "major",
+  const scriptSrc = (csp.match(/script-src([^;]*)/i) || csp.match(/default-src([^;]*)/i) || [])[1] || "";
+  const cspUnsafe = /'unsafe-inline'|'unsafe-eval'/.test(scriptSrc);
+  add("sec-csp", !csp ? "fail" : cspUnsafe ? "warn" : "pass", "major",
     bi("Content-Security-Policy header", "Content-Security-Policy 標頭"),
-    csp ? bi(`CSP present: ${csp.slice(0, 120)}`, `有 CSP：${csp.slice(0, 120)}`)
-      : bi("No Content-Security-Policy header — the browser has no allowlist limiting where scripts may load from.",
-          "沒有 Content-Security-Policy 標頭——瀏覽器沒有清單限制 script 能從哪裡載入。"),
+    !csp ? bi("No Content-Security-Policy header — the browser has no allowlist limiting where scripts may load from.",
+          "沒有 Content-Security-Policy 標頭——瀏覽器沒有清單限制 script 能從哪裡載入。")
+      : cspUnsafe ? bi(`CSP present but script sources allow 'unsafe-inline'/'unsafe-eval', which removes most XSS protection: ${csp.slice(0, 120)}`,
+          `有 CSP，但 script 來源放行 'unsafe-inline'/'unsafe-eval'，XSS 防護大打折扣：${csp.slice(0, 120)}`)
+      : bi(`CSP present without unsafe script sources: ${csp.slice(0, 120)}`, `有 CSP 且 script 來源未放行 unsafe：${csp.slice(0, 120)}`),
     bi("Add a Content-Security-Policy header, starting with default-src 'self' and loosening only what the site needs.",
       "加上 Content-Security-Policy 標頭，先用 default-src 'self'，只放寬網站真的需要的來源。"), 2);
 
   const hsts = h("strict-transport-security");
-  add("sec-hsts", !isHttps ? "warn" : hsts ? "pass" : "warn", "major",
+  const hstsAge = Number((hsts.match(/max-age\s*=\s*(\d+)/i) || [])[1]) || 0;
+  const hstsStrong = hstsAge >= 15552000 && /includesubdomains/i.test(hsts);
+  add("sec-hsts", !isHttps ? "warn" : !hsts ? "fail" : hstsStrong ? "pass" : "warn", "major",
     bi("HSTS header", "HSTS 標頭"),
-    hsts ? bi(`HSTS present: ${hsts.slice(0, 80)}`, `有 HSTS：${hsts.slice(0, 80)}`)
-      : bi("No Strict-Transport-Security header — a first visit over http can still be downgraded.",
-          "沒有 Strict-Transport-Security 標頭——第一次用 http 連進來仍可能被降級攻擊。"),
+    !hsts ? bi("No Strict-Transport-Security header — a first visit over http can still be downgraded.",
+          "沒有 Strict-Transport-Security 標頭——第一次用 http 連進來仍可能被降級攻擊。")
+      : hstsStrong ? bi(`HSTS strong (max-age ${hstsAge}, includeSubDomains).`, `HSTS 夠強（max-age ${hstsAge}、含子網域）。`)
+      : bi(`HSTS present but weak: ${hsts.slice(0, 80)} — want max-age of 180+ days and includeSubDomains.`,
+          `有 HSTS 但不夠強：${hsts.slice(0, 80)}——建議 max-age 180 天以上並含子網域。`),
     bi("Add Strict-Transport-Security: max-age=31536000; includeSubDomains once HTTPS is stable everywhere.",
       "HTTPS 全站穩定後，加上 Strict-Transport-Security: max-age=31536000; includeSubDomains。"), 0.5);
 
@@ -239,7 +247,7 @@ export function securityChecks({
         || !/;\s*httponly/.test(lower)
         || !/;\s*samesite/.test(lower);
     });
-    add("sec-cookies", bad.length ? "warn" : "pass", "major",
+    add("sec-cookies", bad.length === cookies.length && cookies.length ? "fail" : bad.length ? "warn" : "pass", "major",
       bi("Cookie flags (Secure / HttpOnly / SameSite)", "Cookie 安全旗標（Secure／HttpOnly／SameSite）"),
       bad.length
         ? bi(`${bad.length} of ${cookies.length} cookie(s) miss Secure, HttpOnly or SameSite.`,

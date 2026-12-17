@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.9.0 — 2026-12-17
+
+- Strict scoring calibration (docs/calibration-2026-12-17-strict.md):
+  presence-only checks no longer hand out 100s. Canonical must be
+  self-referencing, robots.txt needs a Sitemap line, title/description
+  pass bands narrowed, content depth 600+ words, internal links 10+,
+  JSON-LD needs 2+ types, og:image needs declared dimensions,
+  twitter:card missing fails, grade A starts at 95 (B at 85).
+  New scored checks: link-text quality, image dimensions (CLS),
+  script weight, favicon (30 scored checks total).
+- Design: line-height pass 1.5, responsive needs 2 breakpoints,
+  rendered small-text/contrast bars raised; new headline-size and
+  palette-discipline checks.
+- Security: missing CSP/HSTS now fail; CSP with unsafe-inline/eval
+  script sources warns; weak HSTS warns.
+- Same-batch calibration: own sites 100 → 88–98 SEO, external
+  48–78. Own-site findings listed in the calibration doc, standards
+  not loosened to flatter ourselves.
+
 ## 1.8.1 — 2026-12-17
 
 - Copy cut across home and result pages (docs/copy-cut-2026-12-17.md):

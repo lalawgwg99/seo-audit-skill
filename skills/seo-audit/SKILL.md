@@ -96,7 +96,7 @@ metrics.json + screenshots to merge. If a site's WAF blocks the fetch,
 the report says it cannot audit and gives no score — relay that plainly,
 never as a site failure.
 
-SEO checks (26 scored checks + 2 info-only, dimension weights in
+SEO checks (30 scored checks + 2 info-only, dimension weights in
 parentheses): crawlable & indexable (30) HTTPS, HTTP status, redirect
 chain, canonical, robots meta, robots.txt, XML sitemap · page
 structure & content (25) title, meta description, H1, heading

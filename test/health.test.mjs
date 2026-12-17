@@ -15,7 +15,7 @@ const toolHtml = `<!doctype html><html lang="zh-Hant"><head>
 <meta property="og:image" content="https://example.com/og.png">
 <script src="https://www.googletagmanager.com/gtag/js?id=G-ABC123XYZ"></script>
 <style>body{font-size:16px;line-height:1.6;color:#111;background:#fff}
-button{min-height:48px} @media (max-width:640px){body{font-size:16px}}</style>
+button{min-height:48px} @media (max-width:640px){body{font-size:16px}} @media (max-width:1024px){body{font-size:16px}}</style>
 </head><body><header><nav><a href="/">首頁</a></nav></header>
 <main><h1>薪資試算工具</h1><p>${"輸入月薪就能算出實拿多少，公式公開透明。".repeat(30)}</p>
 <label>月薪 <input type="number"></label><button>開始計算</button>

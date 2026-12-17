@@ -136,7 +136,7 @@ test("security: good headers pass, missing headers warn, score reflects it", () 
     sensitive: [{ path: "/.env", status: 200, exposed: true }],
   });
   const byId = Object.fromEntries(bare.map((c) => [c.id, c.status]));
-  assert.equal(byId["sec-csp"], "warn");
+  assert.equal(byId["sec-csp"], "fail"); // strict 2026-12-17: missing CSP fails
   assert.equal(byId["sec-mixed-content"], "fail");
   assert.equal(byId["sec-form-transport"], "fail");
   assert.equal(byId["sec-version-leak"], "warn");
@@ -247,7 +247,7 @@ test("crawl lean pages reuse shared CSS cache for design signals", async () => {
     <link rel="stylesheet" href="/assets/style.css"></head>
     <body><h1>Sub page</h1><p>${"word ".repeat(80)}</p></body></html>`;
   const cssCache = new Map([["https://a.example/assets/style.css",
-    "body{font-size:16px}@media (max-width:640px){body{font-size:15px}}"]]);
+    "body{font-size:16px}@media (max-width:640px){body{font-size:15px}}@media (max-width:1024px){body{font-size:16px}}"]]);
   const report = await auditFetchedPage(
     { html, finalUrl: "https://a.example/sub", status: 200, headers: {} },
     { lean: true, rawUrl: "https://a.example/sub",

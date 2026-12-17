@@ -30,20 +30,24 @@ export const CHECK_DEFS = [
   { id: "robots-meta", dim: "crawl", points: 5, scope: "page", severity: "critical", evidence: "verified" },
   { id: "robots-txt", dim: "crawl", points: 3, scope: "site", severity: "major", evidence: "verified" },
   { id: "sitemap", dim: "crawl", points: 3, scope: "site", severity: "major", evidence: "verified" },
-  { id: "title", dim: "content", points: 6, scope: "page", severity: "major", evidence: "heuristic" },
+  { id: "title", dim: "content", points: 5, scope: "page", severity: "major", evidence: "heuristic" },
   { id: "meta-description", dim: "content", points: 5, scope: "page", severity: "major", evidence: "heuristic" },
-  { id: "h1", dim: "content", points: 4, scope: "page", severity: "major", evidence: "verified" },
+  { id: "h1", dim: "content", points: 3, scope: "page", severity: "major", evidence: "verified" },
   { id: "heading-order", dim: "content", points: 3, scope: "page", severity: "minor", evidence: "heuristic" },
   { id: "content-length", dim: "content", points: 4, scope: "page", severity: "major", evidence: "heuristic" },
   { id: "internal-links", dim: "content", points: 3, scope: "page", severity: "minor", evidence: "heuristic" },
-  { id: "load-time", dim: "performance", points: 4, scope: "page", severity: "major", evidence: "heuristic" },
-  { id: "html-size", dim: "performance", points: 5, scope: "page", severity: "minor", evidence: "heuristic" },
-  { id: "mixed-content", dim: "performance", points: 5, scope: "page", severity: "major", evidence: "verified" },
-  { id: "viewport", dim: "performance", points: 6, scope: "page", severity: "major", evidence: "verified" },
-  { id: "json-ld", dim: "structured", points: 7, scope: "page", severity: "major", evidence: "verified" },
-  { id: "lang", dim: "structured", points: 3, scope: "page", severity: "minor", evidence: "verified" },
+  { id: "link-text", dim: "content", points: 2, scope: "page", severity: "minor", evidence: "heuristic" },
+  { id: "load-time", dim: "performance", points: 3, scope: "page", severity: "major", evidence: "heuristic" },
+  { id: "html-size", dim: "performance", points: 3, scope: "page", severity: "minor", evidence: "heuristic" },
+  { id: "mixed-content", dim: "performance", points: 4, scope: "page", severity: "major", evidence: "verified" },
+  { id: "viewport", dim: "performance", points: 4, scope: "page", severity: "major", evidence: "verified" },
+  { id: "img-dimensions", dim: "performance", points: 3, scope: "page", severity: "minor", evidence: "verified" },
+  { id: "script-weight", dim: "performance", points: 3, scope: "page", severity: "minor", evidence: "heuristic" },
+  { id: "json-ld", dim: "structured", points: 6, scope: "page", severity: "major", evidence: "verified" },
+  { id: "lang", dim: "structured", points: 2, scope: "page", severity: "minor", evidence: "verified" },
   { id: "img-alt", dim: "structured", points: 3, scope: "page", severity: "minor", evidence: "verified" },
   { id: "landmarks", dim: "structured", points: 2, scope: "page", severity: "minor", evidence: "heuristic" },
+  { id: "favicon", dim: "structured", points: 2, scope: "page", severity: "minor", evidence: "verified" },
   { id: "og-basic", dim: "ai", points: 3, scope: "page", severity: "minor", evidence: "verified" },
   { id: "og-image", dim: "ai", points: 2, scope: "page", severity: "minor", evidence: "verified" },
   { id: "twitter-card", dim: "ai", points: 1, scope: "page", severity: "minor", evidence: "verified" },
@@ -83,7 +87,7 @@ const TEXT = {
     zh: ["XML Sitemap", "發布 /sitemap.xml 列出重要頁面，並提交到 Search Console。"],
   },
   title: {
-    en: ["Title tag", "Write a unique title of roughly 30–60 characters with the main keyword near the front."],
+    en: ["Title tag", "Write a unique title of roughly 30–60 characters (15–30 CJK characters) with the main keyword near the front. Very short or very long titles get truncated or rewritten."],
     zh: ["Title 標題", "寫一個獨一無二、約 15–30 個中文字（英文 30–60 字元）的標題，主關鍵字放前面。"],
   },
   "meta-description": {
@@ -99,20 +103,36 @@ const TEXT = {
     zh: ["標題階層", "標題依序巢狀（H1 下 H2、H2 下 H3），不要跳級。"],
   },
   "content-length": {
-    en: ["Content depth", "Thin pages rarely rank. Aim for at least ~300 words of useful, original content."],
-    zh: ["內容深度", "內容太薄很難排名，至少寫約 300 字有用、原創的內容。"],
+    en: ["Content depth", "Thin pages rarely rank. Aim for 600+ words of useful, original content on pages you want found; under ~250 reads as a shell."],
+    zh: ["內容深度", "內容太薄很難排名，想被搜到的頁面建議 600 字以上有用、原創內容；低於約 250 字看起來像空殼。"],
   },
   "internal-links": {
-    en: ["Internal links", "Link to related pages on your own site so crawlers and readers can go deeper."],
-    zh: ["內部連結", "連到自己站內相關頁面，讓爬蟲和讀者都能往下看。"],
+    en: ["Internal links", "Link to related pages on your own site (10+ on a hub/home page) so crawlers and readers can go deeper."],
+    zh: ["內部連結", "連到自己站內相關頁面（首頁/入口頁建議 10 個以上），讓爬蟲和讀者都能往下看。"],
+  },
+  "link-text": {
+    en: ["Link text quality", "Give links descriptive text. Empty links and generic text like 'click here' tell search engines and screen readers nothing."],
+    zh: ["連結文字品質", "連結文字要講清楚連去哪。空連結和「點這裡」這種文字，搜尋引擎和螢幕閱讀器都看不懂。"],
+  },
+  "img-dimensions": {
+    en: ["Image dimensions (CLS)", "Put width and height on images so the browser reserves space and the page does not jump while loading (layout shift)."],
+    zh: ["圖片尺寸（防版面跳動）", "圖片加上 width 和 height，瀏覽器先留好位置，載入時版面才不會跳來跳去。"],
+  },
+  "script-weight": {
+    en: ["Script weight", "Every external script is a download + parse cost on phones. Bundle, defer, or drop scripts the page does not need."],
+    zh: ["Script 重量", "每支外部 script 在手機上都要下載加解析。打包、延遲載入，或拿掉這頁用不到的 script。"],
+  },
+  favicon: {
+    en: ["Favicon", "Add a favicon (rel=\"icon\"); it shows in tabs, bookmarks and search results and signals a maintained site."],
+    zh: ["網站小圖示 favicon", "加上 favicon（rel=\"icon\"），分頁、書籤和搜尋結果都會顯示，也是網站有在維護的訊號。"],
   },
   "og-basic": {
     en: ["Open Graph title/description", "Add og:title and og:description so shared links show a proper preview."],
     zh: ["Open Graph 標題/描述", "加上 og:title 與 og:description，分享連結時才有像樣的預覽。"],
   },
   "og-image": {
-    en: ["Open Graph image", "Add og:image (1200×630 recommended) for share previews."],
-    zh: ["Open Graph 圖片", "加上 og:image（建議 1200×630）作為分享預覽圖。"],
+    en: ["Open Graph image", "Add og:image at 1200×630 and declare og:image:width/height so LINE/Facebook/X render the large preview reliably."],
+    zh: ["Open Graph 圖片", "加上 1200×630 的 og:image 並宣告 og:image:width/height，LINE/Facebook/X 才會穩定顯示大圖預覽。"],
   },
   "twitter-card": {
     en: ["Twitter/X card", 'Add <meta name="twitter:card" content="summary_large_image">.'],
@@ -274,10 +294,18 @@ export function analyze(html, ctx = {}) {
   const canonical = linkTags.find((t) => /rel\s*=\s*["']?canonical/i.test(t));
   if (canonical) {
     const href = attr(canonical, "href") || "";
-    let ok = false;
-    if (href) { try { ok = ["http:", "https:"].includes(new URL(href, finalUrl || undefined).protocol); } catch { ok = false; } }
-    if (ok) set("canonical", "pass", href);
-    else set("canonical", "warn", href ? `unparseable href: ${href.slice(0, 70)}` : "present but href empty");
+    let target = null;
+    if (href) { try { target = new URL(href, finalUrl || undefined); } catch { target = null; } }
+    const norm = (u) => u.origin + (u.pathname.replace(/\/+$/, "") || "/");
+    if (target && ["http:", "https:"].includes(target.protocol)) {
+      let selfRef = false;
+      try { selfRef = norm(target) === norm(new URL(finalUrl)); } catch { selfRef = false; }
+      // Strict (2026-12-17): canonical pointing at another URL tells
+      // Google "index that one, not this page" — fine for duplicates,
+      // but a page claiming to be a copy of another is not a clean pass.
+      if (selfRef) set("canonical", "pass", href);
+      else set("canonical", "warn", `points to a different URL: ${href.slice(0, 80)} (this page asks Google to index that one instead)`);
+    } else set("canonical", "warn", href ? `unparseable href: ${href.slice(0, 70)}` : "present but href empty");
   } else set("canonical", "fail", "missing");
 
   const robotsMeta = (metaContent(html, "robots") || "").toLowerCase();
@@ -285,7 +313,7 @@ export function analyze(html, ctx = {}) {
   else set("robots-meta", "pass", robotsMeta || "indexable (default)");
 
   if (ctx.robotsTxt == null) set("robots-txt", "unknown", "not checked");
-  else if (ctx.robotsTxt.found) set("robots-txt", "pass", ctx.robotsTxt.hasSitemapRef ? "found, references sitemap" : "found");
+  else if (ctx.robotsTxt.found) set("robots-txt", ctx.robotsTxt.hasSitemapRef ? "pass" : "warn", ctx.robotsTxt.hasSitemapRef ? "found, references sitemap" : "found, but no Sitemap: line inside");
   else set("robots-txt", "fail", "not found");
 
   if (ctx.sitemap == null) set("sitemap", "unknown", "not checked");
@@ -298,15 +326,18 @@ export function analyze(html, ctx = {}) {
   // CJK glyphs render ~2x wider than Latin; weight them so zh/ja/ko titles
   // are not judged by Latin character counts.
   const effLen = (t) => t.length + (t.match(/[一-鿿぀-ヿ가-힯]/g) || []).length;
+  // Strict (2026-12-17): pass band = roughly 30-60 Latin chars /
+  // 15-30 CJK chars (effLen counts CJK double). Shorter wastes the
+  // snippet; longer gets truncated or rewritten by Google.
   if (!title) set("title", "fail", "missing");
-  else if (effLen(title) < 12) set("title", "warn", `${title.length} chars: ${title}`);
-  else if (effLen(title) > 70) set("title", "warn", `${title.length} chars (long): ${title.slice(0, 80)}…`);
+  else if (effLen(title) < 24) set("title", "warn", `${title.length} chars (short): ${title}`);
+  else if (effLen(title) > 64) set("title", "warn", `${title.length} chars (long, likely truncated): ${title.slice(0, 80)}…`);
   else set("title", "pass", `${title.length} chars: ${title}`);
 
   const desc = metaContent(html, "description");
   if (!desc) set("meta-description", "fail", "missing");
-  else if (effLen(desc) < 60) set("meta-description", "warn", `${desc.length} chars (short)`);
-  else if (effLen(desc) > 180) set("meta-description", "warn", `${desc.length} chars (long)`);
+  else if (effLen(desc) < 90) set("meta-description", "warn", `${desc.length} chars (short: aim ~70-160 Latin / 50-80 CJK chars)`);
+  else if (effLen(desc) > 170) set("meta-description", "warn", `${desc.length} chars (long, likely truncated)`);
   else set("meta-description", "pass", `${desc.length} chars`);
 
   const h1s = html.match(/<h1\b[^>]*>/gi) || [];
@@ -316,15 +347,17 @@ export function analyze(html, ctx = {}) {
   const headings = [...html.matchAll(/<h([1-6])\b[^>]*>/gi)].map((m) => Number(m[1]));
   let skip = false;
   for (let i = 1; i < headings.length; i++) if (headings[i] > headings[i - 1] + 1) skip = true;
+  const h2Count = headings.filter((h) => h === 2).length;
   if (headings.length === 0) set("heading-order", "fail", "no headings");
   else if (skip) set("heading-order", "warn", `levels: ${headings.slice(0, 12).join(">")}`);
-  else set("heading-order", "pass", `${headings.length} headings, no skipped levels`);
+  else if (h2Count < 2) set("heading-order", "warn", `${headings.length} heading(s), only ${h2Count} H2 — page has no real section structure`);
+  else set("heading-order", "pass", `${headings.length} headings (${h2Count} H2), no skipped levels`);
 
   const text = stripTags(html);
   const cjk = (text.match(/[一-鿿぀-ヿ가-힯]/g) || []).length;
   const words = text.split(/\s+/).filter(Boolean).length + Math.floor(cjk / 2);
-  if (words >= 300) set("content-length", "pass", `~${words} words of static text`);
-  else if (words >= 100) set("content-length", "warn", `~${words} words of static text (thin)`);
+  if (words >= 600) set("content-length", "pass", `~${words} words of static text`);
+  else if (words >= 250) set("content-length", "warn", `~${words} words of static text (thin: 600+ for pages you want found)`);
   else set("content-length", "fail", `~${words} words of static text (near-empty shell?)`);
 
   // href may be unquoted (href=/articles/) and relative without a leading
@@ -337,9 +370,29 @@ export function analyze(html, ctx = {}) {
     try { return new URL(h, finalUrl || undefined).hostname === host && host !== ""; }
     catch { return h.startsWith("/") || h.startsWith("./") || h.startsWith("../"); }
   }).length;
-  if (internal >= 5) set("internal-links", "pass", `${internal} internal links`);
-  else if (internal >= 1) set("internal-links", "warn", `${internal} internal link(s)`);
-  else set("internal-links", "fail", "0 internal links");
+  if (internal >= 10) set("internal-links", "pass", `${internal} internal links`);
+  else if (internal >= 3) set("internal-links", "warn", `${internal} internal links (hub pages should link out 10+)`);
+  else set("internal-links", "fail", `${internal} internal link(s)`);
+
+  // Link text quality: empty anchors (icon-only without aria-label) and
+  // generic "click here / 更多" text carry no ranking or a11y signal.
+  const anchorEls = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)]
+    .filter((m) => /href\s*=/.test(m[1]));
+  if (anchorEls.length === 0) set("link-text", "unknown", "no links");
+  else {
+    const generic = /^(click here|here|more|read more|link|點這裡|按這裡|這裡|更多|了解更多|詳情|前往|go|»|>|→)$/i;
+    const bad = anchorEls.filter((m) => {
+      const label = (attr("<a" + m[1] + ">", "aria-label") || "").trim();
+      const t = stripTags(m[2]).trim();
+      const hasImgAlt = /<img\b[^>]*alt\s*=\s*["'][^"']+["']/i.test(m[2]);
+      return !label && !hasImgAlt && (!t || generic.test(t));
+    }).length;
+    const ratio = bad / anchorEls.length;
+    const ev = `${bad}/${anchorEls.length} links have empty or generic text`;
+    if (ratio <= 0.1) set("link-text", "pass", ev);
+    else if (ratio <= 0.25) set("link-text", "warn", ev);
+    else set("link-text", "fail", ev);
+  }
 
   // social
   const ogTitle = metaContent(html, "og:title", "property");
@@ -349,12 +402,15 @@ export function analyze(html, ctx = {}) {
   else set("og-basic", "fail", "missing");
 
   const ogImage = metaContent(html, "og:image", "property");
-  if (ogImage) set("og-image", "pass", ogImage.slice(0, 90));
+  const ogW = Number(metaContent(html, "og:image:width", "property")) || 0;
+  const ogH = Number(metaContent(html, "og:image:height", "property")) || 0;
+  if (ogImage && ogW >= 1000 && ogH >= 500) set("og-image", "pass", `${ogW}×${ogH} declared: ${ogImage.slice(0, 70)}`);
+  else if (ogImage) set("og-image", "warn", `present but og:image:width/height not declared (or under 1000×500) — previews may render small or late`);
   else set("og-image", "fail", "missing");
 
   const twitter = metaContent(html, "twitter:card");
   if (twitter) set("twitter-card", "pass", twitter);
-  else set("twitter-card", "warn", "missing (falls back to Open Graph)");
+  else set("twitter-card", "fail", "missing (X falls back to Open Graph, often as a small card)");
 
   const ldBlocks = [...html.matchAll(/<script[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
   if (ldBlocks.length === 0) set("json-ld", "fail", "no JSON-LD");
@@ -368,7 +424,11 @@ export function analyze(html, ctx = {}) {
         for (const it of items) if (it && it["@type"]) types.push(String(it["@type"]));
       } catch { /* invalid block */ }
     }
-    if (valid === ldBlocks.length) set("json-ld", "pass", `${valid} block(s): ${[...new Set(types)].join(", ") || "typed"}`);
+    const uniqTypes = [...new Set(types)];
+    if (valid === ldBlocks.length && uniqTypes.length >= 2)
+      set("json-ld", "pass", `${valid} block(s), ${uniqTypes.length} types: ${uniqTypes.join(", ")}`);
+    else if (valid === ldBlocks.length)
+      set("json-ld", "warn", `${valid} block(s), only ${uniqTypes.length} type (${uniqTypes.join(", ") || "untyped"}) — add WebSite/Organization/BreadcrumbList or page-type schema`);
     else if (valid > 0) set("json-ld", "warn", `${valid}/${ldBlocks.length} blocks parse`);
     else set("json-ld", "fail", "JSON-LD present but invalid JSON");
   }
@@ -380,15 +440,15 @@ export function analyze(html, ctx = {}) {
     // dominate the dimension. Thresholds calibrated 2026-12-15: one cold fetch (DNS+TLS+TTFB)
     // took 1.2-1.8s even for the 577-byte example.com, so the old
     // 1500ms pass line failed 11 of 12 real sites on network noise.
-    if (ctx.loadMs <= 2500) set("load-time", "pass", `${ctx.loadMs} ms (HTML fetch)`);
-    else if (ctx.loadMs <= 5000) set("load-time", "warn", `${ctx.loadMs} ms (HTML fetch)`);
+    if (ctx.loadMs <= 2000) set("load-time", "pass", `${ctx.loadMs} ms (HTML fetch)`);
+    else if (ctx.loadMs <= 4000) set("load-time", "warn", `${ctx.loadMs} ms (HTML fetch)`);
     else set("load-time", "fail", `${ctx.loadMs} ms (HTML fetch)`);
   } else set("load-time", "unknown", "not measured");
 
   const bytes = typeof ctx.htmlBytes === "number" ? ctx.htmlBytes : new TextEncoder().encode(html).length;
   const kb = Math.round(bytes / 1024);
-  if (kb <= 150) set("html-size", "pass", `${kb} KB HTML`);
-  else if (kb <= 400) set("html-size", "warn", `${kb} KB HTML`);
+  if (kb <= 100) set("html-size", "pass", `${kb} KB HTML`);
+  else if (kb <= 300) set("html-size", "warn", `${kb} KB HTML (lean pages stay under ~100 KB)`);
   else set("html-size", "fail", `${kb} KB HTML`);
 
   const mixed = [...html.matchAll(/<(?:img|script|link|iframe|source|video|audio)\b[^>]*(?:src|href)\s*=\s*["'](http:\/\/[^"']+)["']/gi)];
@@ -398,8 +458,8 @@ export function analyze(html, ctx = {}) {
 
   // accessibility
   const viewport = metaContent(html, "viewport");
-  if (viewport && /width\s*=\s*device-width/i.test(viewport)) set("viewport", "pass", viewport);
-  else if (viewport) set("viewport", "warn", viewport);
+  if (viewport && /width\s*=\s*device-width/i.test(viewport) && /initial-scale/i.test(viewport)) set("viewport", "pass", viewport);
+  else if (viewport) set("viewport", "warn", `${viewport} (want width=device-width, initial-scale=1)`);
   else set("viewport", "fail", "missing");
 
   const htmlTag = (html.match(/<html\b[^>]*>/i) || [""])[0];
@@ -408,20 +468,46 @@ export function analyze(html, ctx = {}) {
   else set("lang", "fail", "missing");
 
   const imgs = html.match(/<img\b[^>]*>/gi) || [];
-  if (imgs.length === 0) set("img-alt", "pass", "no images");
+  if (imgs.length === 0) set("img-alt", "unknown", "no images to check");
   else {
     const withAlt = imgs.filter((t) => attr(t, "alt") !== null).length;
+    const emptyAlt = imgs.filter((t) => (attr(t, "alt") ?? "x").trim() === "").length;
     const pct = Math.round((withAlt / imgs.length) * 100);
-    if (pct === 100) set("img-alt", "pass", `${withAlt}/${imgs.length} images have alt`);
-    else if (pct >= 70) set("img-alt", "warn", `${withAlt}/${imgs.length} images have alt (${pct}%)`);
+    const emptyRatio = emptyAlt / imgs.length;
+    if (pct >= 95 && emptyRatio <= 0.3) set("img-alt", "pass", `${withAlt}/${imgs.length} images have alt (${emptyAlt} decorative-empty)`);
+    else if (pct >= 80) set("img-alt", "warn", `${withAlt}/${imgs.length} images have alt (${pct}%, ${emptyAlt} empty)`);
     else set("img-alt", "fail", `${withAlt}/${imgs.length} images have alt (${pct}%)`);
   }
 
+  // Image dimensions: width+height reserves space, prevents CLS.
+  if (imgs.length === 0) set("img-dimensions", "unknown", "no images to check");
+  else {
+    const withDim = imgs.filter((t) => attr(t, "width") !== null && attr(t, "height") !== null).length;
+    const pct = Math.round((withDim / imgs.length) * 100);
+    if (pct >= 90) set("img-dimensions", "pass", `${withDim}/${imgs.length} images declare width+height`);
+    else if (pct >= 50) set("img-dimensions", "warn", `${withDim}/${imgs.length} images declare width+height (${pct}%) — the rest can shift layout while loading`);
+    else set("img-dimensions", "fail", `${withDim}/${imgs.length} images declare width+height (${pct}%)`);
+  }
+
+  // Script weight: external script count + inline script bytes.
+  const extScripts = (html.match(/<script\b[^>]*\bsrc\s*=/gi) || []).length;
+  const inlineBytes = [...html.matchAll(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/gi)]
+    .filter((m) => !/application\/ld\+json/i.test(m[0].slice(0, 120)))
+    .reduce((sum, m) => sum + m[1].length, 0);
+  const inlineKb = Math.round(inlineBytes / 1024);
+  if (extScripts <= 10 && inlineKb <= 50) set("script-weight", "pass", `${extScripts} external script(s), ${inlineKb} KB inline JS`);
+  else if (extScripts <= 25 && inlineKb <= 150) set("script-weight", "warn", `${extScripts} external script(s), ${inlineKb} KB inline JS — phones pay for every one`);
+  else set("script-weight", "fail", `${extScripts} external script(s), ${inlineKb} KB inline JS`);
+
   const bodyHtml = html.split(/<body\b[^>]*>/i)[1] ?? html.replace(/<head[\s\S]*?<\/head>/i, " ");
   const landmarks = ["header", "nav", "main", "footer"].filter((t) => new RegExp(`<${t}\\b`, "i").test(bodyHtml));
-  if (landmarks.length >= 3) set("landmarks", "pass", landmarks.join(", "));
-  else if (landmarks.length >= 1) set("landmarks", "warn", landmarks.join(", ") || "none");
-  else set("landmarks", "fail", "no semantic landmarks");
+  if (landmarks.length === 4) set("landmarks", "pass", landmarks.join(", "));
+  else if (landmarks.length >= 2) set("landmarks", "warn", `${landmarks.join(", ")} (missing: ${["header","nav","main","footer"].filter((t) => !landmarks.includes(t)).join(", ")})`);
+  else set("landmarks", "fail", landmarks.length ? landmarks.join(", ") : "no semantic landmarks");
+
+  const favicon = linkTags.find((t) => /rel\s*=\s*["'][^"']*icon/i.test(t));
+  if (favicon) set("favicon", "pass", (attr(favicon, "href") || "declared").slice(0, 70));
+  else set("favicon", "fail", "no rel=icon declared");
 
   // AI search / training crawler policy (robots.txt)
   const robotsGroups = ctx.robotsTxt ? parseRobots(ctx.robotsTxt.text || "") : null;
@@ -518,7 +604,7 @@ export function analyze(html, ctx = {}) {
   // site's SEO. Report no score instead of a fake low one.
   const blockedByWaf = [401, 403, 429].includes(ctx.status);
   if (blockedByWaf) score = null;
-  const grade = score === null ? "—" : score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 55 ? "D" : "F";
+  const grade = score === null ? "—" : score >= 95 ? "A" : score >= 85 ? "B" : score >= 70 ? "C" : score >= 55 ? "D" : "F";
 
   const priorities = checks
     .filter((c) => c.status === "fail" || c.status === "warn")
@@ -535,7 +621,7 @@ export function analyze(html, ctx = {}) {
 }
 
 export function gradeLabel(score, lang = "en") {
-  const en = score >= 90 ? "Excellent" : score >= 80 ? "Good" : score >= 70 ? "Fair" : score >= 55 ? "Needs work" : "Critical";
-  const zh = score >= 90 ? "優秀" : score >= 80 ? "良好" : score >= 70 ? "普通" : score >= 55 ? "需要改善" : "嚴重不足";
+  const en = score >= 95 ? "Excellent" : score >= 85 ? "Good" : score >= 70 ? "Fair" : score >= 55 ? "Needs work" : "Critical";
+  const zh = score >= 95 ? "優秀" : score >= 85 ? "良好" : score >= 70 ? "普通" : score >= 55 ? "需要改善" : "嚴重不足";
   return lang === "zh" ? zh : en;
 }

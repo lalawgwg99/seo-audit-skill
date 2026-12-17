@@ -10,11 +10,13 @@ const goodHtml = `<!doctype html><html lang="en"><head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:title" content="Title"><meta property="og:description" content="Desc">
 <meta property="og:image" content="https://example.com/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<link rel="icon" href="/favicon.svg">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"x"}</script>
-</head><body><header><nav>${"<a href='/a'>a</a>".repeat(6)}</nav></header>
-<main><h1>Heading</h1><h2>Section</h2><p>${"useful original content ".repeat(120)}</p>
-<img src="/x.png" alt="a picture"></main><footer>f</footer></body></html>`;
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Heading"},{"@type":"WebPage","name":"Heading"}]}</script>
+</head><body><header><nav>${Array.from({length:10},(_,i)=>`<a href="/page-${i}">Guide page ${i}</a>`).join("")}</nav></header>
+<main><h1>Heading</h1><h2>Section one</h2><h2>Section two</h2><p>${"useful original content ".repeat(120)}</p>
+<img src="/x.png" alt="a picture" width="800" height="450"></main><footer>f</footer></body></html>`;
 
 const ctx = {
   url: "https://example.com/page", finalUrl: "https://example.com/page",
@@ -34,7 +36,7 @@ test("weights sum to 100 and dimension points match weights", () => {
 
 test("a well-built page scores high", () => {
   const r = analyze(goodHtml, ctx);
-  assert.ok(r.score >= 95, `score ${r.score}`);
+  assert.ok(r.score >= 95 && r.score <= 100, `score ${r.score}`);
   assert.equal(r.unknownCount, 0);
 });
 
@@ -52,7 +54,7 @@ test("an empty page scores low and lists priorities", () => {
 test("unknown checks are excluded, not scored as fail", () => {
   const r = analyze(goodHtml, { url: ctx.url, finalUrl: ctx.finalUrl });
   assert.ok(r.unknownCount >= 4);
-  assert.ok(r.score >= 90, `score ${r.score}`);
+  assert.ok(r.score >= 85, `score ${r.score}`);
 });
 
 test("noindex and invalid JSON-LD are caught", () => {
@@ -65,7 +67,7 @@ test("noindex and invalid JSON-LD are caught", () => {
 });
 
 test("mixed content and missing alt are caught", () => {
-  const html = goodHtml.replace('<img src="/x.png" alt="a picture">', '<img src="http://cdn.example.com/x.png">');
+  const html = goodHtml.replace('<img src="/x.png" alt="a picture" width="800" height="450">', '<img src="http://cdn.example.com/x.png">');
   const r = analyze(html, ctx);
   assert.equal(r.checks.find((c) => c.id === "mixed-content").status, "fail");
   assert.equal(r.checks.find((c) => c.id === "img-alt").status, "fail");
@@ -117,7 +119,7 @@ test("calibration 2026-12-15: unquoted and relative hrefs count as internal link
   );
   const r = analyze(html, ctx);
   assert.equal(r.checks.find((c) => c.id === "internal-links").status, "pass");
-  assert.match(r.checks.find((c) => c.id === "internal-links").evidence, /9 internal/);
+  assert.match(r.checks.find((c) => c.id === "internal-links").evidence, /13 internal/);
 });
 
 test("calibration: old-style <HEADER> head element is not a landmark", () => {
@@ -126,13 +128,13 @@ test("calibration: old-style <HEADER> head element is not a landmark", () => {
   assert.equal(r.checks.find((c) => c.id === "landmarks").status, "fail");
 });
 
-test("calibration: content-length pass line matches the ~300-word advice", () => {
-  const thin = analyze(goodHtml.replace("useful original content ".repeat(120), "word ".repeat(170)), ctx);
+test("calibration 2026-12-17 strict: content-length pass line is 600 words", () => {
+  const thin = analyze(goodHtml.replace("useful original content ".repeat(120), "word ".repeat(300)), ctx);
   assert.equal(thin.checks.find((c) => c.id === "content-length").status, "warn");
 });
 
-test("calibration: load-time pass line survives cold-fetch baseline", () => {
-  const r = analyze(goodHtml, { ...ctx, loadMs: 2400 });
+test("calibration 2026-12-17 strict: load-time pass line is 2000ms", () => {
+  const r = analyze(goodHtml, { ...ctx, loadMs: 1900 });
   assert.equal(r.checks.find((c) => c.id === "load-time").status, "pass");
   const slow = analyze(goodHtml, { ...ctx, loadMs: 6000 });
   assert.equal(slow.checks.find((c) => c.id === "load-time").status, "fail");
@@ -140,7 +142,7 @@ test("calibration: load-time pass line survives cold-fetch baseline", () => {
 
 test("calibration: JSON-LD name tokens all visible counts as match", () => {
   const html = goodHtml
-    .replace('"name":"x"', '"name":"TaiCalc 生活計算工具"')
+    .replaceAll('"name":"Heading"', '"name":"TaiCalc 生活計算工具"')
     .replace("<h1>Heading</h1>", "<h1>TaiCalc｜台灣生活計算工具</h1>");
   const r = analyze(html, ctx);
   assert.equal(r.checks.find((c) => c.id === "jsonld-visible").status, "pass");
@@ -149,4 +151,38 @@ test("calibration: JSON-LD name tokens all visible counts as match", () => {
 test("calibration: empty canonical href warns instead of passing", () => {
   const r = analyze(goodHtml.replace('href="https://example.com/page"', 'href=""'), ctx);
   assert.equal(r.checks.find((c) => c.id === "canonical").status, "warn");
+});
+
+test("strict 2026-12-17: checklist-only page no longer scores 100", () => {
+  // Everything present but mediocre: short title/desc, thin-ish content,
+  // few links, single JSON-LD type, og:image without dimensions.
+  const html = `<!doctype html><html lang="en"><head>
+  <title>Short title</title>
+  <meta name="description" content="A short description here.">
+  <link rel="canonical" href="https://example.com/other">
+  <meta name="viewport" content="width=device-width">
+  <meta property="og:title" content="T"><meta property="og:description" content="D">
+  <meta property="og:image" content="https://example.com/og.png">
+  <script type="application/ld+json">{"@type":"WebPage","name":"Heading"}</script>
+  </head><body><header><nav><a href="/a">A page</a></nav></header>
+  <main><h1>Heading</h1><p>${"some content here ".repeat(90)}</p>
+  <img src="/x.png" alt="pic"></main><footer>f</footer></body></html>`;
+  const r = analyze(html, { ...ctx, robotsTxt: { found: true, hasSitemapRef: false, text: "User-agent: *\nAllow: /\n" } });
+  assert.ok(r.score < 85, `mediocre page scored ${r.score}`);
+  const byId = Object.fromEntries(r.checks.map((c) => [c.id, c.status]));
+  assert.equal(byId["title"], "warn");
+  assert.equal(byId["canonical"], "warn");
+  assert.equal(byId["robots-txt"], "warn");
+  assert.equal(byId["og-image"], "warn");
+  assert.equal(byId["json-ld"], "warn");
+  assert.equal(byId["twitter-card"], "fail");
+  assert.equal(byId["favicon"], "fail");
+  assert.equal(byId["img-dimensions"], "fail");
+});
+
+test("strict 2026-12-17: grade bands tightened (A starts at 95)", async () => {
+  const { gradeLabel } = await import("../src/audit-core.js");
+  assert.equal(gradeLabel(94, "zh"), "良好");
+  assert.equal(gradeLabel(95, "zh"), "優秀");
+  assert.equal(gradeLabel(84, "en"), "Fair");
 });

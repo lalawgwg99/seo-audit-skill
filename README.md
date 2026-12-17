@@ -206,7 +206,7 @@ Beyond the SEO score, every report now includes:
 
 ## What it checks (SEO)
 
-26 scored checks (+2 info-only) in five dimensions, every result
+30 scored checks (+2 info-only) in five dimensions, every result
 with the evidence found:
 
 | Dimension | Weight | Checks |
