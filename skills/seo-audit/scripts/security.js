@@ -14,8 +14,8 @@ function check(id, status, severity, title, evidence, fix, effortHours = 0.5) {
     evidence, evidenceText: evidence.zh,
     fix,
     verify: bi(
-      `After fixing, re-run the audit and check that "${id}" turns pass.`,
-      `改完重跑一次檢測，確認「${id}」這一項變成 pass。`,
+      `Re-run: "${id}" should pass.`,
+      `重測，「${id}」變 pass。`,
     ),
     effortHours,
   };

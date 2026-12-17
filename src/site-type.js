@@ -291,8 +291,8 @@ export function detectTracking(html, scriptTexts = []) {
     ga4, gtm, adsense, cloudflareAnalytics, affiliateLinks, hasDisclosure, hasPrivacy, evidence,
     scriptsScanned: sources.length - 1,
     scopeNote: {
-      en: "Tracking and affiliate detection cover this single page (its HTML plus same-origin JS files it loads). Not detected here does not mean absent from the whole site.",
-      zh: "追蹤碼與分潤連結只偵測這一頁（頁面 HTML 加它載入的同源 JS 檔）。本頁沒偵測到，不代表全站沒有。",
+      en: "Tracking/affiliate detection: this page only. Not found here ≠ absent site-wide.",
+      zh: "追蹤碼／分潤只偵測這一頁。沒找到 ≠ 全站沒有。",
     },
   };
 }
@@ -396,15 +396,15 @@ export function trafficReadiness(report, tracking) {
     score,
     items,
     note: {
-      en: "This score is about readiness to receive and measure traffic, not about how many visitors you get.",
-      zh: "這是「流量承接體質」分數：網站接不接得住、量不量得到流量，不是流量數字本身。",
+      en: "Readiness to receive and measure traffic — not visitor counts.",
+      zh: "接不接得住、量不量得到——不是訪客數。",
     },
   };
 }
 
 const DISCLOSURE_REMINDER = {
-  en: "Always label affiliate/ads clearly (disclosure) and never promise income; commission rates vary by program and change over time.",
-  zh: "分潤與廣告一定要清楚揭露，不要保證收益；佣金比例依各平台規定、會變動，以平台公告為準。",
+  en: "Label affiliate/ads, never promise income; rates vary by program.",
+  zh: "分潤／廣告要揭露，不保證收益；佣金依平台規定。",
 };
 
 function withDisclosure(warning) {

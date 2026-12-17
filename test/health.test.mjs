@@ -250,11 +250,11 @@ test("scope: report states single-page scope and affiliate zero is page-scoped",
   const report = enrichReport(analyze(toolHtml, ctx), toolHtml);
   assert.equal(report.scope.singlePage, true);
   assert.match(report.scope.note.zh, /只看這一頁/);
-  assert.match(report.scope.note.en, /single page/i);
+  assert.match(report.scope.note.en, /this page only/i);
   const noAffiliate = detectTracking("<html><body><a href='/about'>about</a></body></html>");
   assert.equal(noAffiliate.affiliateLinks, 0);
   assert.ok(noAffiliate.evidence.some((e) => /本頁未偵測到分潤連結，其他頁可能有/.test(e)));
-  assert.match(noAffiliate.scopeNote.zh, /不代表全站沒有/);
+  assert.match(noAffiliate.scopeNote.zh, /≠ 全站沒有/);
 });
 
 test("tracking: Cloudflare Web Analytics beacon counts as measurement", () => {

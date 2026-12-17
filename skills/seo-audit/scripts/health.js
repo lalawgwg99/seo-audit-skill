@@ -44,8 +44,8 @@ export function enrichReport(report, html, { cssTexts = [], scriptTexts = [], re
       url: report.finalUrl || report.url || null,
       scriptsScanned: tracking.scriptsScanned ?? 0,
       note: {
-        en: "Scope: this single page only (its HTML plus the same-origin CSS/JS it loads). Tracking or affiliate links not detected here may still exist on other pages.",
-        zh: "審查範圍：只看這一頁（頁面 HTML 加它載入的同源 CSS／JS）。本頁沒偵測到的追蹤碼或分潤連結，其他頁可能有。",
+        en: "Scope: this page only (+ its same-origin CSS/JS). Other pages may differ.",
+        zh: "範圍：只看這一頁（＋同源 CSS／JS）。其他頁可能不同。",
       },
     },
     design: {

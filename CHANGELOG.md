@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.1 — 2026-12-17
+
+- Copy cut across home and result pages (docs/copy-cut-2026-12-17.md):
+  visible home text −46% (zh 663→360 chars, en 1,336→719),
+  result page −19%. Kicker and pie explainer removed, duplicate pie
+  legend merged into the dimension rows, "usually missed" / site-type
+  checks / all checks folded, every note shortened to one line.
+  Honesty labels stay in shortest form (design = code estimate,
+  sampled n/N pages, passive check, not a penetration test).
+
 ## 1.8.0 — 2026-12-17
 
 - Home redesign with Gemini 4 Neon as design collaborator

@@ -26,15 +26,15 @@ function seoEffortHours(id) {
 
 function seoVerify(id) {
   return {
-    en: `After fixing, re-run the audit and check that "${id}" turns pass.`,
-    zh: `改完重跑一次檢測，確認「${id}」這一項變成 pass。`,
+    en: `Re-run: "${id}" should pass.`,
+    zh: `重測，「${id}」變 pass。`,
   };
 }
 
 function designVerify(id) {
   return {
-    en: `After fixing, re-run the design check and confirm "${id}" turns pass on a real phone width.`,
-    zh: `改完重跑設計檢測，並在手機寬度下確認「${id}」變成 pass。`,
+    en: `Re-run at phone width: "${id}" should pass.`,
+    zh: `手機寬度重測，「${id}」變 pass。`,
   };
 }
 
@@ -66,29 +66,29 @@ const VERDICTS = {
   blocked: {
     title: { en: "Cannot judge yet — site is blocked", zh: "還判斷不了——網站被擋住了" },
     reason: {
-      en: "Our fetcher was blocked or got no score, so any verdict would be guessing. Check the site loads normally, then re-run.",
-      zh: "檢測被擋下或沒有分數，這時候下判斷只是瞎猜。先確認網站正常開啟，再重跑一次。",
+      en: "Fetch blocked or no score — no guessing. Check the site loads, re-run.",
+      zh: "被擋或沒分數，不瞎猜。確認網站能開，再重測。",
     },
   },
   "stop-bleeding": {
     title: { en: "Stop the bleeding first", zh: "先止血" },
     reason: {
-      en: "A fatal problem is capping this site or the score is very low. Fix the P0 items before spending on anything else.",
-      zh: "有致命問題壓著這個站，或分數太低。先修 P0，其他投入都先等一等。",
+      en: "Fatal cap or very low score. P0 first, spend later.",
+      zh: "致命問題或分數太低。先修 P0，其他先等。",
     },
   },
   "fix-first": {
     title: { en: "Fix these first, then invest", zh: "先修好這些，再投入" },
     reason: {
-      en: "The site has real problems worth fixing (P0 items or a score under 80). Clear them, then re-check before bigger investment.",
-      zh: "這個站有值得修的真問題（有 P0 或分數低於 80）。先清掉，再重新檢測評估要不要加大投入。",
+      en: "Real problems (P0 or score < 80). Clear them, re-check, then invest.",
+      zh: "有真問題（P0 或低於 80 分）。清掉、重測，再投入。",
     },
   },
   "keep-investing": {
     title: { en: "Worth continuing to invest", zh: "值得繼續投" },
     reason: {
-      en: "No fatal problems and a healthy score. Keep improving content and features; work through P1/P2 as polish.",
-      zh: "沒有致命問題、分數也健康。繼續做內容與功能，P1／P2 當作打磨慢慢清。",
+      en: "No fatal problems, healthy score. Keep building; P1/P2 as polish.",
+      zh: "沒致命問題、分數健康。繼續做，P1／P2 慢慢清。",
     },
   },
 };

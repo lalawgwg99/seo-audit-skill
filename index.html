@@ -39,9 +39,8 @@
   </div>
   <section class="hero">
     <div class="hero-copy">
-      <p class="kicker" data-i18n="kicker">FREE WEBSITE HEALTH CHECK</p>
       <h1 data-i18n="h1">Paste a URL. See what to fix first.</h1>
-      <p class="lede" data-i18n="lede">Free, no sign-up. You get SEO, design and security scores, what to fix first, and evidence for each item.</p>
+      <p class="lede" data-i18n="lede">Free, no sign-up. SEO, design and security scores, what to fix first, evidence for each.</p>
     </div>
     <div class="hero-tool">
       <div id="panel-site">
@@ -54,7 +53,7 @@
         <div class="input-row" id="pk-row" hidden>
           <input id="url-input-b" type="text" inputmode="url" placeholder="rival.com">
         </div>
-        <p class="hint" id="pk-hint" hidden data-i18n="pkHint">Enter two sites: side-by-side scores, who wins where, and the one fix that closes the gap.</p>
+        <p class="hint" id="pk-hint" hidden data-i18n="pkHint">Two sites, side by side: who wins where, what to fix to catch up.</p>
       </form>
       <div class="mode-switch" role="group" aria-label="Audit mode">
         <button id="mode-single" type="button" class="mode-btn is-active" aria-pressed="true" data-i18n="modeSingle">Single page</button>
@@ -63,20 +62,20 @@
       </div>
       </div>
       <div id="panel-repo" hidden>
-        <p class="lede" data-i18n="repoLede">Paste a GitHub repo: README, license, CI/tests and promotion signals, with a fix list.</p>
+        <p class="lede" data-i18n="repoLede">Paste a GitHub repo. README, license, CI/tests, fix list.</p>
         <form id="repo-form" autocomplete="off">
           <div class="input-row">
             <input id="repo-input" type="text" placeholder="owner/repo" required>
             <button id="repo-run-btn" type="submit" data-i18n="run">Run audit</button>
           </div>
         </form>
-        <p class="hint" data-i18n="repoHint">Basic check is free. Deep check (full file tree, secret filenames, README links) unlocks by sharing, same as the website deep check.</p>
+        <p class="hint" data-i18n="repoHint">Deep check (file tree, secret filenames, README links) unlocks by sharing.</p>
       </div>
       <div id="panel-tools" hidden>
         <div class="tool-list">
           <div class="tool-item">
             <p class="tool-name" data-i18n="toolCopyName">AI-flavoured copy check</p>
-            <p class="tool-desc" data-i18n="toolCopyDesc">Paste your text. We mark empty buzzwords, slogans and over-long sentences, with a plain fix for each. It runs in your browser — text is never sent anywhere. It does not judge who wrote it.</p>
+            <p class="tool-desc" data-i18n="toolCopyDesc">Marks buzzwords, slogans, long sentences, with fixes. Runs in your browser; text never leaves it. Does not judge the author.</p>
             <form id="copy-form" autocomplete="off">
               <textarea id="copy-input" rows="6" required></textarea>
               <p><button type="submit" data-i18n="toolRun">Check</button></p>
@@ -85,7 +84,7 @@
           </div>
           <div class="tool-item">
             <p class="tool-name" data-i18n="toolShareName">Share preview</p>
-            <p class="tool-desc" data-i18n="toolShareDesc">Paste a URL, see its LINE / Facebook / X share card and what to fix.</p>
+            <p class="tool-desc" data-i18n="toolShareDesc">See the LINE / Facebook / X share card, and what to fix.</p>
             <form id="share-form" autocomplete="off"><div class="input-row">
               <input id="share-input" type="text" inputmode="url" placeholder="example.com/page" required>
               <button type="submit" data-i18n="toolRun">Check</button>
@@ -93,7 +92,7 @@
           </div>
           <div class="tool-item">
             <p class="tool-name" data-i18n="toolEmailName">Email health</p>
-            <p class="tool-desc" data-i18n="toolEmailDesc">Enter a domain, check SPF / DKIM / DMARC / MX so mail is not spoofed or spam-foldered.</p>
+            <p class="tool-desc" data-i18n="toolEmailDesc">Check SPF / DKIM / DMARC / MX — spoofing and spam-folder risks.</p>
             <form id="email-form" autocomplete="off"><div class="input-row">
               <input id="email-input" type="text" inputmode="url" placeholder="example.com" required>
               <button type="submit" data-i18n="toolRun">Check</button>
@@ -101,7 +100,7 @@
           </div>
           <div class="tool-item">
             <p class="tool-name" data-i18n="toolTrackName">Weekly tracking</p>
-            <p class="tool-desc" data-i18n="toolTrackDesc">Leave an email: we re-check your site weekly and mail score changes, new P0s and lost security headers. Confirm link first, one-click unsubscribe, max 5 URLs per email.</p>
+            <p class="tool-desc" data-i18n="toolTrackDesc">Weekly re-check; mail on score changes, new P0s, lost headers. Max 5 URLs per email.</p>
             <form id="track-form" autocomplete="off">
               <div class="input-row">
                 <input id="track-url" type="text" inputmode="url" placeholder="example.com" required>
@@ -111,7 +110,7 @@
                 <button type="submit" data-i18n="toolTrackBtn">Track weekly</button>
               </div>
             </form>
-            <p class="hint" id="track-note" data-i18n="toolTrackPrivacy">We store only your email, the tracked URL and last scores. Nothing is sent until you click the confirm link; unsubscribe deletes everything immediately.</p>
+            <p class="hint" id="track-note" data-i18n="toolTrackPrivacy">Stores email, URL, last scores only. Nothing sent before you confirm; unsubscribe deletes all.</p>
             <p class="fix-body" id="track-result"></p>
           </div>
         </div>
@@ -120,32 +119,32 @@
           <div class="tool-list dev-list">
           <div class="tool-item">
             <p class="tool-name" data-i18n="toolBadgeName">Health badge</p>
-            <p class="tool-desc" data-i18n="toolBadgeDesc">After a website check, get an embeddable score badge (dated, static — never pretends to be live).</p>
+            <p class="tool-desc" data-i18n="toolBadgeDesc">Embeddable score badge from your last check (dated, static).</p>
             <p><button id="badge-btn" type="button" data-i18n="toolBadgeBtn">Make badge from last check</button></p>
             <div id="badge-out"></div>
           </div>
           <div class="tool-item">
             <p class="tool-name" data-i18n="toolApiName">Public API</p>
-            <p class="tool-desc" data-i18n="toolApiDesc">Call the checks from your own code: parameters, responses, rate limits, examples.</p>
+            <p class="tool-desc" data-i18n="toolApiDesc">Parameters, responses, rate limits, examples.</p>
             <p><a href="api" data-i18n="toolApiLink">Read the API docs</a></p>
           </div>
           <div class="tool-item">
             <p class="tool-name" data-i18n="toolDevName">Webhook, MCP, GitHub Actions</p>
-            <p class="tool-desc" data-i18n="toolDevDesc">Send results to Slack or your own endpoint (webhook), let an AI call the checks (MCP server), or re-check weekly in CI and open an issue when the score drops (GitHub Actions template). All in the open-source repo.</p>
-            <p><a href="api" data-i18n="toolDevLink">See how, in the API docs</a> ·
+            <p class="tool-desc" data-i18n="toolDevDesc">Webhook, MCP server, weekly CI re-check with auto-issue. All in the repo.</p>
+            <p><a href="api" data-i18n="toolDevLink">See how</a> ·
             <a href="https://github.com/lalawgwg99/seo-audit-skill/tree/main/templates/github-actions" rel="noopener">Actions template</a> ·
             <a href="https://github.com/lalawgwg99/seo-audit-skill/blob/main/bin/mcp-server.mjs" rel="noopener">MCP server</a></p>
           </div>
           </div>
         </details>
       </div>
-      <p class="example-row"><button id="example-btn" type="button" data-i18n="exampleBtn">No site handy? See an example report (example.com)</button></p>
+      <p class="example-row"><button id="example-btn" type="button" data-i18n="exampleBtn">See an example report</button></p>
       <ol id="progress-steps" class="progress-steps" hidden>
         <li data-step="fetch"><span data-i18n="stepFetch">Fetching the page</span></li>
         <li data-step="check"><span data-i18n="stepCheck">Running the checks</span></li>
         <li data-step="plan"><span data-i18n="stepPlan">Sorting what to fix first</span></li>
       </ol>
-      <p class="hint" data-i18n="hint">Free, no sign-up, nothing stored. The design score is estimated from code, not by opening the page.</p>
+      <p class="hint" data-i18n="hint">URLs are not stored. Design score is a code estimate, not a render.</p>
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <div id="error-panel" class="error-panel" hidden role="alert">
         <p class="error-title" id="error-title"></p>
@@ -166,20 +165,20 @@
         <div class="sample-score"><span class="trio-label" data-i18n="scoreSecurity">Security</span><span class="sample-num sample-locked" data-i18n="sampleLocked">Share to unlock</span></div>
       </div>
       <ol class="sample-fixes">
-        <li><strong>P1</strong> <span data-i18n="sampleFix1">No structured data (JSON-LD) — search engines cannot tell what this page is.</span></li>
-        <li><strong>P1</strong> <span data-i18n="sampleFix2">No canonical link — the same page may be counted twice.</span></li>
+        <li><strong>P1</strong> <span data-i18n="sampleFix1">No structured data (JSON-LD).</span></li>
+        <li><strong>P1</strong> <span data-i18n="sampleFix2">No canonical link.</span></li>
       </ol>
-      <p class="sample-note" data-i18n="sampleNote">Real check of example.com. Security shows after sharing, same as your own result.</p>
-      <p class="sample-more"><button id="sample-btn" type="button" data-i18n="sampleBtn">See the full example report</button></p>
+      <p class="sample-note" data-i18n="sampleNote">Real check of example.com.</p>
+      <p class="sample-more"><button id="sample-btn" type="button" data-i18n="sampleBtn">Full example report</button></p>
     </aside>
   </section>
 
   <section class="get-three" id="flow" aria-label="What you get">
-    <h2 data-i18n="getTitle">What you get after the check</h2>
+    <h2 data-i18n="getTitle">What you get</h2>
     <ol class="get-list">
-      <li><span class="get-no">01</span><div><strong data-i18n="get1">Three scores</strong><span data-i18n="get1Sub">SEO, design and security, each out of 100. See at a glance which part drags you down.</span></div></li>
-      <li><span class="get-no">02</span><div><strong data-i18n="get2">A fix list, in order</strong><span data-i18n="get2Sub">P0 most urgent, P2 when free. Every item shows the evidence we found.</span></div></li>
-      <li><span class="get-no">03</span><div><strong data-i18n="get3">A fix spec for your AI</strong><span data-i18n="get3Sub">One click copies it. Paste it to your AI and it fixes item by item.</span></div></li>
+      <li><span class="get-no">01</span><div><strong data-i18n="get1">Three scores</strong><span data-i18n="get1Sub">SEO, design, security — each /100.</span></div></li>
+      <li><span class="get-no">02</span><div><strong data-i18n="get2">Fix list, in order</strong><span data-i18n="get2Sub">P0 first, P2 last. Evidence on every item.</span></div></li>
+      <li><span class="get-no">03</span><div><strong data-i18n="get3">A fix spec for your AI</strong><span data-i18n="get3Sub">Copy, paste to your AI, it fixes item by item.</span></div></li>
     </ol>
   </section>
 
@@ -192,8 +191,8 @@
     </div>
     <p id="summary-line" class="summary-line"></p>
     <div id="unlock-panel" class="unlock-panel" hidden>
-      <p class="unlock-title" data-i18n="unlockTitle">Share with a friend to unlock the deep check, free</p>
-      <p class="unlock-body" data-i18n="unlockBody">Share it with a friend who runs a site — tap share or copy the link to unlock. No sign-up, no verification, stays unlocked on this device.</p>
+      <p class="unlock-title" data-i18n="unlockTitle">Share to unlock the deep check</p>
+      <p class="unlock-body" data-i18n="unlockBody">Tap share or copy the link. No sign-up; stays unlocked on this device.</p>
       <button id="unlock-share-btn" type="button" data-i18n="unlockShare">Share and unlock</button>
       </div>
     <details id="diff-block" class="fold-block" hidden>
@@ -204,21 +203,21 @@
     <div id="p0-block">
       <h2 data-i18n="p0Title">P0 — fix these first</h2>
       <ol id="p0-list" class="priorities"></ol>
-      <p id="p0-none" class="all-pass" hidden data-i18n="p0None">No P0 issues. Start with the three items below.</p>
+      <p id="p0-none" class="all-pass" hidden data-i18n="p0None">No P0. Start below.</p>
     </div>
     <p class="primary-action"><button id="fixprompt-btn" type="button" data-i18n="fixPrompt">Copy fix spec pack</button></p>
     <p class="tier-copy-row" id="tier-copy-row"></p>
     <p class="secondary-actions">
       <button id="copy-btn" type="button" data-i18n="copy">Copy report</button>
       <button id="share-btn" type="button" data-i18n="shareLink">Copy result link</button>
-      <button id="download-md-btn" type="button" data-i18n="downloadMd">Download report (Markdown)</button>
-      <button id="download-json-btn" type="button" data-i18n="downloadJson">Download data (JSON)</button>
-      <button id="print-btn" type="button" data-i18n="printBtn">Print / save PDF for client</button>
+      <button id="download-md-btn" type="button" data-i18n="downloadMd">Report (Markdown)</button>
+      <button id="download-json-btn" type="button" data-i18n="downloadJson">Data (JSON)</button>
+      <button id="print-btn" type="button" data-i18n="printBtn">Print / PDF</button>
     </p>
     <details class="fold-block" id="matrix-block">
       <summary data-i18n="matrixTitle">Which fix pays off first (chart)</summary>
       <div id="matrix-chart"></div>
-      <p class="design-note" data-i18n="matrixNote">Each dot is one job (J01, J02…). Higher = bigger impact, further right = more hours (estimated). Top-left jobs pay off fastest.</p>
+      <p class="design-note" data-i18n="matrixNote">One dot = one job. Up = more impact, right = more hours (est.). Top-left first.</p>
     </details>
    <div class="result-grid">
     <div class="result-side">
@@ -237,7 +236,7 @@
     </div>
     <details class="fold-block" id="import-block">
       <summary data-i18n="importTitle">Deep render (390px / 1440px)</summary>
-      <p class="import-note" data-i18n="importNote">Run node bin/design-deep.mjs &lt;url&gt; with your local Chrome, then import metrics.json here to merge real rendered measurements and screenshots into this report.</p>
+      <p class="import-note" data-i18n="importNote">Run node bin/design-deep.mjs &lt;url&gt; locally, import metrics.json to merge real measurements.</p>
       <label class="import-label" for="import-file" data-i18n="importBtn">Import metrics.json</label>
       <input id="import-file" type="file" accept="application/json,.json" hidden>
       <p id="import-status" class="import-status" role="status"></p>
@@ -246,59 +245,63 @@
     <div class="result-main">
     <h2 data-i18n="top3Title">Fix these three first</h2>
     <ol id="top3" class="priorities"></ol>
-    <p id="all-pass" class="all-pass" hidden data-i18n="allPass">Nothing to fix in this check set. Keep publishing.</p>
+    <p id="all-pass" class="all-pass" hidden data-i18n="allPass">Nothing to fix here.</p>
 
-    <h2 data-i18n="planTitle">Everything to fix (P0 most urgent · P1 next · P2 when free)</h2>
+    <h2 data-i18n="planTitle">Everything to fix</h2>
     <div id="action-plan"></div>
 
     <h2 data-i18n="designTitle">Design signals</h2>
     <p id="design-note" class="design-note"></p>
-    <label class="style-toggle"><input type="checkbox" id="style-toggle" checked><span class="box" aria-hidden="true"></span> <span data-i18n="styleToggle">Style check (less-box / anti-template) — shown separately, never in the hard score</span></label>
+    <label class="style-toggle"><input type="checkbox" id="style-toggle" checked><span class="box" aria-hidden="true"></span> <span data-i18n="styleToggle">Style check (separate, never scored)</span></label>
     <div id="design-checks"></div>
 
     <h2 data-i18n="securityTitle">Security check (public info only)</h2>
-    <p class="design-note" data-i18n="securityShort">Passive check of public responses only — not a penetration test. Details under “Scope and limits” below.</p>
+    <p class="design-note" data-i18n="securityShort">Public responses only. Not a penetration test.</p>
     <div id="security-checks"></div>
 
     <h2 data-i18n="moneyTitle">Ways to earn</h2>
-    <p class="design-note" data-i18n="moneyDisclosure">This report contains no affiliate links of ours. Monetization paths below are judgement from page signals, shown with their reasoning; if tool recommendations with affiliate links ever appear, they are labelled as such and scores are never adjusted for commission.</p>
+    <p class="design-note" data-i18n="moneyDisclosure">No affiliate links of ours here. Ideas come from your page, with reasons. Scores never change for commission.</p>
     <div id="monetization"></div>
 
-    <h2 data-i18n="trafficTitle">Can the site handle visitors? (not traffic numbers)</h2>
-    <p class="design-note" data-i18n="trafficNote">Without your GA/Search Console permission nobody can see your real traffic, so we never guess it. This checks whether the site can receive and measure traffic.</p>
+    <h2 data-i18n="trafficTitle">Can it handle visitors?</h2>
+    <p class="design-note" data-i18n="trafficNote">No GA/Search Console access, so no traffic guesses. Only: can it receive and measure visitors?</p>
     <div id="traffic-readiness"></div>
 
     <div id="recommendations" hidden>
       <h2 data-i18n="recTitle">Tools that help with the gaps above</h2>
-      <p class="disclosure" data-i18n="disclosure">Affiliate disclosure: links below may earn us a commission at no extra cost to you. Scores are never adjusted for commission.</p>
+      <p class="disclosure" data-i18n="disclosure">Links below may earn us commission; you pay the same. Scores never change for it.</p>
       <div id="rec-list"></div>
     </div>
 
-    <h2 data-i18n="siteTypeChecksTitle">Checks for this kind of site</h2>
-    <div id="site-type-checks"></div>
+    <details class="fold-block">
+      <summary data-i18n="siteTypeChecksTitle">Checks for this kind of site</summary>
+      <div id="site-type-checks"></div>
+    </details>
 
-    <h2 data-i18n="allChecks">All checks</h2>
-    <div id="checks"></div>
+    <details class="fold-block">
+      <summary data-i18n="allChecks">All checks</summary>
+      <div id="checks"></div>
+    </details>
     </div>
    </div>
 
     <details class="scope-details" id="scope-details">
-      <summary data-i18n="scopeTitle">Scope and limits of this check</summary>
+      <summary data-i18n="scopeTitle">Scope and limits</summary>
       <p class="fetch-note" id="fetch-note"></p>
-      <p class="design-note" data-i18n="securityBoundary">Passive security hygiene check — it only reads public responses (headers, page HTML, and whether well-known sensitive paths exist). It is not a penetration test; finding nothing here does not mean the site has no vulnerabilities.</p>
-      <p class="design-note" data-i18n="perfNote">About the performance dimension: it looks at HTML fetch time, HTML size, mixed content and the viewport tag. It does not measure real-user experience metrics such as LCP or CLS — pair this check with PageSpeed Insights for those numbers.</p>
+      <p class="design-note" data-i18n="securityBoundary">Public responses only (headers, HTML, sensitive-path existence). Not a penetration test; clean here ≠ no holes.</p>
+      <p class="design-note" data-i18n="perfNote">Performance = fetch time, HTML size, mixed content, viewport. No LCP/CLS — use PageSpeed Insights for those.</p>
     </details>
 
     <div class="deep-cta" id="deep-cta" hidden>
-      <h2 data-i18n="deepCtaTitle">Want the whole site, not just this page?</h2>
-      <p data-i18n="deepCtaBody">Share the link with a friend who runs a site to unlock the deep check free: a 20-page whole-site sample plus the security check. No sign-up, no verification.</p>
-      <button id="deep-cta-btn" type="button" data-i18n="deepCtaBtn">Share and unlock the deep check</button>
+      <h2 data-i18n="deepCtaTitle">Check the whole site?</h2>
+      <p data-i18n="deepCtaBody">Share to unlock: 20-page sample + security check. No sign-up.</p>
+      <button id="deep-cta-btn" type="button" data-i18n="deepCtaBtn">Share and unlock</button>
     </div>
 
     <div class="cta">
       <h2 data-i18n="ctaTitle">Want every page checked?</h2>
-      <p data-i18n="ctaBody">The web sample covers 20 pages. The free local CLI crawls every page: node bin/seo-audit.mjs &lt;url&gt; --crawl. It is open source on GitHub.</p>
-      <a class="cta-link" id="cta-mail" href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener" data-i18n="ctaBtn">Get the free CLI on GitHub</a>
+      <p data-i18n="ctaBody">Web sample: 20 pages. Local CLI crawls all: node bin/seo-audit.mjs &lt;url&gt; --crawl.</p>
+      <a class="cta-link" id="cta-mail" href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener" data-i18n="ctaBtn">Free CLI on GitHub</a>
     </div>
   </section>
 
@@ -314,28 +317,28 @@
     <div id="crawl-p0-block">
       <h2 data-i18n="p0Title">P0 — fix these first</h2>
       <ol id="crawl-p0-list" class="priorities"></ol>
-      <p id="crawl-p0-none" class="all-pass" hidden data-i18n="p0None">No P0 issues. Start with the three items below.</p>
+      <p id="crawl-p0-none" class="all-pass" hidden data-i18n="p0None">No P0. Start below.</p>
     </div>
     <p class="primary-action"><button id="crawl-fixprompt-btn" type="button" data-i18n="fixPrompt">Copy fix spec pack</button></p>
     <p class="tier-copy-row" id="crawl-tier-copy-row"></p>
     <p class="secondary-actions">
       <button id="crawl-share-btn" type="button" data-i18n="shareLink">Copy result link</button>
-      <button id="crawl-download-json-btn" type="button" data-i18n="downloadJson">Download data (JSON)</button>
-      <button id="crawl-print-btn" type="button" data-i18n="printBtn">Print / save PDF for client</button>
+      <button id="crawl-download-json-btn" type="button" data-i18n="downloadJson">Data (JSON)</button>
+      <button id="crawl-print-btn" type="button" data-i18n="printBtn">Print / PDF</button>
     </p>
     <details class="fold-block" id="crawl-matrix-block">
       <summary data-i18n="matrixTitle">Which fix pays off first (chart)</summary>
       <div id="crawl-matrix-chart"></div>
-      <p class="design-note" data-i18n="matrixNote">Each dot is one job (J01, J02…). Higher = bigger impact, further right = more hours (estimated). Top-left jobs pay off fastest.</p>
+      <p class="design-note" data-i18n="matrixNote">One dot = one job. Up = more impact, right = more hours (est.). Top-left first.</p>
     </details>
     <details class="scope-details">
-      <summary data-i18n="scopeTitle">Scope and limits of this check</summary>
+      <summary data-i18n="scopeTitle">Scope and limits</summary>
       <p class="fetch-note" id="crawl-note"></p>
     </details>
     <h2 data-i18n="crawlWorstTitle">Lowest-scoring pages in the sample</h2>
-    <p id="crawl-worst-note" class="design-note" hidden data-i18n="worstNote">Every sampled page scored high — these are simply the relatively lowest ones, not problem pages.</p>
+    <p id="crawl-worst-note" class="design-note" hidden data-i18n="worstNote">All sampled pages scored high; these are just the lowest.</p>
     <div id="crawl-worst"></div>
-    <h2 data-i18n="templateTitle">Template groups — fix once, repair many pages</h2>
+    <h2 data-i18n="templateTitle">Template groups</h2>
     <div id="crawl-templates"></div>
     <h2 data-i18n="siteAnalysisTitle">Whole-site findings</h2>
     <div id="crawl-site-analysis"></div>
@@ -377,20 +380,19 @@
       </ul>
       </div>
     </div>
-    <p data-i18n="howBody">How it adds up: each check earns full points for a pass, half for a warning, zero for a fail. Each of the five parts is converted to a percentage, then weighted by the shares above. Fatal problems cap the total. Noindex or an HTTP 4xx/5xx error caps at 30, blocking Googlebot at 35, no HTTPS at 50, a near-empty shell page at 60. Anything we cannot measure is left out — it neither earns nor loses points, and is labelled as such. 26 scored checks (+2 info-only); the same engine runs in the open-source CLI and agent skill on GitHub.</p>
-    <p data-i18n="perfNote">About the performance dimension: it looks at HTML fetch time, HTML size, mixed content and the viewport tag. It does not measure real-user experience metrics such as LCP or CLS — pair this check with PageSpeed Insights for those numbers.</p>
+    <p data-i18n="howBody">Pass = full points, warning = half, fail = zero. Five parts, weighted as above. Fatal caps: noindex or HTTP 4xx/5xx → 30, Googlebot blocked → 35, no HTTPS → 50, empty shell page → 60. Unmeasurable items are excluded and labelled. 26 scored checks (+2 info-only).</p>
+    <p data-i18n="perfNote">Performance = fetch time, HTML size, mixed content, viewport. No LCP/CLS — use PageSpeed Insights for those.</p>
   </details>
-  <section class="how">
-    <h2 data-i18n="missTitle">What site owners usually miss</h2>
-    <p data-i18n="missBody">Common misses: a title written for the owner, no search summary (meta description) so Google invents one, share links with no preview image, a sitemap never given to Google, images with no alt text. None need a rebuild; most take minutes. Fix the top three, then check again.</p>
-    <p><a href="api" data-i18n="devDocs">Developer docs (API, CLI, agent skill)</a></p>
-  </section>
+  <details class="fold-block how-fold">
+    <summary data-i18n="missTitle">Usually missed</summary>
+    <p data-i18n="missBody">Title written for the owner, no search summary (meta description), share links with no image, sitemap never given to Google, images with no alt text. Most take minutes to fix.</p>
+  </details>
   </div>
 </main>
 
 <footer>
   <span>SITE·HEALTH</span>
-  <span data-i18n="footer">Open source (MIT). Scores are a diagnostic, not a ranking guarantee.</span>
+  <span data-i18n="footer">Open source (MIT). Diagnostic only, no ranking guarantee.</span>
   <a href="api" data-i18n="devDocs">Developer docs</a>
   <a href="privacy">Privacy · 隱私</a>
   <a href="https://github.com/lalawgwg99/seo-audit-skill/issues" rel="noopener" data-i18n="feedback">Feedback · 意見回饋</a>

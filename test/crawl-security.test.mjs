@@ -202,7 +202,7 @@ test("unlock: share-to-unlock deep check, honest intent, no price words in UI", 
   assert.match(app, /site-health:deep-unlock/);
   assert.match(app, /navigator\.share/);
   assert.match(app, /#deep-unlock/);
-  assert.match(app, /unlockTitle: "分享給朋友，免費解鎖深度檢測"/);
+  assert.match(app, /unlockTitle: "分享解鎖深度檢測"/);
   assert.match(html, /unlock-panel/);
   for (const src of [app, html]) {
     assert.doesNotMatch(src, /NT\$|付費|收費|報價|price/i);
@@ -231,7 +231,7 @@ test("UI redesign: plain headline, trio scores, P0 first, folded scope, deep CTA
   assert.match(css, /body\.has-result #run-btn\{background:transparent/);
   assert.match(app, /document\.body\.classList\.add\("has-result"\)/);
   // Unlock guidance also lives at the bottom of the single-page result.
-  assert.match(app, /想一次看全站，不只這一頁/);
+  assert.match(app, /deepCtaTitle: "看全站？"/);
   assert.match(app, /\$\("deep-cta"\)\.hidden = isUnlocked\(\)/);
   // "Worst pages" relabelled to avoid the perfect-score paradox.
   assert.match(app, /crawlWorstTitle: "抽樣中相對最低的頁面"/);
