@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.11.1 — 2026-12-17
+
+- Performance: the audit engine (~220KB of modules) now loads lazily
+  on first intent (input focus / audit submit) instead of blocking
+  first paint; the copy-check tool loads on use. Static assets and
+  engine modules carry `max-age=600, stale-while-revalidate=86400`
+  cache headers so repeat visits skip revalidation. Subscribe form
+  fetch gained a 15s timeout. Scoring unchanged.
+
 ## 1.11.0 — 2026-12-17
 
 - Growth checklist on the result page, in the copyable fix spec pack

@@ -1,9 +1,30 @@
-import { analyze, gradeLabel } from "../src/audit-core.js";
-import { enrichReport, mergeRenderedMetrics } from "../src/health.js";
 import { RECOMMENDATIONS, CONTACT_EMAIL } from "./config.js";
-import { consequenceFor } from "../src/consequences.js";
-import { analyzeCopy } from "../src/copy-check.js";
-import { AUTOFIX_CATALOG, MANUAL_ONLY } from "../src/autofix.js";
+
+// The audit engine (~220KB of modules) is only needed after the user
+// runs an audit (rendering consequences, proxy fallback, autofix list),
+// so it loads lazily on first intent instead of blocking first paint.
+let engine = null;
+let enginePromise = null;
+function loadEngine() {
+  enginePromise ??= Promise.all([
+    import("../src/audit-core.js"),
+    import("../src/health.js"),
+    import("../src/consequences.js"),
+    import("../src/autofix.js"),
+  ]).then(([core, health, consequences, autofix]) => {
+    engine = {
+      analyze: core.analyze,
+      gradeLabel: core.gradeLabel,
+      enrichReport: health.enrichReport,
+      mergeRenderedMetrics: health.mergeRenderedMetrics,
+      consequenceFor: consequences.consequenceFor,
+      AUTOFIX_CATALOG: autofix.AUTOFIX_CATALOG,
+      MANUAL_ONLY: autofix.MANUAL_ONLY,
+    };
+    return engine;
+  });
+  return enginePromise;
+}
 
 const I18N = {
   en: {
@@ -354,7 +375,7 @@ function applyLang() {
     if (I18N[lang][key]) el.textContent = I18N[lang][key];
   });
   $("lang-toggle").textContent = lang === "zh" ? "EN" : "繁中";
-  renderAutofix();
+  if (lastReport) renderAutofix();
   if (lastCrawl) renderCrawl(lastCrawl);
   else if (lastReport) render(lastReport);
 }
@@ -431,6 +452,7 @@ $("import-file").addEventListener("change", async (e) => {
     if (metrics.kind !== "design-deep-metrics" || !Array.isArray(metrics.viewports)) {
       throw new Error("bad metrics file");
     }
+    const { mergeRenderedMetrics } = await loadEngine();
     render(mergeRenderedMetrics(lastReport, metrics));
     $("import-status").textContent = I18N[lang].importOk;
   } catch {
@@ -503,6 +525,7 @@ async function auditViaProxy(url) {
       llmsTxt = { found: true, linkCount: (l.html.match(/https?:\/\//g) || []).length };
     }
   } catch { /* absent */ }
+  const { analyze, enrichReport } = await loadEngine();
   const base = analyze(page.html, {
     url, finalUrl: page.finalUrl, status: page.status ?? undefined,
     robotsTxt, sitemap, llmsTxt, viaProxy: true,
@@ -522,7 +545,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 
 // Impact x effort matrix: program-drawn SVG scatter, job ids labelled,
 // quadrant names in plain language. Effort is an estimate (labelled).
-const consequenceOf = (c) => c.consequence || consequenceFor(c.id);
+const consequenceOf = (c) => c.consequence || engine?.consequenceFor(c.id) || null;
 
 // One self-contained segment per job: paste to any AI and it can fix
 // just this item. Tier segments bundle one priority level.
@@ -702,7 +725,8 @@ function animateCounts(root) {
     animateCount(el, Number(el.dataset.count)));
 }
 
-function render(report) {
+async function render(report) {
+  await loadEngine();
   lastReport = report;
   lastCrawl = null;
   document.body.classList.add("has-result");
@@ -726,13 +750,14 @@ function render(report) {
     .filter((c) => c.status === "fail" || c.status === "warn")
     .map((c) => ({ id: c.id, title: c.title }));
   renderDiff(report);
+  renderAutofix();
   $("print-meta").textContent = I18N[lang].printMeta(
     report.finalUrl, new Date().toLocaleDateString(lang === "zh" ? "zh-TW" : "en"));
   $("deep-cta").hidden = isUnlocked();
   $("unlock-panel").hidden = isUnlocked();
   $("grade").textContent = report.blockedByWaf
     ? (lang === "zh" ? "無法檢測：被網站防護擋下了" : "Cannot audit: blocked by the site's protection")
-    : `${report.grade} · ${gradeLabel(report.score, lang)} · ${report.stack}`;
+    : `${report.grade} · ${engine.gradeLabel(report.score, lang)} · ${report.stack}`;
   const notes = [report.viaProxy ? I18N[lang].proxyNote : I18N[lang].apiNote];
   if (report.blockedByWaf) notes.push(lang === "zh"
     ? "這不是你的網站有問題，是對方網站的防護（WAF）擋下了我們的抓取，所以這次無法檢測、也不給分。請改用本機 CLI：node bin/seo-audit.mjs <url>"
@@ -1217,9 +1242,10 @@ $("download-json-btn").addEventListener("click", () => {
   if (lastReport) download("site-health-report.json", JSON.stringify(lastReport, null, 2), "application/json");
 });
 
-function renderAutofix() {
+async function renderAutofix() {
   const can = $("autofix-can"), cant = $("autofix-cant");
   if (!can || !cant) return;
+  const { AUTOFIX_CATALOG, MANUAL_ONLY } = await loadEngine();
   can.innerHTML = AUTOFIX_CATALOG.map((c) => `<li>${esc(c[lang])}</li>`).join("");
   cant.innerHTML = MANUAL_ONLY.map((c) => `<li>${esc(c[lang])}</li>`).join("");
 }
@@ -1232,7 +1258,8 @@ $("autofix-cmd-btn")?.addEventListener("click", async () => {
   $("autofix-cmd-btn").textContent = I18N[lang].copied;
   setTimeout(() => { $("autofix-cmd-btn").textContent = I18N[lang].autofixCmd; }, 2000);
 });
-$("autofix-pack-btn")?.addEventListener("click", () => {
+$("autofix-pack-btn")?.addEventListener("click", async () => {
+  const { AUTOFIX_CATALOG, MANUAL_ONLY } = await loadEngine();
   const site = lastReport?.finalUrl || "";
   const open = (lastReport?.checks || []).filter((c) => c.status === "fail" || c.status === "warn");
   const lines = [
@@ -1248,13 +1275,14 @@ $("autofix-pack-btn")?.addEventListener("click", () => {
   ];
   download("autofix-pack.md", lines.join("\n"), "text/markdown");
 });
-renderAutofix();
 
+$("url-input").addEventListener("focus", () => loadEngine(), { once: true });
 $("audit-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   let url = $("url-input").value.trim();
   if (!url) return;
   if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+  loadEngine(); // warm the lazy engine while the API runs
   const btn = $("run-btn");
   btn.disabled = true;
   btn.textContent = I18N[lang].running;
@@ -1470,8 +1498,9 @@ $("repo-form").addEventListener("submit", async (e) => {
   }
 });
 
-$("copy-form").addEventListener("submit", (e) => {
+$("copy-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const { analyzeCopy } = await import("../src/copy-check.js");
   const r = analyzeCopy($("copy-input").value);
   const out = $("copy-out");
   if (!r.count) { out.innerHTML = `<p class="fix-body">${esc(I18N[lang].copyClean)}</p>`; return; }
@@ -1530,6 +1559,7 @@ $("track-form").addEventListener("submit", async (e) => {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email: $("track-email").value.trim(),
             url: $("track-url").value.trim() }),
+          signal: AbortSignal.timeout(15000),
         });
         const data = await resp.json().catch(() => null);
         out.textContent = (lang === "zh" ? data?.messageZh || data?.errorZh
