@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.8.0 — 2026-12-17
+
+- Home redesign with Gemini 4 Neon as design collaborator
+  (docs/gemini-ui-review-2026-12-17.md): warm paper background
+  (#F6F5F0) with charcoal ink replaces the dark terminal look;
+  status colours are used only for scores and severity.
+- The first screen now shows a sample diagnosis card (real
+  example.com check: SEO 55, design 70, security behind the same
+  share unlock as a real result, two P1 items) so visitors see
+  what they get before pasting a URL.
+- Categories moved to a plain-text top nav; audit mode is a text
+  switch under the input; "What you get after the check" three
+  rows replace the four-step flow diagram; the weight pie and
+  scoring formula fold into "How the score works"; the footer
+  drops the Monetization plan link (developer docs entry instead).
+- No exaggerated time claim: headline is "Paste a URL. See what
+  to fix first." Guarded by tests (no monetization link, sample
+  card present, categories in top nav).
+
 ## 1.7.0 — 2026-12-17
 
 - Motion in five places, all transform/opacity based, no library:

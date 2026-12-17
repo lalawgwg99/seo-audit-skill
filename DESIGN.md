@@ -43,7 +43,7 @@
 21. No triple margin stacking; verified in 390px screenshot.
 22. 390px screenshots: evidence/web-390.png, evidence/web-390-result.png.
 23. Kept-box rationale: rule 20 above.
-24. Deviations: none known; dark-only theme is a D5 choice, recorded here.
+24. Deviations: none known; warm-paper theme (2026-12-17 Gemini collaboration) supersedes the dark D5 theme, recorded here.
 
 ## Health report extension (2026-12-16)
 

@@ -25,6 +25,11 @@
     <a href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener">GitHub</a>
     <button id="lang-toggle" type="button" aria-label="Switch language">繁中</button>
   </span>
+  <nav class="cat-nav" aria-label="Categories">
+    <button id="cat-site" type="button" class="cat-btn is-active" aria-pressed="true" data-i18n="catSite">Website check</button>
+    <button id="cat-repo" type="button" class="cat-btn" aria-pressed="false" data-i18n="catRepo">Repo check</button>
+    <button id="cat-tools" type="button" class="cat-btn" aria-pressed="false" data-i18n="catTools">Small tools</button>
+  </nav>
 </header>
 
 <main>
@@ -35,15 +40,10 @@
   <section class="hero">
     <div class="hero-copy">
       <p class="kicker" data-i18n="kicker">FREE WEBSITE HEALTH CHECK</p>
-      <h1 data-i18n="h1">Paste a URL. Find the SEO, design and security issues to fix first.</h1>
-      <p class="lede" data-i18n="lede">Check one page free. See what is wrong and what to fix first (P0 most urgent, P2 least), with evidence, plus a one-click fix you can paste to your AI.</p>
+      <h1 data-i18n="h1">Paste a URL. See what to fix first.</h1>
+      <p class="lede" data-i18n="lede">Free, no sign-up. You get SEO, design and security scores, what to fix first, and evidence for each item.</p>
     </div>
     <div class="hero-tool">
-      <nav class="cat-nav" aria-label="Categories">
-        <button id="cat-site" type="button" class="cat-btn is-active" aria-pressed="true" data-i18n="catSite">Website check</button>
-        <button id="cat-repo" type="button" class="cat-btn" aria-pressed="false" data-i18n="catRepo">Repo check</button>
-        <button id="cat-tools" type="button" class="cat-btn" aria-pressed="false" data-i18n="catTools">Small tools</button>
-      </nav>
       <div id="panel-site">
       <form id="audit-form" autocomplete="off">
         <label class="sr" for="url-input" data-i18n="urlLabel">Website URL</label>
@@ -158,30 +158,28 @@
           <p id="error-tech" class="error-tech"></p></details>
       </div>
     </div>
+    <aside class="sample-card" id="sample-card" aria-label="Example result">
+      <p class="sample-head"><span data-i18n="sampleTitle">Example result</span> <span class="sample-url">example.com</span></p>
+      <div class="sample-scores">
+        <div class="sample-score"><span class="trio-label">SEO</span><span class="sample-num num-warn">55</span></div>
+        <div class="sample-score"><span class="trio-label" data-i18n="scoreDesign">Design</span><span class="sample-num num-ok">70</span></div>
+        <div class="sample-score"><span class="trio-label" data-i18n="scoreSecurity">Security</span><span class="sample-num sample-locked" data-i18n="sampleLocked">Share to unlock</span></div>
+      </div>
+      <ol class="sample-fixes">
+        <li><strong>P1</strong> <span data-i18n="sampleFix1">No structured data (JSON-LD) — search engines cannot tell what this page is.</span></li>
+        <li><strong>P1</strong> <span data-i18n="sampleFix2">No canonical link — the same page may be counted twice.</span></li>
+      </ol>
+      <p class="sample-note" data-i18n="sampleNote">Real check of example.com. Security shows after sharing, same as your own result.</p>
+      <p class="sample-more"><button id="sample-btn" type="button" data-i18n="sampleBtn">See the full example report</button></p>
+    </aside>
   </section>
 
-  <section class="flow" id="flow" aria-label="How it works">
-    <ol class="flow-steps">
-      <li>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 18.5"/></svg>
-        <strong data-i18n="flow1">Paste a URL</strong>
-        <span data-i18n="flow1Sub">Any public page</span>
-      </li>
-      <li>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="m8.5 11 2 2 3.5-4"/></svg>
-        <strong data-i18n="flow2">We check it</strong>
-        <span data-i18n="flow2Sub">SEO, design, site type</span>
-      </li>
-      <li>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
-        <strong data-i18n="flow3">Fix these three first</strong>
-        <span data-i18n="flow3Sub">P0/P1/P2, with evidence</span>
-      </li>
-      <li>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <strong data-i18n="flow4">Copy the fix spec</strong>
-        <span data-i18n="flow4Sub">Paste it to your AI to fix</span>
-      </li>
+  <section class="get-three" id="flow" aria-label="What you get">
+    <h2 data-i18n="getTitle">What you get after the check</h2>
+    <ol class="get-list">
+      <li><span class="get-no">01</span><div><strong data-i18n="get1">Three scores</strong><span data-i18n="get1Sub">SEO, design and security, each out of 100. See at a glance which part drags you down.</span></div></li>
+      <li><span class="get-no">02</span><div><strong data-i18n="get2">A fix list, in order</strong><span data-i18n="get2Sub">P0 most urgent, P2 when free. Every item shows the evidence we found.</span></div></li>
+      <li><span class="get-no">03</span><div><strong data-i18n="get3">A fix spec for your AI</strong><span data-i18n="get3Sub">One click copies it. Paste it to your AI and it fixes item by item.</span></div></li>
     </ol>
   </section>
 
@@ -352,8 +350,8 @@
   <section id="extra-result" hidden></section>
 
   <div class="how-grid">
-  <section class="how">
-    <h2 data-i18n="howTitle">How the score works</h2>
+  <details class="fold-block how-fold" id="scoring-fold">
+    <summary data-i18n="howTitle">How the score works</summary>
     <div id="weight-chart" class="weight-chart">
       <div class="weight-pie-wrap">
       <svg class="weight-pie" viewBox="0 0 140 140" role="img" aria-label="Pie chart of dimension weights: crawlable 30%, structure 25%, performance 20%, trust 15%, AI search 10%">
@@ -381,11 +379,11 @@
     </div>
     <p data-i18n="howBody">How it adds up: each check earns full points for a pass, half for a warning, zero for a fail. Each of the five parts is converted to a percentage, then weighted by the shares above. Fatal problems cap the total. Noindex or an HTTP 4xx/5xx error caps at 30, blocking Googlebot at 35, no HTTPS at 50, a near-empty shell page at 60. Anything we cannot measure is left out — it neither earns nor loses points, and is labelled as such. 26 scored checks (+2 info-only); the same engine runs in the open-source CLI and agent skill on GitHub.</p>
     <p data-i18n="perfNote">About the performance dimension: it looks at HTML fetch time, HTML size, mixed content and the viewport tag. It does not measure real-user experience metrics such as LCP or CLS — pair this check with PageSpeed Insights for those numbers.</p>
-  </section>
+  </details>
   <section class="how">
     <h2 data-i18n="missTitle">What site owners usually miss</h2>
     <p data-i18n="missBody">Common misses: a title written for the owner, no search summary (meta description) so Google invents one, share links with no preview image, a sitemap never given to Google, images with no alt text. None need a rebuild; most take minutes. Fix the top three, then check again.</p>
-    <p><a href="docs/architecture.md">Scoring formula</a> · <a href="docs/monetization.md">Monetization plan</a> · <a href="skills/seo-audit/SKILL.md">Agent skill</a> · <a href="README.md">README</a> · <a href="evidence/audit-example.md">Sample report</a></p>
+    <p><a href="api" data-i18n="devDocs">Developer docs (API, CLI, agent skill)</a></p>
   </section>
   </div>
 </main>

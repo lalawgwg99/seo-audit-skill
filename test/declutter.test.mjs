@@ -13,7 +13,7 @@ const at = (needle) => {
 
 test("declutter: input first, mode switch below the form", () => {
   assert.ok(at('id="url-input"') < at('class="mode-switch"'));
-  assert.match(css, /:has\(\.cat-nav\) \.lede\{display:none\}/);
+  assert.match(css, /\.lede\{display:block\}/);
   assert.match(css, /\.cat-nav\{flex-wrap:nowrap/);
 });
 
@@ -44,7 +44,8 @@ test("declutter: unlock panel after the score, not mid-flow", () => {
   assert.ok(at('id="unlock-panel"') < at('id="p0-block"'));
   assert.match(app, /\$\("unlock-panel"\)\.hidden = isUnlocked\(\);/);
   assert.match(app, /unlockAfterBasic/);
-  // home keeps one visual: the flow diagram, no example-report image
-  assert.match(html, /flow-steps/);
+  // home visual is the sample diagnosis card, no example-report image
+  assert.match(html, /sample-card/);
+  assert.ok(!html.includes("flow-steps"));
   assert.ok(!html.includes("share-report-example"));
 });

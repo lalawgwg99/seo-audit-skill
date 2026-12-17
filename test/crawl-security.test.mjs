@@ -214,8 +214,8 @@ test("UI redesign: plain headline, trio scores, P0 first, folded scope, deep CTA
   const html = read("index.html");
   const css = read("assets/style.css");
   // Result-oriented headline, bilingual; CTA wording.
-  assert.match(app, /貼上網址，找出該先修的 SEO、設計與安全問題/);
-  assert.match(app, /Paste a URL\. Find the SEO, design and security issues to fix first\./);
+  assert.match(app, /貼上網址，看出網站哪裡該先修/);
+  assert.match(app, /Paste a URL\. See what to fix first\./);
   assert.match(app, /run: "立即健檢"/);
   // Three scores + summary + P0 + primary fix-spec action in result head.
   for (const id of ["trio-seo", "trio-design", "trio-security", "summary-line",

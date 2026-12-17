@@ -6,10 +6,10 @@ import { analyzeCopy } from "../src/copy-check.js";
 
 const I18N = {
   en: {
-    kicker: "FREE WEBSITE HEALTH CHECK", h1: "Paste a URL. Find the SEO, design and security issues to fix first.",
-    lede: "Check one page free. See what is wrong and what to fix first (P0 most urgent, P2 least), with evidence, plus a one-click fix you can paste to your AI.",
+    kicker: "FREE WEBSITE HEALTH CHECK", h1: "Paste a URL. See what to fix first.",
+    lede: "Free, no sign-up. You get SEO, design and security scores, what to fix first, and evidence for each item. The design score is estimated from code, not by opening the page.",
     urlLabel: "Website URL", run: "Run audit", running: "Auditing…",
-    hint: "Free, no sign-up, nothing stored. The design score is estimated from code, not by opening the page.",
+    hint: "Nothing you paste is stored.",
     copy: "Copy report", copied: "Copied ✓", fixPrompt: "Copy fix spec pack", dims: "Dimension scores", fixFirst: "Fix first",
     allPass: "Nothing to fix in this check set. Keep publishing.",
     recTitle: "Tools that help with the gaps above",
@@ -21,6 +21,16 @@ const I18N = {
     footer: "Open source (MIT). Scores are a diagnostic, not a ranking guarantee.",
     missTitle: "What site owners usually miss",
     missBody: "Common misses: a title written for the owner, no search summary (meta description) so Google invents one, share links with no preview image, a sitemap never given to Google, images with no alt text. None need a rebuild; most take minutes. Fix the top three, then check again.",
+    sampleTitle: "Example result", sampleLocked: "Share to unlock",
+    sampleFix1: "No structured data (JSON-LD) — search engines cannot tell what this page is.",
+    sampleFix2: "No canonical link — the same page may be counted twice.",
+    sampleNote: "Real check of example.com. Security shows after sharing, same as your own result.",
+    sampleBtn: "See the full example report",
+    getTitle: "What you get after the check",
+    get1: "Three scores", get1Sub: "SEO, design and security, each out of 100. See at a glance which part drags you down.",
+    get2: "A fix list, in order", get2Sub: "P0 most urgent, P2 when free. Every item shows the evidence we found.",
+    get3: "A fix spec for your AI", get3Sub: "One click copies it. Paste it to your AI and it fixes item by item.",
+    devDocs: "Developer docs (API, CLI, agent skill)",
     flow1: "Paste a URL", flow1Sub: "Any public page",
     flow2: "We check it", flow2Sub: "SEO, design, site type",
     flow3: "Fix these three first", flow3Sub: "P0/P1/P2, with evidence",
@@ -158,10 +168,10 @@ const I18N = {
     errRepoInvalidNext: ["Example: facebook/react", "Or paste the full github.com address"],
   },
   zh: {
-    kicker: "免費網站全站健檢", h1: "貼上網址，找出該先修的 SEO、設計與安全問題",
-    lede: "貼一頁網址就檢測。告訴你哪裡有問題、先修哪件（P0 最急、P2 最不急），每件附證據。還能一鍵複製修法，貼給你的 AI 照著改。",
+    kicker: "免費網站健檢", h1: "貼上網址，看出網站哪裡該先修",
+    lede: "免費、不用註冊。給你 SEO、設計、安全三科分數、先修哪幾件，每件附證據。設計分是看程式碼估的，不是真的打開頁面量。",
     urlLabel: "網站網址", run: "立即健檢", running: "檢測中…",
-    hint: "免費、不用註冊、不存你的資料。設計分是看程式碼估的，不是真的打開頁面量。",
+    hint: "你貼的網址不會被存下來。",
     copy: "複製報告", copied: "已複製 ✓", fixPrompt: "複製改碼規格包", dims: "各維度分數", fixFirst: "優先修復",
     allPass: "這組檢查沒有要修的，繼續發內容吧。",
     recTitle: "能補上上面缺口的工具",
@@ -173,6 +183,16 @@ const I18N = {
     footer: "開源（MIT）。分數是診斷，不是排名保證。",
     missTitle: "網站主最常漏掉的東西",
     missBody: "常見的漏：標題寫給自己看、搜尋摘要（meta description）沒寫讓 Google 亂湊、分享連結沒預覽圖、網站地圖（sitemap）沒交給 Google、圖片沒寫說明文字（alt）。都不用重做網站，多半幾分鐘修好。先修前三件，再測一次。",
+    sampleTitle: "範例結果", sampleLocked: "分享後看",
+    sampleFix1: "沒有結構化資料（JSON-LD），搜尋引擎看不懂這頁是什麼。",
+    sampleFix2: "沒有標準網址（canonical），同一頁可能被算兩次。",
+    sampleNote: "這是 example.com 的真實檢測。安全分分享後才看，和你自己的結果同一套。",
+    sampleBtn: "看完整範例報告",
+    getTitle: "測完你會拿到這三樣",
+    get1: "三科分數", get1Sub: "SEO、設計、安全各 100 分，哪一科拖後腿一眼看到。",
+    get2: "照順序排的施工單", get2Sub: "P0 最急、P2 有空再修。每件都附我們查到的證據。",
+    get3: "給 AI 的改碼規格", get3Sub: "一鍵複製，貼給你的 AI，它照著一件件修。",
+    devDocs: "開發者文件（API、CLI、agent skill）",
     flow1: "貼上網址", flow1Sub: "任何公開頁面",
     flow2: "我們檢查", flow2Sub: "SEO、設計、站型",
     flow3: "先改這三件", flow3Sub: "P0/P1/P2，附證據",
@@ -1125,6 +1145,7 @@ window.addEventListener("afterprint", () =>
   document.querySelectorAll("details.fold-block").forEach((d) => { d.open = d.dataset.wasOpen === "1"; }));
 $("print-btn").addEventListener("click", () => window.print());
 $("crawl-print-btn").addEventListener("click", () => window.print());
+$("sample-btn")?.addEventListener("click", () => $("example-btn").click());
 $("example-btn").addEventListener("click", () => {
   $("url-input").value = "example.com";
   $("audit-form").requestSubmit();
