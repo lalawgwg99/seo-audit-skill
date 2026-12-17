@@ -1,10 +1,12 @@
 # Site Health Check — SEO Audit Skill + Checker
 
-**Paste a URL, find the SEO, design and security issues to fix first:
-SEO/design/security scores, site type, a monetization gate, and a
-P0/P1/P2 fix list — as an AI agent
-skill, a zero-dependency CLI, and a web page, all running the same
-engine.** SEO and design checks show their measured evidence; site-type
+**A free website checker and SEO audit tool: paste a URL to run a
+website health check — SEO, design and security scores covering meta
+tags, canonical, sitemap, structured data, security headers and
+performance signals — plus site type, a monetization gate, and a
+P0/P1/P2 fix list you can turn into an auto-fix PR. Available as an
+AI agent skill, a zero-dependency CLI, and a web page, all running
+the same engine.** SEO and design checks show their measured evidence; site-type
 and monetization advice is judgement from page signals, shown with its
 reasoning — not presented as measured fact.
 

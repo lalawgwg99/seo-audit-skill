@@ -1,6 +1,6 @@
 ---
 name: seo-audit
-description: Full website health check for any public URL — SEO score, design signals, passive security hygiene score, whole-site crawl, site type, monetization gate and a P0/P1/P2 fix list backed by evidence. Use when the user asks to check, review, score, or improve a site's SEO, design, mobile layout, monetization, or asks what to fix first / whether a site is worth continued investment. Reports in English or Traditional Chinese.
+description: Website audit and SEO checker for any public URL — a website health check that scores SEO, design and mobile layout, and passive security (security headers, HTTPS), checking meta tags, canonical, sitemap, robots.txt, structured data (JSON-LD), Open Graph, and performance signals related to Core Web Vitals. Whole-site crawl, site type, monetization gate, and an evidence-backed P0/P1/P2 fix list; mechanical fixes can be turned into an auto-fix PR. Use when the user asks to run an SEO audit, check, review, score, or improve a website, or asks what to fix first / whether a site is worth continued investment. Reports in English or Traditional Chinese.
 ---
 
 # Site Health Check (SEO + design + monetization)

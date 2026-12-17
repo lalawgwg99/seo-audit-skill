@@ -3,16 +3,24 @@
     "seo-audit": "bin/seo-audit.mjs",
     "autofix": "bin/autofix.mjs"
   },
-  "description": "Zero-dependency website health check skill + web checker: SEO score, design signals, site type, monetization gate and a P0/P1/P2 fix list. English and Traditional Chinese.",
+  "description": "Zero-dependency website audit and SEO checker: website health check scoring SEO, design and security (meta tags, sitemap, structured data, security headers), with an evidence-backed P0/P1/P2 fix list and auto-fix PR. English and Traditional Chinese.",
   "engines": {
     "node": ">=18"
   },
   "keywords": [
     "seo",
     "seo-audit",
+    "website-audit",
+    "website-health-check",
+    "website-checker",
+    "security-headers",
+    "core-web-vitals",
+    "meta-tags",
+    "sitemap",
+    "structured-data",
     "agent-skill",
     "claude-skill",
-    "website-checker"
+    "auto-fix"
   ],
   "license": "MIT",
   "name": "seo-audit-skill",
@@ -23,5 +31,5 @@
     "autofix": "node bin/autofix.mjs"
   },
   "type": "module",
-  "version": "1.10.0"
+  "version": "1.10.1"
 }

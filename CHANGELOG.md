@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.10.1 — 2026-12-17
+
+- Search keyword pass for directories and GitHub: SKILL.md
+  description, README (en/zh) opening paragraph and package
+  keywords now naturally include the terms people search for
+  (seo audit, website health check, website audit, security
+  headers, core web vitals, meta tags, sitemap, structured data,
+  auto-fix PR, website checker). No scoring or behaviour change.
+
 ## 1.10.0 — 2026-12-17
 
 - Autofix PR (docs/autofix.md): `bin/autofix.mjs` turns mechanical
