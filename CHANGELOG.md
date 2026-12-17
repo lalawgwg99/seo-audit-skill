@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.3 — 2026-12-17
+
+- Privacy audit: removed the maintainer's personal name from internal
+  docs (replaced with a role title), and added a privacy-guard test so
+  personal identifiers cannot re-enter the public repo. Privacy page
+  now discloses the CORS-proxy fallback (static mirror / API outage)
+  and optional email-tracking storage with one-click unsubscribe.
+
 ## 1.10.2 — 2026-12-17
 
 - Full-feature verification audit (docs/feature-verification-2026-12-17.md):
