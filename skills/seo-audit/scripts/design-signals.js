@@ -360,6 +360,30 @@ const STATIC_DEFS = {
       zh: "用手機打開頁面不要捲動，大標題和主要按鈕應該同時看得到。",
     },
   },
+  "d-heading-scale": {
+    severity: "minor", effortHours: 1,
+    title: { en: "Headline size (static estimate)", zh: "大標題字級（靜態估計）" },
+    fix: {
+      en: "Give the H1 a clear size step over body text (26px or more on phones) so the page topic reads at a glance.",
+      zh: "H1 字級要明顯大過正文（手機上至少 26px），客人一眼就知道這頁在講什麼。",
+    },
+    verify: {
+      en: "Open at 390px wide: the headline should clearly dominate the first screen.",
+      zh: "用 390px 寬打開，大標題應該明顯是第一屏的主角。",
+    },
+  },
+  "d-palette": {
+    severity: "minor", effortHours: 2,
+    title: { en: "Colour palette discipline (static estimate)", zh: "配色數量（靜態估計）" },
+    fix: {
+      en: "A disciplined palette reuses a small set of colours. Consolidate one-off hex values into shared variables/tokens.",
+      zh: "配色有紀律的網站會重複用同一組顏色。把一次性的色碼收成共用變數，不要每處一個新顏色。",
+    },
+    verify: {
+      en: "Re-run the audit; distinct hex colours in CSS should drop toward a dozen.",
+      zh: "重跑一次檢查，CSS 裡不重複的色碼數應該降到十幾個以內。",
+    },
+  },
   "d-box-nesting": {
     severity: "minor", effortHours: 3, styleOnly: true,
     title: { en: "Boxes inside boxes (style only, static estimate)", zh: "框中框層數（風格項，靜態估計）" },
@@ -502,9 +526,9 @@ function checkLineHeight(rules, bodyFontPx) {
   }
   const r = Math.round(ratio * 100) / 100;
   const evidence = ev(
-    `${hit.selector} { line-height: ${hit.value} } is about ${r}x (${how.en}). Thresholds: under 1.25 cramped, 1.25-1.4 tight, 1.4 or more passes.`,
-    `${hit.selector} { line-height: ${hit.value} } ≈ ${r} 倍（${how.zh}）；門檻：<1.25 太擠、1.25–1.4 偏擠、≥1.4 合格。`);
-  const status = ratio < 1.25 ? "fail" : ratio < 1.4 ? "warn" : "pass";
+    `${hit.selector} { line-height: ${hit.value} } is about ${r}x (${how.en}). Thresholds: under 1.35 cramped, 1.35-1.5 tight, 1.5 or more passes (WCAG text-spacing guidance).`,
+    `${hit.selector} { line-height: ${hit.value} } ≈ ${r} 倍（${how.zh}）；門檻：<1.35 太擠、1.35–1.5 偏擠、≥1.5 合格（WCAG 文字間距建議）。`);
+  const status = ratio < 1.35 ? "fail" : ratio < 1.5 ? "warn" : "pass";
   return makeCheck(def, "static", status, evidence);
 }
 
@@ -526,10 +550,17 @@ function checkResponsive(html, cssTextsAll) {
     `${preludes.length} @media rules, ${widthQueries.length} of them width breakpoints${bp}; viewport meta ${hasViewport ? "present" : "missing"}.`,
     `@media 共 ${preludes.length} 個，其中寬度斷點 ${widthQueries.length} 個${breakpoints.length ? `（${breakpoints.slice(0, 8).join(", ")}）` : ""}；viewport meta ${hasViewport ? "有" : "沒有"}。`);
   const withNote = (en, zh) => ev(evBase.en + en, evBase.zh + zh);
+  if (breakpoints.length >= 2 && hasViewport) {
+    return makeCheck(def, "static", "pass", evBase);
+  }
   if (widthQueries.length >= 1) {
-    return makeCheck(def, "static", "pass", hasViewport ? evBase : withNote(
-      " Note: breakpoints exist but the viewport meta is missing, so phones may ignore them.",
-      "注意：有斷點但缺 viewport meta，手機可能不會照斷點排。"));
+    return makeCheck(def, "static", "warn", withNote(
+      hasViewport
+        ? " Only one distinct breakpoint: phones and tablets get the same layout. Two or more (e.g. phone + tablet) passes."
+        : " Note: breakpoints exist but the viewport meta is missing, so phones may ignore them.",
+      hasViewport
+        ? "只有一個寬度斷點，手機和平板共用同一種排版；兩個以上（手機＋平板）才合格。"
+        : "注意：有斷點但缺 viewport meta，手機可能不會照斷點排。"));
   }
   if (hasViewport) {
     return makeCheck(def, "static", "warn", withNote(
@@ -916,6 +947,48 @@ function checkAiTemplate(html, rules, cssTextsAll) {
   return makeCheck(def, "static", status, evidence);
 }
 
+function checkHeadingScale(rules) {
+  const def = STATIC_DEFS["d-heading-scale"];
+  let best = null;
+  for (const rule of rules) {
+    if (!appliesOnPhone(rule.media)) continue;
+    const value = rule.decls.get("font-size");
+    if (!value) continue;
+    const isH1 = selectorParts(rule.selector).some((part) =>
+      /(^|[\s>+~])h1(?=$|[\s>+~.:\[#])/i.test(part.trim()));
+    if (!isH1) continue;
+    const len = lengthToPx(value);
+    if (len && (!best || len.px > best.px)) best = { px: len.px, value, selector: rule.selector };
+  }
+  if (!best) return makeCheck(def, "static", "unknown", ev(
+    "No H1 font-size declaration found in the CSS we got, so headline size cannot be confirmed statically. Not scored.",
+    "拿到的 CSS 裡找不到 H1 字級宣告，靜態無法確認大標題大小，不判定好壞。"));
+  const status = best.px >= 26 ? "pass" : best.px >= 20 ? "warn" : "fail";
+  return makeCheck(def, "static", status, ev(
+    `${best.selector} { font-size: ${best.value} } ≈ ${fmtPx(best.px)}. Thresholds: under 20px headline barely stands out, 20-25px small, 26px or more passes.`,
+    `${best.selector} { font-size: ${best.value} } ≈ ${fmtPx(best.px)}；門檻：<20px 標題不突出、20–25px 偏小、≥26px 合格。`));
+}
+
+function checkPalette(cssTextsAll) {
+  const def = STATIC_DEFS["d-palette"];
+  const hexes = new Set();
+  for (const css of cssTextsAll) {
+    for (const m of css.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) {
+      let h = m[1].toLowerCase();
+      if (h.length === 3) h = [...h].map((c) => c + c).join("");
+      hexes.add(h);
+    }
+  }
+  if (hexes.size === 0) return makeCheck(def, "static", "unknown", ev(
+    "No hex colours found in the CSS we got, so palette discipline cannot be judged statically. Not scored.",
+    "拿到的 CSS 裡找不到色碼，靜態無法判斷配色紀律，不判定好壞。"));
+  const n = hexes.size;
+  const status = n <= 14 ? "pass" : n <= 24 ? "warn" : "fail";
+  return makeCheck(def, "static", status, ev(
+    `${n} distinct hex colours in CSS. Thresholds: 14 or fewer is a disciplined palette, 15-24 is drifting, over 24 usually means one-off colours everywhere.`,
+    `CSS 裡有 ${n} 種不重複色碼；門檻：≤14 種是配色有紀律、15–24 種開始失控、>24 種多半到處是一次性顏色。`));
+}
+
 export function staticDesignSignals(html, cssTexts = []) {
   const safeHtml = String(html || "");
   const external = (Array.isArray(cssTexts) ? cssTexts : [cssTexts])
@@ -939,6 +1012,8 @@ export function staticDesignSignals(html, cssTexts = []) {
     checkOverflowRisk(rules, safeHtml),
     checkContrastStatic(rules),
     checkFirstScreen(safeHtml),
+    checkHeadingScale(rules),
+    checkPalette(cssTextsAll),
     checkBoxNesting(safeHtml),
     checkAiTemplate(safeHtml, rules, cssTextsAll),
   ];
@@ -1074,11 +1149,11 @@ export function analyzeRenderedMetrics(metrics) {
       const evidence = ev(
         `At ${mobile.width}px wide, ${pct}% of text elements are under 14px` +
         (isNum(mobile.bodyFontSize) ? `; body font size ${mobile.bodyFontSize}px` : "") +
-        ` (${shot.en}). Thresholds: 10% or less passes, 10-25% is a lot, over 25% is too much tiny text.`,
+        ` (${shot.en}). Thresholds: 5% or less passes, 5-15% is a lot, over 15% is too much tiny text.`,
         `${mobile.width}px 寬下，${pct}% 的文字元素小於 14px` +
         (isNum(mobile.bodyFontSize) ? `，body 字級 ${mobile.bodyFontSize}px` : "") +
         `（${shot.zh}）。門檻：≤10% 合格、10–25% 偏多、>25% 太多小字。`);
-      const status = mobile.smallTextRatio > 0.25 ? "fail" : mobile.smallTextRatio > 0.1 ? "warn" : "pass";
+      const status = mobile.smallTextRatio > 0.15 ? "fail" : mobile.smallTextRatio > 0.05 ? "warn" : "pass";
       checks.push(makeCheck(def, "rendered", status, evidence));
     }
   }
@@ -1120,7 +1195,7 @@ export function analyzeRenderedMetrics(metrics) {
         `（${shot.zh}）。門檻：一般文字 4.5:1、大字 3:1；最差 <3:1 幾乎看不清。`);
       let status;
       if (badMax === 0 && (worst === null || worst >= 3)) status = "pass";
-      else if ((worst !== null && worst < 3) || badMax > 10) status = "fail";
+      else if ((worst !== null && worst < 3) || badMax > 5) status = "fail";
       else status = "warn";
       checks.push(makeCheck(def, "rendered", status, evidence));
     }

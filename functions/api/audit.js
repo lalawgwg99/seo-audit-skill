@@ -86,7 +86,10 @@ export async function onRequestGet({ request }) {
         : await auditUrl(url);
     }
     return Response.json(report, {
-      headers: { ...CORS, "cache-control": "public, max-age=300" },
+      // Repo audits cost 5 unauthenticated GitHub API calls (60/hour
+      // shared egress limit), so cache those an hour; pages 5 minutes.
+      headers: { ...CORS,
+        "cache-control": `public, max-age=${repo ? 3600 : 300}` },
     });
   } catch (err) {
     const code = err?.code || "unreachable";

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.10.2 — 2026-12-17
+
+- Full-feature verification audit (docs/feature-verification-2026-12-17.md):
+  every claimed feature really executed against the live site/API/CLI.
+  Fixed the one real inconsistency found — bundled skill scripts had
+  drifted from src/ (skill CLI scored example.com 55 vs live 48);
+  resynced byte-for-byte, added autofix to the skill bundle, and a
+  drift-guard test so it cannot silently recur. MCP serverInfo
+  version updated. Repo-audit API responses now cache 1 hour to ease
+  the unauthenticated GitHub rate limit.
+
 ## 1.10.1 — 2026-12-17
 
 - Search keyword pass for directories and GitHub: SKILL.md

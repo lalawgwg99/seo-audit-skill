@@ -51,6 +51,8 @@ Or copy the `skills/seo-audit/` folder into your agent's skills directory.
    node scripts/seo-audit.mjs --email example.com --zh # SPF/DKIM/DMARC/MX
    node scripts/seo-audit.mjs --share https://example.com --zh # LINE/FB/X share preview
    node scripts/seo-audit.mjs --pk https://a.example https://b.example --zh # two-site PK
+   node scripts/autofix.mjs . --site-url https://example.com        # preview mechanical-fix diff (no write)
+   node scripts/autofix.mjs . --site-url https://example.com --pr   # branch + PR (never main)
    ```
 
 2. Report the verdict, the top-3 fixes, the SEO total + dimension

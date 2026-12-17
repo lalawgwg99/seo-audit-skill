@@ -58,6 +58,22 @@ export const CONSEQUENCES = {
     zh: "站內連結太少，客人逛不下去，Google 也摸不到你的其他頁面。",
     en: "Few internal links mean visitors stop browsing and Google cannot reach your other pages.",
   },
+  "link-text": {
+    zh: "連結文字沒講清楚連去哪，Google 和看不到畫面的人都不知道點下去是什麼。",
+    en: "Vague link text tells neither Google nor screen-reader users where the link goes.",
+  },
+  "img-dimensions": {
+    zh: "圖片沒先留位置，載入時文字會被推來推去，客人看到一半位置跑掉。",
+    en: "Images without reserved space push text around while loading; readers lose their place.",
+  },
+  "script-weight": {
+    zh: "script 太多太重，手機開頁要等很久，客人等不及就關掉。",
+    en: "Too many heavy scripts make phones wait; visitors leave before the page works.",
+  },
+  favicon: {
+    zh: "分頁和搜尋結果沒有小圖示，看起來像沒做完的網站，信任感打折。",
+    en: "No favicon in tabs or search results looks unfinished and costs trust.",
+  },
   // SEO — performance & mobile
   "load-time": {
     zh: "頁面開太慢，客人等不及就關掉，手機上尤其明顯。",
@@ -122,6 +138,14 @@ export const CONSEQUENCES = {
     en: "Informational: llms.txt is an emerging convention; having one may help AI tools, lacking one costs nothing.",
   },
   // Design — static signals
+  "d-heading-scale": {
+    zh: "大標題跟正文差不多大，客人掃一眼抓不到這頁重點。",
+    en: "A headline barely bigger than body text gives visitors nothing to anchor on.",
+  },
+  "d-palette": {
+    zh: "顏色到處都是新的，畫面看起來亂，品牌感也散掉。",
+    en: "One-off colours everywhere make the page look messy and dilute the brand.",
+  },
   "d-font-size": {
     zh: "手機字太小，客人要瞇著眼看，長輩客群直接放棄。",
     en: "Tiny phone text makes visitors squint; older customers give up entirely.",
