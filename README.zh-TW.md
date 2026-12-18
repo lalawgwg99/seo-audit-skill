@@ -16,7 +16,7 @@ P0/P1/P2 施工單，機械問題還能自動開修復 PR。同一個引擎，
 流量承接 10），和線上檢測器回傳的數字相同。評分已收緊：
 85 以上算好、95 以上才優秀。*
 
-🌐 網頁檢測器：https://seo-audit-skill.pages.dev ·
+🌐 網頁檢測器：https://seo-audit-skill.pages.dev · 繁中版：https://seo-audit-skill.pages.dev/zh/ · 指南：[SEO 檢查清單](https://seo-audit-skill.pages.dev/guide/seo-checklist)、[安全標頭白話版](https://seo-audit-skill.pages.dev/guide/security-headers) ·
 鏡像：https://lalawgwg99.github.io/seo-audit-skill/
 
 English version: [README.md](README.md)

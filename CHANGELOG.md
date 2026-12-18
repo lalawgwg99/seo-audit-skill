@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.12.0 — 2026-12-18
+
+- Traditional Chinese page at /zh/ (same working tool, opens in
+  Chinese, hreflang pair with the home page) plus two plain-language
+  guides: /guide/seo-checklist and /guide/security-headers. All in
+  the sitemap, linked from home and /zh/.
+- Own-site fixes the checker itself flagged: og:image size declared
+  (1200×630), twitter:image added, JSON-LD now WebSite +
+  WebApplication + FAQPage with the FAQ visible on the page, and the
+  leftover neon colours from the pre-redesign CSS removed (warm-paper
+  palette throughout, pie slices included).
+- Share-to-unlock text now carries your three scores and links to
+  your report ("My site scored SEO 94, design 88, security 100…")
+  instead of a generic invitation.
+- Palette check merges similar shades before counting (RGB distance
+  32; thresholds unchanged). Evidence shows merged and raw counts.
+  Calibration on six live sites: docs/palette-calibration-2026-12-18.md.
+
 ## 1.11.2 — 2026-12-18
 
 - Repo check no longer dies when GitHub's shared unauthenticated

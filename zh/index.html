@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="zh-Hant" data-default-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>免費網站健檢 — 貼網址，看 SEO、設計、安全先改哪裡</title>
+<meta name="description" content="免費網站健檢：貼上網址，馬上看 SEO、設計、安全三科分數和先修清單（P0／P1／P2），每件附實際抓到的證據。不用註冊。">
+<link rel="canonical" href="https://seo-audit-skill.pages.dev/zh/">
+<link rel="alternate" hreflang="en" href="https://seo-audit-skill.pages.dev/">
+<link rel="alternate" hreflang="zh-Hant" href="https://seo-audit-skill.pages.dev/zh/">
+<link rel="alternate" hreflang="x-default" href="https://seo-audit-skill.pages.dev/">
+<meta property="og:title" content="免費網站健檢 — 貼網址，看先改哪裡">
+<meta property="og:description" content="貼上網址，看 SEO、設計、安全三科分數、先修哪件，每件附證據。不用註冊。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://seo-audit-skill.pages.dev/zh/">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:image" content="https://seo-audit-skill.pages.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://seo-audit-skill.pages.dev/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","name":"SITE·HEALTH","url":"https://seo-audit-skill.pages.dev/zh/","inLanguage":"zh-Hant"},
+{"@type":"WebApplication","name":"SITE·HEALTH","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://seo-audit-skill.pages.dev/zh/","inLanguage":"zh-Hant","description":"免費網站健檢：SEO 分數、設計訊號、站型判斷與依優先級排好的修復清單，每件附證據。"},
+{"@type":"FAQPage","inLanguage":"zh-Hant","mainEntity":[
+{"@type":"Question","name":"這工具檢測什麼？","acceptedAnswer":{"@type":"Answer","text":"貼上網址，給 SEO、設計、安全三科分數（各 100 分），再依 P0／P1／P2 排好先修哪件，每件附在你的頁面上實際抓到的證據。"}},
+{"@type":"Question","name":"要註冊嗎？網址會被存下來嗎？","acceptedAnswer":{"@type":"Answer","text":"不用註冊，網址不存，報告當場產生。深度檢測（全站抽樣 20 頁＋安全檢查）分享連結就解鎖。"}},
+{"@type":"Question","name":"分數怎麼算的？","acceptedAnswer":{"@type":"Answer","text":"程式規則，不是 AI 感覺：通過滿分、警告半分、不通過零分，五個面向加權。85 分以上算好、95 以上才優秀。網頁版設計分是程式估計，不是真渲染量測。"}},
+{"@type":"Question","name":"能幫我直接修好嗎？","acceptedAnswer":{"@type":"Answer","text":"機械項目（缺的標籤、robots.txt、網站地圖、安全標頭）可用免費 CLI 修，它會開一個修復 PR 給你先看再合併。文字和內容還是你自己決定。"}}
+]}]}
+</script>
+  <meta name="twitter:title" content="免費網站健檢 — 貼網址，看 SEO、設計、安全先改哪裡">
+  <meta name="twitter:description" content="免費網站健檢：貼上網址，馬上看 SEO、設計、安全三科分數和先修清單，每件附證據。不用註冊。">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">SITE·HEALTH</a>
+  <span class="top-links">
+    <a href="../">English</a>
+    <a href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener">GitHub</a>
+    <button id="lang-toggle" type="button" aria-label="Switch language">EN</button>
+  </span>
+  <nav class="cat-nav" aria-label="Categories">
+    <button id="cat-site" type="button" class="cat-btn is-active" aria-pressed="true" data-i18n="catSite">網站健檢</button>
+    <button id="cat-repo" type="button" class="cat-btn" aria-pressed="false" data-i18n="catRepo">倉庫健檢</button>
+    <button id="cat-tools" type="button" class="cat-btn" aria-pressed="false" data-i18n="catTools">小工具</button>
+  </nav>
+</header>
+
+<main>
+  <div id="print-head" class="print-only" hidden>
+    <p class="print-brand">SITE·HEALTH — <span data-i18n="printTitle">網站健檢報告</span></p>
+    <p id="print-meta" class="print-meta"></p>
+  </div>
+  <section class="hero">
+    <div class="hero-copy">
+      <h1 data-i18n="h1">貼上網址，看出網站哪裡該先修</h1>
+      <p class="lede" data-i18n="lede">免費、不用註冊。SEO、設計、安全三科分數＋先修清單，每件附證據。</p>
+    </div>
+    <div class="hero-tool">
+      <div id="panel-site">
+      <form id="audit-form" autocomplete="off">
+        <label class="sr" for="url-input" data-i18n="urlLabel">網站網址</label>
+        <div class="input-row">
+          <input id="url-input" type="text" inputmode="url" placeholder="example.com" required>
+          <button id="run-btn" type="submit" data-i18n="run">立即健檢</button>
+        </div>
+        <div class="input-row" id="pk-row" hidden>
+          <input id="url-input-b" type="text" inputmode="url" placeholder="rival.com">
+        </div>
+        <p class="hint" id="pk-hint" hidden data-i18n="pkHint">兩站並排比：誰贏在哪、先補哪件追上。</p>
+      </form>
+      <div class="mode-switch" role="group" aria-label="Audit mode">
+        <button id="mode-single" type="button" class="mode-btn is-active" aria-pressed="true" data-i18n="modeSingle">單頁檢測</button>
+        <button id="mode-crawl" type="button" class="mode-btn" aria-pressed="false" data-i18n="modeCrawl">全站抽樣（20 頁）</button>
+        <button id="mode-pk" type="button" class="mode-btn" aria-pressed="false" data-i18n="modePk">雙站 PK</button>
+      </div>
+      </div>
+      <div id="panel-repo" hidden>
+        <p class="lede" data-i18n="repoLede">貼 GitHub 倉庫。看 README、授權、自動測試（CI），附施工單。</p>
+        <form id="repo-form" autocomplete="off">
+          <div class="input-row">
+            <input id="repo-input" type="text" placeholder="owner/repo" required>
+            <button id="repo-run-btn" type="submit" data-i18n="run">立即健檢</button>
+          </div>
+        </form>
+        <p class="hint" data-i18n="repoHint">深度檢測（檔案樹、疑似密鑰檔名、README 連結）分享解鎖。</p>
+      </div>
+      <div id="panel-tools" hidden>
+        <div class="tool-list">
+          <div class="tool-item">
+            <p class="tool-name" data-i18n="toolCopyName">AI 味文案檢查</p>
+            <p class="tool-desc" data-i18n="toolCopyDesc">標空話、口號、長句，附改法。瀏覽器內算，文字不送出。不判斷作者。</p>
+            <form id="copy-form" autocomplete="off">
+              <textarea id="copy-input" rows="6" required></textarea>
+              <p><button type="submit" data-i18n="toolRun">檢查</button></p>
+            </form>
+            <div id="copy-out"></div>
+          </div>
+          <div class="tool-item">
+            <p class="tool-name" data-i18n="toolShareName">分享預覽</p>
+            <p class="tool-desc" data-i18n="toolShareDesc">看 LINE／Facebook／X 預覽卡和要修什麼。</p>
+            <form id="share-form" autocomplete="off"><div class="input-row">
+              <input id="share-input" type="text" inputmode="url" placeholder="example.com/page" required>
+              <button type="submit" data-i18n="toolRun">檢查</button>
+            </div></form>
+          </div>
+          <div class="tool-item">
+            <p class="tool-name" data-i18n="toolEmailName">信件健康</p>
+            <p class="tool-desc" data-i18n="toolEmailDesc">查防偽設定（SPF／DKIM／DMARC／MX），防冒名與垃圾桶。</p>
+            <form id="email-form" autocomplete="off"><div class="input-row">
+              <input id="email-input" type="text" inputmode="url" placeholder="example.com" required>
+              <button type="submit" data-i18n="toolRun">檢查</button>
+            </div></form>
+          </div>
+          <div class="tool-item">
+            <p class="tool-name" data-i18n="toolTrackName">每週追蹤</p>
+            <p class="tool-desc" data-i18n="toolTrackDesc">每週重測；分數變化、新 P0、標頭消失就寄信。每信箱最多 5 個網址。</p>
+            <form id="track-form" autocomplete="off">
+              <div class="input-row">
+                <input id="track-url" type="text" inputmode="url" placeholder="example.com" required>
+              </div>
+              <div class="input-row">
+                <input id="track-email" type="email" placeholder="you@example.com" required>
+                <button type="submit" data-i18n="toolTrackBtn">開始追蹤</button>
+              </div>
+            </form>
+            <p class="hint" id="track-note" data-i18n="toolTrackPrivacy">只存信箱、網址、上次分數。確認前不寄；退訂全刪。</p>
+            <p class="fix-body" id="track-result"></p>
+          </div>
+        </div>
+        <details class="fold-block dev-zone">
+          <summary data-i18n="devZone">給開發者</summary>
+          <div class="tool-list dev-list">
+          <div class="tool-item">
+            <p class="tool-name" data-i18n="toolBadgeName">健檢徽章</p>
+            <p class="tool-desc" data-i18n="toolBadgeDesc">可嵌入的分數徽章（標日期、靜態）。</p>
+            <p><button id="badge-btn" type="button" data-i18n="toolBadgeBtn">用上次檢測做徽章</button></p>
+            <div id="badge-out"></div>
+          </div>
+          <div class="tool-item">
+            <p class="tool-name" data-i18n="toolApiName">公開 API</p>
+            <p class="tool-desc" data-i18n="toolApiDesc">參數、回應、限流、範例。</p>
+            <p><a href="../api" data-i18n="toolApiLink">看 API 說明</a></p>
+          </div>
+          <div class="tool-item">
+            <p class="tool-name" data-i18n="toolDevName">Webhook、MCP、GitHub Actions</p>
+            <p class="tool-desc" data-i18n="toolDevDesc">Webhook、MCP、每週 CI 重測自動開 issue。都在倉庫裡。</p>
+            <p><a href="../api" data-i18n="toolDevLink">作法看 API 文件</a> ·
+            <a href="https://github.com/lalawgwg99/seo-audit-skill/tree/main/templates/github-actions" rel="noopener">Actions template</a> ·
+            <a href="https://github.com/lalawgwg99/seo-audit-skill/blob/main/bin/mcp-server.mjs" rel="noopener">MCP server</a></p>
+          </div>
+          </div>
+        </details>
+      </div>
+      <p class="example-row"><button id="example-btn" type="button" data-i18n="exampleBtn">看範例報告</button></p>
+      <ol id="progress-steps" class="progress-steps" hidden>
+        <li data-step="fetch"><span data-i18n="stepFetch">抓取頁面</span></li>
+        <li data-step="check"><span data-i18n="stepCheck">逐項檢查</span></li>
+        <li data-step="plan"><span data-i18n="stepPlan">整理先改哪幾件</span></li>
+      </ol>
+      <p class="hint" data-i18n="hint">網址不存。設計分是程式估計，非實測。</p>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <div id="error-panel" class="error-panel" hidden role="alert">
+        <p class="error-title" id="error-title"></p>
+        <p class="error-body" id="error-body"></p>
+        <p class="error-next-label" data-i18n="errorNextLabel">下一步怎麼辦</p>
+        <ul id="error-next" class="error-next"></ul>
+        <p class="error-contact"><span data-i18n="errorContact">還是不行？寫信給我們：</span>
+          <a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></p>
+        <details class="error-details"><summary data-i18n="errorTech">技術細節</summary>
+          <p id="error-tech" class="error-tech"></p></details>
+      </div>
+    </div>
+    <aside class="sample-card" id="sample-card" aria-label="Example result">
+      <p class="sample-head"><span data-i18n="sampleTitle">範例結果</span> <span class="sample-url">example.com</span></p>
+      <div class="sample-scores">
+        <div class="sample-score"><span class="trio-label">SEO</span><span class="sample-num num-warn">48</span></div>
+        <div class="sample-score"><span class="trio-label" data-i18n="scoreDesign">設計</span><span class="sample-num num-ok">75</span></div>
+        <div class="sample-score"><span class="trio-label" data-i18n="scoreSecurity">安全</span><span class="sample-num sample-locked" data-i18n="sampleLocked">分享後看</span></div>
+      </div>
+      <ol class="sample-fixes">
+        <li><strong>P1</strong> <span data-i18n="sampleFix1">沒有結構化資料（JSON-LD）。</span></li>
+        <li><strong>P1</strong> <span data-i18n="sampleFix2">沒有標準網址（canonical）。</span></li>
+      </ol>
+      <p class="sample-note" data-i18n="sampleNote">example.com 的真實檢測。</p>
+      <p class="sample-more"><button id="sample-btn" type="button" data-i18n="sampleBtn">完整範例報告</button></p>
+    </aside>
+  </section>
+
+  <section class="get-three" id="flow" aria-label="What you get">
+    <h2 data-i18n="getTitle">測完你會拿到這三樣</h2>
+    <ol class="get-list">
+      <li><span class="get-no">01</span><div><strong data-i18n="get1">三科分數</strong><span data-i18n="get1Sub">SEO、設計、安全，各 100 分。</span></div></li>
+      <li><span class="get-no">02</span><div><strong data-i18n="get2">施工單</strong><span data-i18n="get2Sub">P0 先修、P2 最後。每件附證據。</span></div></li>
+      <li><span class="get-no">03</span><div><strong data-i18n="get3">給 AI 的改碼規格</strong><span data-i18n="get3Sub">複製貼給 AI，照著修。</span></div></li>
+    </ol>
+  </section>
+
+  <section id="result" hidden>
+    <p class="result-mode"><span id="result-mode-tag" class="mode-tag"></span> <span class="audited-url" id="audited-url-top"></span></p>
+    <div class="trio" role="group" aria-label="Scores">
+      <div class="trio-item"><span class="trio-label" data-i18n="scoreSeo">SEO</span><span class="trio-num" id="trio-seo">–</span></div>
+      <div class="trio-item"><span class="trio-label" data-i18n="scoreDesign">設計</span><span class="trio-num" id="trio-design">–</span></div>
+      <div class="trio-item"><span class="trio-label" data-i18n="scoreSecurity">安全</span><span class="trio-num" id="trio-security">–</span></div>
+    </div>
+    <p id="summary-line" class="summary-line"></p>
+    <div id="unlock-panel" class="unlock-panel" hidden>
+      <p class="unlock-title" data-i18n="unlockTitle">分享解鎖深度檢測</p>
+      <p class="unlock-body" data-i18n="unlockBody">按分享或複製連結。不登入，這台裝置一直可用。</p>
+      <button id="unlock-share-btn" type="button" data-i18n="unlockShare">分享並解鎖</button>
+      </div>
+    <details id="diff-block" class="fold-block" hidden>
+      <summary id="diff-summary"></summary>
+      <div id="diff-body"></div>
+    </details>
+    <p id="scope-tags" class="scope-tags"></p>
+    <div id="p0-block">
+      <h2 data-i18n="p0Title">P0 — 先修這些</h2>
+      <ol id="p0-list" class="priorities"></ol>
+      <p id="p0-none" class="all-pass" hidden data-i18n="p0None">沒有 P0，先看下面。</p>
+    </div>
+    <p class="primary-action"><button id="fixprompt-btn" type="button" data-i18n="fixPrompt">複製改碼規格包</button></p>
+    <p class="tier-copy-row" id="tier-copy-row"></p>
+    <p class="secondary-actions">
+      <button id="copy-btn" type="button" data-i18n="copy">複製報告</button>
+      <button id="share-btn" type="button" data-i18n="shareLink">複製結果連結</button>
+      <button id="download-md-btn" type="button" data-i18n="downloadMd">報告（Markdown）</button>
+      <button id="download-json-btn" type="button" data-i18n="downloadJson">資料（JSON）</button>
+      <button id="print-btn" type="button" data-i18n="printBtn">列印 / PDF</button>
+    </p>
+    <div id="autofix-block" class="autofix-block">
+      <h2 data-i18n="autofixTitle">自動修復（開修復 PR）</h2>
+      <p data-i18n="autofixBody">只修機械項目：缺的標籤和設定檔。文案和標題不自動改。網頁不能直接改你的 repo——在你的 repo 跑 CLI，先看 diff，確認才開 PR。</p>
+      <div class="autofix-cols">
+        <div><h3 data-i18n="autofixCan">能自動修</h3><ul id="autofix-can"></ul></div>
+        <div><h3 data-i18n="autofixCant">要你判斷</h3><ul id="autofix-cant"></ul></div>
+      </div>
+      <p class="secondary-actions">
+        <button id="autofix-cmd-btn" type="button" data-i18n="autofixCmd">複製 CLI 指令</button>
+        <button id="autofix-pack-btn" type="button" data-i18n="autofixPack">下載修復包</button>
+      </p>
+    </div>
+    <details class="fold-block" id="matrix-block">
+      <summary data-i18n="matrixTitle">先修哪個最划算（圖）</summary>
+      <div id="matrix-chart"></div>
+      <p class="design-note" data-i18n="matrixNote">一點一件。越上影響越大，越右工時越久（估計）。左上先做。</p>
+    </details>
+   <div class="result-grid">
+    <div class="result-side">
+    <p class="grade" id="grade"></p>
+    <p id="compare-line" class="compare-line" hidden></p>
+
+    <h2 data-i18n="dims">各維度分數</h2>
+    <div id="dimensions"></div>
+    <div id="summary-chart"></div>
+    <div id="plan-chart"></div>
+    <div id="verdict-block">
+      <h2 data-i18n="verdictTitle">結論</h2>
+      <p id="verdict-title" class="verdict-title"></p>
+      <p id="verdict-reason" class="verdict-reason"></p>
+      <p id="site-type-line" class="site-type-line"></p>
+    </div>
+    <details class="fold-block" id="import-block">
+      <summary data-i18n="importTitle">深度渲染（390px / 1440px）</summary>
+      <p class="import-note" data-i18n="importNote">本機跑 node bin/design-deep.mjs &lt;網址&gt;，匯入 metrics.json 合併實測。</p>
+      <label class="import-label" for="import-file" data-i18n="importBtn">匯入 metrics.json</label>
+      <input id="import-file" type="file" accept="application/json,.json" hidden>
+      <p id="import-status" class="import-status" role="status"></p>
+    </details>
+    </div>
+    <div class="result-main">
+    <h2 data-i18n="top3Title">先改這三件</h2>
+    <ol id="top3" class="priorities"></ol>
+    <p id="all-pass" class="all-pass" hidden data-i18n="allPass">這組沒要修的。</p>
+
+    <h2 data-i18n="planTitle">全部要修的</h2>
+    <div id="action-plan"></div>
+
+    <h2 data-i18n="designTitle">設計檢查</h2>
+    <p id="design-note" class="design-note"></p>
+    <label class="style-toggle"><input type="checkbox" id="style-toggle" checked><span class="box" aria-hidden="true"></span> <span data-i18n="styleToggle">風格檢核（分開看，不計分）</span></label>
+    <div id="design-checks"></div>
+
+    <h2 data-i18n="securityTitle">安全檢查（只看公開資訊）</h2>
+    <p class="design-note" data-i18n="securityShort">只看公開回應。不是滲透測試。</p>
+    <div id="security-checks"></div>
+
+    <h2 data-i18n="moneyTitle">怎麼賺錢</h2>
+    <p class="design-note" data-i18n="moneyDisclosure">本報告無我們的推廣連結。建議看你的頁面給，附理由。分數不因佣金改變。</p>
+    <div id="monetization"></div>
+
+    <h2 data-i18n="trafficTitle">客人來了接得住嗎</h2>
+    <p class="design-note" data-i18n="trafficNote">沒授權 GA／Search Console，不猜流量。只查接不接得住、量不量得到。</p>
+    <div id="traffic-readiness"></div>
+
+    <h2 data-i18n="growthTitle">成長清單（要自己做的事）</h2>
+    <p class="design-note" id="growth-note"></p>
+    <ol id="growth-checklist" class="growth-list"></ol>
+
+    <div id="recommendations" hidden>
+      <h2 data-i18n="recTitle">能補上上面缺口的工具</h2>
+      <p class="disclosure" data-i18n="disclosure">下面連結可能讓我們拿到佣金，你付的錢不變。分數不因佣金改變。</p>
+      <div id="rec-list"></div>
+    </div>
+
+    <details class="fold-block">
+      <summary data-i18n="siteTypeChecksTitle">站型專屬檢查</summary>
+      <div id="site-type-checks"></div>
+    </details>
+
+    <details class="fold-block">
+      <summary data-i18n="allChecks">全部檢查</summary>
+      <div id="checks"></div>
+    </details>
+    </div>
+   </div>
+
+    <details class="scope-details" id="scope-details">
+      <summary data-i18n="scopeTitle">檢測範圍與限制</summary>
+      <p class="fetch-note" id="fetch-note"></p>
+      <p class="design-note" data-i18n="securityBoundary">只看公開回應（標頭、內容、敏感檔案在不在）。不是滲透測試；沒查出 ≠ 沒漏洞。</p>
+      <p class="design-note" data-i18n="perfNote">效能看抓取時間、頁面大小、混用 http、手機設定。不量真人速度（LCP、CLS），那看 PageSpeed Insights。</p>
+    </details>
+
+    <div class="deep-cta" id="deep-cta" hidden>
+      <h2 data-i18n="deepCtaTitle">看全站？</h2>
+      <p data-i18n="deepCtaBody">分享解鎖：抽樣 20 頁＋安全檢查。不登入。</p>
+      <button id="deep-cta-btn" type="button" data-i18n="deepCtaBtn">分享解鎖</button>
+    </div>
+
+    <div class="cta">
+      <h2 data-i18n="ctaTitle">想每一頁都檢測？</h2>
+      <p data-i18n="ctaBody">網頁版抽樣 20 頁。本機 CLI 爬全部：node bin/seo-audit.mjs &lt;網址&gt; --crawl。</p>
+      <a class="cta-link" id="cta-mail" href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener" data-i18n="ctaBtn">GitHub 免費 CLI</a>
+    </div>
+  </section>
+
+  <section id="crawl-result" hidden>
+    <p class="result-mode"><span id="crawl-mode-tag" class="mode-tag"></span> <span class="audited-url" id="crawl-url"></span></p>
+    <div class="trio" role="group" aria-label="Scores">
+      <div class="trio-item"><span class="trio-label" data-i18n="scoreSeoAvg">SEO（平均）</span><span class="trio-num" id="crawl-score">–</span></div>
+      <div class="trio-item"><span class="trio-label" data-i18n="scoreDesignAvg">設計（平均）</span><span class="trio-num" id="crawl-design">–</span></div>
+      <div class="trio-item"><span class="trio-label" data-i18n="scoreSecurity">安全</span><span class="trio-num" id="crawl-security">–</span></div>
+    </div>
+    <p id="crawl-summary" class="summary-line"></p>
+    <p id="crawl-scope-tags" class="scope-tags"></p>
+    <div id="crawl-p0-block">
+      <h2 data-i18n="p0Title">P0 — 先修這些</h2>
+      <ol id="crawl-p0-list" class="priorities"></ol>
+      <p id="crawl-p0-none" class="all-pass" hidden data-i18n="p0None">沒有 P0，先看下面。</p>
+    </div>
+    <p class="primary-action"><button id="crawl-fixprompt-btn" type="button" data-i18n="fixPrompt">複製改碼規格包</button></p>
+    <p class="tier-copy-row" id="crawl-tier-copy-row"></p>
+    <p class="secondary-actions">
+      <button id="crawl-share-btn" type="button" data-i18n="shareLink">複製結果連結</button>
+      <button id="crawl-download-json-btn" type="button" data-i18n="downloadJson">資料（JSON）</button>
+      <button id="crawl-print-btn" type="button" data-i18n="printBtn">列印 / PDF</button>
+    </p>
+    <details class="fold-block" id="crawl-matrix-block">
+      <summary data-i18n="matrixTitle">先修哪個最划算（圖）</summary>
+      <div id="crawl-matrix-chart"></div>
+      <p class="design-note" data-i18n="matrixNote">一點一件。越上影響越大，越右工時越久（估計）。左上先做。</p>
+    </details>
+    <details class="scope-details">
+      <summary data-i18n="scopeTitle">檢測範圍與限制</summary>
+      <p class="fetch-note" id="crawl-note"></p>
+    </details>
+    <h2 data-i18n="crawlWorstTitle">抽樣中相對最低的頁面</h2>
+    <p id="crawl-worst-note" class="design-note" hidden data-i18n="worstNote">抽樣分數都高，這幾頁只是相對最低。</p>
+    <div id="crawl-worst"></div>
+    <h2 data-i18n="templateTitle">同版型分組</h2>
+    <div id="crawl-templates"></div>
+    <h2 data-i18n="siteAnalysisTitle">全站發現</h2>
+    <div id="crawl-site-analysis"></div>
+    <h2 data-i18n="crawlIssuesTitle">最常見的問題</h2>
+    <div id="crawl-issues"></div>
+    <h2 data-i18n="crawlPlanTitle">全站施工單（合併去重）</h2>
+    <div id="crawl-plan"></div>
+    <h2 data-i18n="crawlPagesTitle">抽樣頁面清單</h2>
+    <div id="crawl-pages"></div>
+  </section>
+
+  <section id="extra-result" hidden></section>
+
+  <div class="how-grid">
+  <details class="fold-block how-fold" id="scoring-fold">
+    <summary data-i18n="howTitle">分數怎麼算</summary>
+    <div id="weight-chart" class="weight-chart">
+      <div class="weight-pie-wrap">
+      <svg class="weight-pie" viewBox="0 0 140 140" role="img" aria-label="Pie chart of dimension weights: crawlable 30%, structure 25%, performance 20%, trust 15%, AI search 10%">
+        <circle class="pie-seg stroke-crawl" transform="rotate(-90 70 70)" cx="70" cy="70" r="52" stroke-dasharray="96.0 230.7" stroke-dashoffset="0"/>
+        <circle class="pie-seg stroke-content" transform="rotate(-90 70 70)" cx="70" cy="70" r="52" stroke-dasharray="79.7 247.0" stroke-dashoffset="-98.0"/>
+        <circle class="pie-seg stroke-performance" transform="rotate(-90 70 70)" cx="70" cy="70" r="52" stroke-dasharray="63.3 263.4" stroke-dashoffset="-179.7"/>
+        <circle class="pie-seg stroke-structured" transform="rotate(-90 70 70)" cx="70" cy="70" r="52" stroke-dasharray="47.0 279.7" stroke-dashoffset="-245.0"/>
+        <circle class="pie-seg stroke-ai" transform="rotate(-90 70 70)" cx="70" cy="70" r="52" stroke-dasharray="30.7 296.1" stroke-dashoffset="-294.1"/>
+        <text class="pie-pct" x="112" y="39">30%</text>
+        <text class="pie-pct" x="94" y="116">25%</text>
+        <text class="pie-pct" x="28" y="101">20%</text>
+        <text class="pie-pct" x="24" y="46">15%</text>
+        <text class="pie-pct" x="54" y="21">10%</text>
+        <text class="pie-center-num" x="70" y="72">100</text>
+        <text class="pie-center-label" x="70" y="90" data-i18n="pieCenter">總分</text>
+      </svg>
+      <ul class="weight-legend">
+        <li><i class="swatch seg-crawl"></i><span data-i18n="dimCrawl">可抓取與可索引</span><strong>30%</strong></li>
+        <li><i class="swatch seg-content"></i><span data-i18n="dimStructure">頁面結構與內容</span><strong>25%</strong></li>
+        <li><i class="swatch seg-performance"></i><span data-i18n="dimPerf">效能與行動體驗</span><strong>20%</strong></li>
+        <li><i class="swatch seg-structured"></i><span data-i18n="dimTrust">結構化資料與信任</span><strong>15%</strong></li>
+        <li><i class="swatch seg-ai"></i><span data-i18n="dimAi">AI 搜尋與社群就緒</span><strong>10%</strong></li>
+      </ul>
+      </div>
+    </div>
+    <p data-i18n="howBody">通過滿分、警告半分、不通過零分。五面向依上圖佔比加權。致命封頂：noindex 或 HTTP 4xx/5xx 上限 30、擋 Googlebot 35、沒 HTTPS 50、空殼頁 60。量不到的不計分，會標示。共 30 項計分（另 2 項參考）。標準從嚴：85 分以上算好、95 以上才優秀，照清單做滿也不再自動一百分。</p>
+    <p data-i18n="perfNote">效能看抓取時間、頁面大小、混用 http、手機設定。不量真人速度（LCP、CLS），那看 PageSpeed Insights。</p>
+  </details>
+  <details class="fold-block how-fold">
+    <summary data-i18n="missTitle">最常漏的</summary>
+    <p data-i18n="missBody">標題寫給自己看、搜尋摘要（meta description）沒寫、分享沒預覽圖、網站地圖（sitemap）沒交給 Google、圖片沒說明文字（alt）。多半幾分鐘修好。</p>
+  </details>
+  </div>
+
+  <section class="guide-links" aria-label="Guides">
+    <h2 data-i18n="guideTitle">指南</h2>
+    <ul class="guide-list">
+      <li><a href="../guide/seo-checklist" data-i18n="guideSeo">SEO 檢查清單：標題、網站地圖、分享圖</a>
+        <p data-i18n="guideSeoSub">搜尋引擎先看的幾項，每項講是什麼、怎麼查、怎麼修。</p></li>
+      <li><a href="../guide/security-headers" data-i18n="guideSec">安全標頭白話版</a>
+        <p data-i18n="guideSecSub">HSTS、CSP、X-Frame-Options 各擋什麼、怎麼查、怎麼加。</p></li>
+    </ul>
+  </section>
+
+  <section class="faq" aria-label="Common questions">
+    <h2 data-i18n="faqTitle">常見問題</h2>
+    <details><summary data-i18n="faq1q">這工具檢測什麼？</summary>
+      <p data-i18n="faq1a">貼上網址，給 SEO、設計、安全三科分數（各 100 分），再依 P0／P1／P2 排好先修哪件，每件附在你的頁面上實際抓到的證據。</p></details>
+    <details><summary data-i18n="faq2q">要註冊嗎？網址會被存下來嗎？</summary>
+      <p data-i18n="faq2a">不用註冊，網址不存，報告當場產生。深度檢測（全站抽樣 20 頁＋安全檢查）分享連結就解鎖。</p></details>
+    <details><summary data-i18n="faq3q">分數怎麼算的？</summary>
+      <p data-i18n="faq3a">程式規則，不是 AI 感覺：通過滿分、警告半分、不通過零分，五個面向加權。85 分以上算好、95 以上才優秀。網頁版設計分是程式估計，不是真渲染量測。</p></details>
+    <details><summary data-i18n="faq4q">能幫我直接修好嗎？</summary>
+      <p data-i18n="faq4a">機械項目（缺的標籤、robots.txt、網站地圖、安全標頭）可用免費 CLI 修，它會開一個修復 PR 給你先看再合併。文字和內容還是你自己決定。</p></details>
+  </section>
+</main>
+
+<footer>
+  <span>SITE·HEALTH</span>
+  <span data-i18n="footer">開源（MIT）。診斷而已，不保證排名。</span>
+  <a href="../api" data-i18n="devDocs">開發者文件</a>
+  <a href="../">English</a>
+  <a href="../guide/seo-checklist" data-i18n="guideSeo">SEO 檢查清單：標題、網站地圖、分享圖</a>
+  <a href="../guide/security-headers" data-i18n="guideSec">安全標頭白話版</a>
+  <a href="../privacy">Privacy · 隱私</a>
+  <a href="https://github.com/lalawgwg99/seo-audit-skill/issues" rel="noopener" data-i18n="feedback">意見回饋</a>
+  <a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a>
+</footer>
+
+<script type="module" src="../assets/app.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9d177a327b7a48dcb7f0f7d5759751ad"}'></script>
+</body>
+</html>

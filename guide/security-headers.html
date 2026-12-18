@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安全標頭白話版：HSTS、CSP 各擋什麼、怎麼加</title>
+<meta name="description" content="安全標頭白話說明：HSTS、CSP、X-Frame-Options、X-Content-Type-Options、Referrer-Policy、Permissions-Policy，每個講擋什麼、怎麼查、怎麼加。">
+<link rel="canonical" href="https://seo-audit-skill.pages.dev/guide/security-headers">
+<meta property="og:title" content="安全標頭白話版：HSTS、CSP 各擋什麼、怎麼加">
+<meta property="og:description" content="每個安全標頭講擋什麼、怎麼查、怎麼加。加完貼回工具複測。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://seo-audit-skill.pages.dev/guide/security-headers">
+<meta property="og:image" content="https://seo-audit-skill.pages.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="安全標頭白話版：HSTS、CSP 各擋什麼、怎麼加">
+<meta name="twitter:description" content="每個安全標頭講擋什麼、怎麼查、怎麼加。加完貼回工具複測。">
+<meta name="twitter:image" content="https://seo-audit-skill.pages.dev/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Article","headline":"安全標頭白話版：HSTS、CSP 各擋什麼、怎麼加","inLanguage":"zh-Hant","mainEntityOfPage":"https://seo-audit-skill.pages.dev/guide/security-headers"},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"安全標頭加了會不會把網站弄壞？","acceptedAnswer":{"@type":"Answer","text":"多數不會。HSTS、X-Content-Type-Options、Referrer-Policy、Permissions-Policy 加了通常沒副作用。CSP 要小心，寫太嚴會擋掉自己的圖片和程式，先用寬鬆版或 report-only 模式試。"}},
+{"@type":"Question","name":"安全分數滿分就代表網站不會被駭嗎？","acceptedAnswer":{"@type":"Answer","text":"不代表。安全標頭只是公開看得到的設定，滿分表示這層沒漏。程式漏洞、弱密碼、沒更新的套件，標頭看不出來。"}},
+{"@type":"Question","name":"怎麼查自己的安全標頭？","acceptedAnswer":{"@type":"Answer","text":"把網址貼到網站健檢工具，安全那一科會逐項列出有沒有、證據是什麼。也可以在終端機打 curl -I 你的網址看回應標頭。"}}
+]}]}
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../zh/">SITE·HEALTH</a>
+  <nav class="guide-nav" aria-label="指南導覽">
+    <a href="../zh/">網站健檢工具</a>
+    <a href="seo-checklist">SEO 檢查清單</a>
+    <a href="../api">API 文件</a>
+    <a href="../privacy">隱私</a>
+  </nav>
+</header>
+<main class="guide-main">
+  <h1>安全標頭白話版</h1>
+  <p class="lede">安全標頭是伺服器回應時附的一張小紙條，告訴瀏覽器「這個站要這樣保護」。加了客人完全無感，少了卻可能被鑽空子。先把網址貼到<a href="../zh/">網站健檢工具</a>看自己缺哪幾個，再回來照著補。</p>
+
+  <h2>先講清楚：標頭不是全部</h2>
+  <p>安全標頭管的是瀏覽器這一端能擋的攻擊。它擋不了弱密碼、沒更新的套件、程式本身的漏洞。標頭補齊是基本功，不是免死金牌。工具的安全分數只看公開回應，不做滲透測試，這一點先講明。</p>
+
+  <h2>1. HSTS：強制用加密連線</h2>
+  <p><strong>擋什麼：</strong>客人打網址沒加 https 時，先走一段沒加密的路，可能被中間人攔下來看或竄改。HSTS 告訴瀏覽器「以後這個站一律用 https」，連第一次之後都不走明文。</p>
+  <p><strong>怎麼查：</strong>看回應裡有沒有 <code>Strict-Transport-Security</code>，天數夠不夠長（建議至少 180 天，最好一年），有沒有含子網域。</p>
+  <p><strong>怎麼加：</strong><code>Strict-Transport-Security: max-age=31536000; includeSubDomains</code>。注意：加上之後子網域也必須支援 https，沒支援的子站會打不開，先確認再加。</p>
+
+  <h2>2. CSP：程式只能從清單上的地方載入</h2>
+  <p><strong>擋什麼：</strong>網站被塞進惡意程式（XSS）時，CSP 是最後一道門：不在清單上的來源，瀏覽器直接不執行。就算有漏洞，傷害也被關在籠子裡。</p>
+  <p><strong>怎麼查：</strong>看回應裡有沒有 <code>Content-Security-Policy</code>。沒有就是完全沒這道門。</p>
+  <p><strong>怎麼加：</strong>這是最需要小心的標頭，寫太嚴會擋掉自己的圖片、字型和統計程式。先盤點站上用到哪些外部來源，再寫清單；不確定就先用 <code>Content-Security-Policy-Report-Only</code> 只回報不阻擋，觀察一陣子再正式啟用。工具的自動修復故意不自動加 CSP，就是怕猜錯弄壞你的站。</p>
+
+  <h2>3. X-Frame-Options：不讓別人把你的站嵌進假頁面</h2>
+  <p><strong>擋什麼：</strong>詐騙頁面把你的網站嵌在透明框裡，客人以為在點你的按鈕，其實點的是下面的假按鈕（點擊劫持）。</p>
+  <p><strong>怎麼查：</strong>看回應有沒有 <code>X-Frame-Options</code>，或 CSP 裡有沒有 <code>frame-ancestors</code>。</p>
+  <p><strong>怎麼加：</strong>不需要被嵌入的站直接寫 <code>X-Frame-Options: DENY</code>；只准自己嵌入寫 <code>SAMEORIGIN</code>。</p>
+
+  <h2>4. X-Content-Type-Options：檔案是什麼就是什麼</h2>
+  <p><strong>擋什麼：</strong>有人上傳一個假裝是圖片的程式檔，瀏覽器自己猜類型、把程式當網頁執行。這個標頭叫瀏覽器不要猜，照伺服器宣告的類型處理。</p>
+  <p><strong>怎麼查／怎麼加：</strong>一行就好：<code>X-Content-Type-Options: nosniff</code>。幾乎沒有副作用，看到缺就補。</p>
+
+  <h2>5. Referrer-Policy：不要把客人從哪來全講出去</h2>
+  <p><strong>擋什麼：</strong>客人點連結去別的站時，瀏覽器預設會告訴對方完整來源網址，可能連帶洩漏網址裡的參數。這個標頭決定講多少。</p>
+  <p><strong>怎麼加：</strong>常用值 <code>Referrer-Policy: strict-origin-when-cross-origin</code>，去別站只講網域、不講完整路徑。</p>
+
+  <h2>6. Permissions-Policy：相機麥克風預設關閉</h2>
+  <p><strong>擋什麼：</strong>頁面裡的第三方程式偷偷要求相機、麥克風、定位。先宣告用不到，瀏覽器就不會給。</p>
+  <p><strong>怎麼加：</strong>用不到就全關：<code>Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()</code>。有用到哪個就把那個拿掉。</p>
+
+  <h2>一次補齊的範例（Cloudflare Pages）</h2>
+  <p>Cloudflare Pages 在專案根目錄放一個 <code>_headers</code> 檔；其他主機在伺服器設定加同樣的標頭。CSP 那行要依你站上實際用到的來源調整，不要整段照抄。</p>
+  <pre><code>/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'</code></pre>
+  <p>想自己查回應標頭，終端機打 <code>curl -I https://你的網址</code> 就看得到。嫌麻煩就用工具，缺哪個、證據是什麼都列好。</p>
+
+  <div class="guide-cta">
+    <p><strong>補完想確認？</strong>把網址貼回工具複測，安全那科會逐項更新。</p>
+    <a class="cta-link" href="../zh/">檢測我的網站</a>
+  </div>
+
+  <h2>常見問題</h2>
+  <h3>安全標頭加了會不會把網站弄壞？</h3>
+  <p>多數不會。HSTS、X-Content-Type-Options、Referrer-Policy、Permissions-Policy 加了通常沒副作用。CSP 要小心，寫太嚴會擋掉自己的圖片和程式，先用寬鬆版或 report-only 模式試。</p>
+  <h3>安全分數滿分就代表網站不會被駭嗎？</h3>
+  <p>不代表。安全標頭只是公開看得到的設定，滿分表示這層沒漏。程式漏洞、弱密碼、沒更新的套件，標頭看不出來。</p>
+  <h3>怎麼查自己的安全標頭？</h3>
+  <p>把網址貼到<a href="../zh/">網站健檢工具</a>，安全那一科會逐項列出有沒有、證據是什麼。也可以在終端機打 <code>curl -I 你的網址</code> 看回應標頭。</p>
+</main>
+<footer>
+  <span>SITE·HEALTH</span>
+  <a href="../zh/">網站健檢工具</a>
+  <a href="seo-checklist">SEO 檢查清單</a>
+  <a href="../api">API 文件</a>
+  <a href="../privacy">隱私</a>
+  <a href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener">GitHub</a>
+  <a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a>
+</footer>
+</body>
+</html>

@@ -6,16 +6,30 @@
 <title>Site Health Check — paste a URL, find what to fix first</title>
 <meta name="description" content="Free website health check: paste a URL to find the SEO, design and security issues to fix first, with a P0/P1/P2 fix list and evidence.">
 <link rel="canonical" href="https://seo-audit-skill.pages.dev/">
+<link rel="alternate" hreflang="en" href="https://seo-audit-skill.pages.dev/">
+<link rel="alternate" hreflang="zh-Hant" href="https://seo-audit-skill.pages.dev/zh/">
+<link rel="alternate" hreflang="x-default" href="https://seo-audit-skill.pages.dev/">
 <meta property="og:title" content="Site Health Check — what to fix first">
 <meta property="og:description" content="Paste a URL, get SEO, design and security scores, what to fix first, and evidence for every item.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://seo-audit-skill.pages.dev/">
 <meta property="og:image" content="https://seo-audit-skill.pages.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://seo-audit-skill.pages.dev/assets/og.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"Site Health Check","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Free website health check: SEO score, design signals, site type, monetization gate and prioritised fixes with evidence."}
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","name":"Site Health Check","url":"https://seo-audit-skill.pages.dev/","inLanguage":["en","zh-Hant"]},
+{"@type":"WebApplication","name":"Site Health Check","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://seo-audit-skill.pages.dev/","description":"Free website health check: SEO score, design signals, site type, monetization gate and prioritised fixes with evidence."},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What does this check?","acceptedAnswer":{"@type":"Answer","text":"Paste a URL and it scores SEO, design and security out of 100, then lists what to fix first (P0/P1/P2) with the evidence it found on your page."}},
+{"@type":"Question","name":"Do I need to sign up? Is my URL stored?","acceptedAnswer":{"@type":"Answer","text":"No sign-up. URLs are not stored; the report is made on the spot. The deep check (20-page sample plus security) unlocks by sharing the link."}},
+{"@type":"Question","name":"How is the score worked out?","acceptedAnswer":{"@type":"Answer","text":"Rules, not AI opinion: pass = full points, warning = half, fail = zero, weighted across five parts. 85+ is good, 95+ is excellent. The design score on the web is a code estimate, not a render."}},
+{"@type":"Question","name":"Can it fix my site for me?","acceptedAnswer":{"@type":"Answer","text":"Mechanical items (missing tags, robots.txt, sitemap, security headers) can be fixed by the free CLI, which opens a pull request you review first. Wording and content stay your call."}}
+]}]}
 </script>
   <meta name="twitter:title" content="Site Health Check — paste a URL, find what to fix first">
   <meta name="twitter:description" content="Free website health check: paste a URL to find the SEO, design and security issues to fix first, with a P0/P1/P2 fix list and evidence.">
@@ -24,6 +38,7 @@
 <header class="top">
   <a class="brand" href="./">SITE·HEALTH</a>
   <span class="top-links">
+    <a href="zh/">繁中版</a>
     <a href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener">GitHub</a>
     <button id="lang-toggle" type="button" aria-label="Switch language">繁中</button>
   </span>
@@ -406,12 +421,37 @@
     <p data-i18n="missBody">Title written for the owner, no search summary (meta description), share links with no image, sitemap never given to Google, images with no alt text. Most take minutes to fix.</p>
   </details>
   </div>
+
+  <section class="guide-links" aria-label="Guides">
+    <h2 data-i18n="guideTitle">Guides (Traditional Chinese)</h2>
+    <ul class="guide-list">
+      <li><a href="guide/seo-checklist" data-i18n="guideSeo">SEO checklist: title, sitemap, share image</a>
+        <p data-i18n="guideSeoSub">The items search engines check first, what each one is, how to check and fix it.</p></li>
+      <li><a href="guide/security-headers" data-i18n="guideSec">Security headers, in plain words</a>
+        <p data-i18n="guideSecSub">HSTS, CSP, X-Frame-Options: what they stop, how to check, how to add them.</p></li>
+    </ul>
+  </section>
+
+  <section class="faq" aria-label="Common questions">
+    <h2 data-i18n="faqTitle">Common questions</h2>
+    <details><summary data-i18n="faq1q">What does this check?</summary>
+      <p data-i18n="faq1a">Paste a URL and it scores SEO, design and security out of 100, then lists what to fix first (P0/P1/P2) with the evidence it found on your page.</p></details>
+    <details><summary data-i18n="faq2q">Do I need to sign up? Is my URL stored?</summary>
+      <p data-i18n="faq2a">No sign-up. URLs are not stored; the report is made on the spot. The deep check (20-page sample plus security) unlocks by sharing the link.</p></details>
+    <details><summary data-i18n="faq3q">How is the score worked out?</summary>
+      <p data-i18n="faq3a">Rules, not AI opinion: pass = full points, warning = half, fail = zero, weighted across five parts. 85+ is good, 95+ is excellent. The design score on the web is a code estimate, not a render.</p></details>
+    <details><summary data-i18n="faq4q">Can it fix my site for me?</summary>
+      <p data-i18n="faq4a">Mechanical items (missing tags, robots.txt, sitemap, security headers) can be fixed by the free CLI, which opens a pull request you review first. Wording and content stay your call.</p></details>
+  </section>
 </main>
 
 <footer>
   <span>SITE·HEALTH</span>
   <span data-i18n="footer">Open source (MIT). Diagnostic only, no ranking guarantee.</span>
   <a href="api" data-i18n="devDocs">Developer docs</a>
+  <a href="zh/">繁中版</a>
+  <a href="guide/seo-checklist" data-i18n="guideSeo">SEO checklist: title, sitemap, share image</a>
+  <a href="guide/security-headers" data-i18n="guideSec">Security headers, in plain words</a>
   <a href="privacy">Privacy · 隱私</a>
   <a href="https://github.com/lalawgwg99/seo-audit-skill/issues" rel="noopener" data-i18n="feedback">Feedback · 意見回饋</a>
   <a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a>

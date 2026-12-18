@@ -1,4 +1,5 @@
 import { RECOMMENDATIONS, CONTACT_EMAIL } from "./config.js";
+import { buildShareData } from "./share-text.js";
 
 // The audit engine (~220KB of modules) is only needed after the user
 // runs an audit (rendering consequences, proxy fallback, autofix list),
@@ -186,6 +187,20 @@ const I18N = {
     errUnreachableNext: ["Check the address opens in your browser", "If the site is up but we cannot reach it, run the local CLI or agent skill from GitHub"],
     errCrawlNext: ["Try again in a moment", "Or run the local CLI with --crawl for a full crawl"],
     errGenericNext: ["Try again in a moment", "Check the address opens in your browser", "Or run the local CLI / agent skill from GitHub"],
+    guideTitle: "Guides (Traditional Chinese)",
+    guideSeo: "SEO checklist: title, sitemap, share image",
+    guideSeoSub: "The items search engines check first, what each one is, how to check and fix it.",
+    guideSec: "Security headers, in plain words",
+    guideSecSub: "HSTS, CSP, X-Frame-Options: what they stop, how to check, how to add them.",
+    faqTitle: "Common questions",
+    faq1q: "What does this check?",
+    faq1a: "Paste a URL and it scores SEO, design and security out of 100, then lists what to fix first (P0/P1/P2) with the evidence it found on your page.",
+    faq2q: "Do I need to sign up? Is my URL stored?",
+    faq2a: "No sign-up. URLs are not stored; the report is made on the spot. The deep check (20-page sample plus security) unlocks by sharing the link.",
+    faq3q: "How is the score worked out?",
+    faq3a: "Rules, not AI opinion: pass = full points, warning = half, fail = zero, weighted across five parts. 85+ is good, 95+ is excellent. The design score on the web is a code estimate, not a render.",
+    faq4q: "Can it fix my site for me?",
+    faq4a: "Mechanical items (missing tags, robots.txt, sitemap, security headers) can be fixed by the free CLI, which opens a pull request you review first. Wording and content stay your call.",
     errRepoNotFound: "That repository was not found — it may not exist or may be private.",
     errRepoNotFoundNext: ["Check the owner/repo spelling", "Private repos cannot be checked here; run the CLI with your own GITHUB_TOKEN"],
     errRepoRate: "GitHub's free API quota is used up for now (60 requests/hour without sign-in).",
@@ -352,6 +367,20 @@ const I18N = {
     errUnreachableNext: ["確認網址用瀏覽器打得開", "網站正常但我們連不到時，改用 GitHub 上的本機 CLI 或 agent skill"],
     errCrawlNext: ["等一下再試一次", "或用本機 CLI 的 --crawl 爬全站"],
     errGenericNext: ["等一下再試一次", "確認網址用瀏覽器打得開", "或改用 GitHub 上的本機 CLI／agent skill"],
+    guideTitle: "指南",
+    guideSeo: "SEO 檢查清單：標題、網站地圖、分享圖",
+    guideSeoSub: "搜尋引擎先看的幾項，每項講是什麼、怎麼查、怎麼修。",
+    guideSec: "安全標頭白話版",
+    guideSecSub: "HSTS、CSP、X-Frame-Options 各擋什麼、怎麼查、怎麼加。",
+    faqTitle: "常見問題",
+    faq1q: "這工具檢測什麼？",
+    faq1a: "貼上網址，給 SEO、設計、安全三科分數（各 100 分），再依 P0／P1／P2 排好先修哪件，每件附在你的頁面上實際抓到的證據。",
+    faq2q: "要註冊嗎？網址會被存下來嗎？",
+    faq2a: "不用註冊，網址不存，報告當場產生。深度檢測（全站抽樣 20 頁＋安全檢查）分享連結就解鎖。",
+    faq3q: "分數怎麼算的？",
+    faq3a: "程式規則，不是 AI 感覺：通過滿分、警告半分、不通過零分，五個面向加權。85 分以上算好、95 以上才優秀。網頁版設計分是程式估計，不是真渲染量測。",
+    faq4q: "能幫我直接修好嗎？",
+    faq4a: "機械項目（缺的標籤、robots.txt、網站地圖、安全標頭）可用免費 CLI 修，它會開一個修復 PR 給你先看再合併。文字和內容還是你自己決定。",
     errRepoNotFound: "找不到這個倉庫——可能不存在，或是私人倉庫。",
     errRepoNotFoundNext: ["檢查 owner/repo 有沒有打錯", "私人倉庫不能在這裡檢測；改用 CLI 帶你自己的 GITHUB_TOKEN"],
     errRepoRate: "GitHub 免費 API 次數暫時用完了（未登入每小時 60 次）。",
@@ -361,7 +390,10 @@ const I18N = {
   },
 };
 
-let lang = (navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en";
+// /zh/ declares data-default-lang="zh" so the Traditional Chinese page
+// opens in Chinese regardless of browser language; the toggle still works.
+let lang = document.documentElement.dataset.defaultLang === "zh" ? "zh"
+  : (navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en";
 let lastReport = null;
 let lastCrawl = null;
 let auditMode = "single"; // "single" | "crawl"
@@ -387,11 +419,7 @@ function applyLang() {
 const UNLOCK_KEY = "site-health:deep-unlock";
 const isUnlocked = () => { try { return !!localStorage.getItem(UNLOCK_KEY); } catch { return false; } };
 async function shareAndUnlock() {
-  const shareData = {
-    title: "Site Health Check",
-    text: I18N[lang].shareText,
-    url: "https://seo-audit-skill.pages.dev/",
-  };
+  const shareData = buildShareData(lastReport, lang, I18N[lang].shareText);
   try {
     if (navigator.share) await navigator.share(shareData);
     else await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO 檢查清單：標題、網站地圖、分享圖一次看懂</title>
+<meta name="description" content="白話 SEO 檢查清單：標題、搜尋摘要、標準網址、網站地圖、分享圖、圖片說明、內部連結、結構化資料，每項講是什麼、怎麼查、怎麼修。">
+<link rel="canonical" href="https://seo-audit-skill.pages.dev/guide/seo-checklist">
+<meta property="og:title" content="SEO 檢查清單：標題、網站地圖、分享圖一次看懂">
+<meta property="og:description" content="每項講是什麼、怎麼查、怎麼修。修完貼回工具複測，看分數有沒有動。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://seo-audit-skill.pages.dev/guide/seo-checklist">
+<meta property="og:image" content="https://seo-audit-skill.pages.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SEO 檢查清單：標題、網站地圖、分享圖一次看懂">
+<meta name="twitter:description" content="每項講是什麼、怎麼查、怎麼修。修完貼回工具複測，看分數有沒有動。">
+<meta name="twitter:image" content="https://seo-audit-skill.pages.dev/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Article","headline":"SEO 檢查清單：標題、網站地圖、分享圖一次看懂","inLanguage":"zh-Hant","mainEntityOfPage":"https://seo-audit-skill.pages.dev/guide/seo-checklist"},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"SEO 檢查先做哪三件最有效？","acceptedAnswer":{"@type":"Answer","text":"先確認每一頁有寫給客人看的標題和搜尋摘要，再把網站地圖交給 Google Search Console，最後補分享圖。其他項目之後慢慢補。"}},
+{"@type":"Question","name":"分數高就代表排名會好嗎？","acceptedAnswer":{"@type":"Answer","text":"不代表。分數高只是地基沒漏，排名還看內容有沒有回答搜尋的人想問的問題。地基修好，內容才有機會被看見。"}},
+{"@type":"Question","name":"怎麼知道自己修好了？","acceptedAnswer":{"@type":"Answer","text":"把網址貼回網站健檢工具複測，看那一項從警告或不通過變成通過，分數和證據都會寫出來。"}}
+]}]}
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../zh/">SITE·HEALTH</a>
+  <nav class="guide-nav" aria-label="指南導覽">
+    <a href="../zh/">網站健檢工具</a>
+    <a href="security-headers">安全標頭指南</a>
+    <a href="../api">API 文件</a>
+    <a href="../privacy">隱私</a>
+  </nav>
+</header>
+<main class="guide-main">
+  <h1>SEO 檢查清單</h1>
+  <p class="lede">搜尋引擎先看的，就是下面這幾項。每一項都講三件事：是什麼、怎麼查、怎麼修。全部不用懂程式，改的都是頁面最上面那幾行設定。想先知道自己缺哪幾項，把網址貼到<a href="../zh/">網站健檢工具</a>，一分鐘看完再回來照著修。</p>
+
+  <h2>1. 標題（title）</h2>
+  <p><strong>是什麼：</strong>搜尋結果裡那行大字，也是瀏覽器分頁上的字。寫給客人看，不要只寫公司名或「首頁」。</p>
+  <p><strong>怎麼查：</strong>搜尋自己的網站，看標題有沒有講清這頁在賣什麼、幫誰解決什麼問題。</p>
+  <p><strong>怎麼修：</strong>每頁一個標題，重要字放前面，長度大約 15 到 30 個中文字。例：「免費網站健檢 — 貼網址，看先改哪裡」比「網站首頁」有用。</p>
+
+  <h2>2. 搜尋摘要（meta description）</h2>
+  <p><strong>是什麼：</strong>標題下面那兩行小字，客人決定要不要點進來，多半看這段。</p>
+  <p><strong>怎麼查：</strong>檢測報告會寫有沒有、幾字。太短沒資訊，太長會被切掉。</p>
+  <p><strong>怎麼修：</strong>用一句話講這頁有什麼、客人能拿到什麼，大約 50 到 80 個中文字。每頁寫自己的，不要全站同一句。</p>
+
+  <h2>3. 標準網址（canonical）</h2>
+  <p><strong>是什麼：</strong>告訴搜尋引擎「這一頁的正式網址是這個」。同一頁如果有好幾個網址（加參數、加斜線），沒宣告的話搜尋引擎可能把力氣分散在重複頁面上。</p>
+  <p><strong>怎麼查：</strong>檢測報告會指出有沒有、指向哪裡。指向自己才算對。</p>
+  <p><strong>怎麼修：</strong>在頁面 head 加一行 <code>&lt;link rel="canonical" href="這一頁的完整網址"&gt;</code>。</p>
+
+  <h2>4. 大標題與段落標題（H1、H2）</h2>
+  <p><strong>是什麼：</strong>頁面上看得到的大標題（H1）和段落標題（H2）。搜尋引擎靠它們理解這頁在講什麼，客人也靠它們掃讀。</p>
+  <p><strong>怎麼查：</strong>一頁一個 H1，講清主題；段落用 H2 分，不要跳級（H1 直接跳 H3）。</p>
+  <p><strong>怎麼修：</strong>把「歡迎光臨」這種話換成客人會搜的字。標題不是裝飾，是路標。</p>
+
+  <h2>5. 網站地圖（sitemap）交給 Google</h2>
+  <p><strong>是什麼：</strong>一份列出你全部頁面的清單檔（sitemap.xml），讓搜尋引擎不用猜就知道有哪些頁。</p>
+  <p><strong>怎麼查：</strong>瀏覽器打開「你的網址/sitemap.xml」，看不看得到清單；robots.txt 裡有沒有寫 Sitemap 那一行。</p>
+  <p><strong>怎麼修：</strong>多數架站工具能自動產生。產生後到 Google Search Console 提交一次，之後新頁面它自己會來抓。這一步工具代做不了，要你自己登入提交。</p>
+
+  <h2>6. 分享圖（Open Graph）</h2>
+  <p><strong>是什麼：</strong>連結貼到 LINE、Facebook、X 時跳出的那張圖和標題。沒設定就常常是一片空白，客人不敢點。</p>
+  <p><strong>怎麼查：</strong>把自己的連結貼到 LINE 給自己看，或用工具的小工具「分享預覽」檢查。</p>
+  <p><strong>怎麼修：</strong>準備一張 1200×630 的圖，在 head 加 og:title、og:description、og:image，並宣告 og:image:width 和 height，預覽才不會又小又慢。</p>
+
+  <h2>7. 圖片說明（alt）</h2>
+  <p><strong>是什麼：</strong>圖片的文字說明。看不到圖的人靠它理解，搜尋引擎也靠它知道圖裡是什麼。</p>
+  <p><strong>怎麼查：</strong>檢測報告會算幾張圖缺說明。</p>
+  <p><strong>怎麼修：</strong>用一句白話寫圖裡的東西，例如「白色變頻冰箱正面」。裝飾用的圖可以留空，但不要全站都留空。</p>
+
+  <h2>8. 內部連結</h2>
+  <p><strong>是什麼：</strong>自己站內頁面互相連的連結。搜尋引擎沿著連結走遍你的站，客人也沿著連結找到下一頁。</p>
+  <p><strong>怎麼查：</strong>首頁有沒有連到主要頁面和指南文章；重要頁面是不是只能靠搜尋才找得到。</p>
+  <p><strong>怎麼修：</strong>在相關段落自然連過去，連結文字寫清楚去哪（「SEO 檢查清單」），不要寫「點這裡」。</p>
+
+  <h2>9. 結構化資料（JSON-LD）</h2>
+  <p><strong>是什麼：</strong>寫給機器看的資料標籤，告訴搜尋引擎這頁是文章、商品、常見問題還是工具。寫對了，搜尋結果可能多出星等、問答等版面。</p>
+  <p><strong>怎麼查：</strong>檢測報告會寫有幾種。內容必須跟頁面上看得到的文字一致，亂寫會被當作弊。</p>
+  <p><strong>怎麼修：</strong>先加 WebSite 和你頁面類型那一種（Article、FAQPage、Product），問答就把頁面上真的有的問答寫進去。</p>
+
+  <h2>10. HTTPS 與手機版</h2>
+  <p><strong>是什麼：</strong>網址開頭的 https 是加密連線，沒它瀏覽器會警告客人。手機版是頁面在小螢幕上能不能讀、按鈕好不好按。</p>
+  <p><strong>怎麼查：</strong>用手機打開自己的站，字會不會太小、要不要左右滑、按鈕點不點得到。</p>
+  <p><strong>怎麼修：</strong>HTTPS 現在多數主機免費開。手機版先守三件事：字至少 14px、按鈕至少 44px 高、內容不要貼齊螢幕邊。</p>
+
+  <div class="guide-cta">
+    <p><strong>修完想確認？</strong>把網址貼回工具複測，看哪幾項變成通過。</p>
+    <a class="cta-link" href="../zh/">檢測我的網站</a>
+  </div>
+
+  <h2>常見問題</h2>
+  <h3>SEO 檢查先做哪三件最有效？</h3>
+  <p>先確認每一頁有寫給客人看的標題和搜尋摘要，再把網站地圖交給 Google Search Console，最後補分享圖。其他項目之後慢慢補。</p>
+  <h3>分數高就代表排名會好嗎？</h3>
+  <p>不代表。分數高只是地基沒漏，排名還看內容有沒有回答搜尋的人想問的問題。地基修好，內容才有機會被看見。</p>
+  <h3>怎麼知道自己修好了？</h3>
+  <p>把網址貼回<a href="../zh/">網站健檢工具</a>複測，看那一項從警告或不通過變成通過，分數和證據都會寫出來。</p>
+</main>
+<footer>
+  <span>SITE·HEALTH</span>
+  <a href="../zh/">網站健檢工具</a>
+  <a href="security-headers">安全標頭指南</a>
+  <a href="../api">API 文件</a>
+  <a href="../privacy">隱私</a>
+  <a href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener">GitHub</a>
+  <a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a>
+</footer>
+</body>
+</html>

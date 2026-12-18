@@ -969,24 +969,51 @@ function checkHeadingScale(rules) {
     `${best.selector} { font-size: ${best.value} } ≈ ${fmtPx(best.px)}；門檻：<20px 標題不突出、20–25px 偏小、≥26px 合格。`));
 }
 
+// Similar shades (hover states, one-step greys, near-identical surface
+// tints) are one palette colour to a human, so counting raw hex values
+// punished disciplined sites: a grey ramp alone could add 8 "colours".
+// Colours within this RGB distance of a more frequent colour merge into
+// it. 32 merges shade steps (#111111/#222222 are 29 apart,
+// #F6F5F0/#ECEAE2 are 17) but keeps distinct hues and status colours
+// apart (brick #C84319 vs amber #B4690E are 44 apart, teal #146C6E vs
+// green #3E8E6E are 54). Calibrated 2026-12-18 on six live sites; see
+// docs/palette-calibration-2026-12-18.md. Thresholds are unchanged.
+export const PALETTE_CLUSTER_DISTANCE = 32;
+
+export function clusterPaletteColours(hexCounts, distance = PALETTE_CLUSTER_DISTANCE) {
+  // hexCounts: Map of 6-digit hex (no #) -> occurrence count. Most
+  // frequent colours become cluster representatives first, so a rare
+  // one-off shade merges into the main colour, not the other way round.
+  const reps = [];
+  const sorted = [...hexCounts.entries()].sort((a, b) => b[1] - a[1]);
+  for (const [hex] of sorted) {
+    const rgb = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const near = reps.some((r) =>
+      Math.hypot(rgb[0] - r[0], rgb[1] - r[1], rgb[2] - r[2]) <= distance);
+    if (!near) reps.push(rgb);
+  }
+  return reps.length;
+}
+
 function checkPalette(cssTextsAll) {
   const def = STATIC_DEFS["d-palette"];
-  const hexes = new Set();
+  const hexCounts = new Map();
   for (const css of cssTextsAll) {
     for (const m of css.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) {
       let h = m[1].toLowerCase();
       if (h.length === 3) h = [...h].map((c) => c + c).join("");
-      hexes.add(h);
+      hexCounts.set(h, (hexCounts.get(h) || 0) + 1);
     }
   }
-  if (hexes.size === 0) return makeCheck(def, "static", "unknown", ev(
+  if (hexCounts.size === 0) return makeCheck(def, "static", "unknown", ev(
     "No hex colours found in the CSS we got, so palette discipline cannot be judged statically. Not scored.",
     "拿到的 CSS 裡找不到色碼，靜態無法判斷配色紀律，不判定好壞。"));
-  const n = hexes.size;
+  const raw = hexCounts.size;
+  const n = clusterPaletteColours(hexCounts);
   const status = n <= 14 ? "pass" : n <= 24 ? "warn" : "fail";
   return makeCheck(def, "static", status, ev(
-    `${n} distinct hex colours in CSS. Thresholds: 14 or fewer is a disciplined palette, 15-24 is drifting, over 24 usually means one-off colours everywhere.`,
-    `CSS 裡有 ${n} 種不重複色碼；門檻：≤14 種是配色有紀律、15–24 種開始失控、>24 種多半到處是一次性顏色。`));
+    `${n} colours in CSS after merging similar shades (${raw} raw hex values). Thresholds: 14 or fewer is a disciplined palette, 15-24 is drifting, over 24 usually means one-off colours everywhere.`,
+    `合併相近色後 CSS 有 ${n} 種顏色（原始色碼 ${raw} 種）；門檻：≤14 種是配色有紀律、15–24 種開始失控、>24 種多半到處是一次性顏色。`));
 }
 
 export function staticDesignSignals(html, cssTexts = []) {
