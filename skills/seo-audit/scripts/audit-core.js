@@ -72,7 +72,7 @@ const TEXT = {
   },
   canonical: {
     en: ["Canonical URL", 'Add <link rel="canonical"> pointing to the preferred URL of this page.'],
-    zh: ["Canonical 標準網址", '加上 <link rel="canonical"> 指向此頁的首選網址。'],
+    zh: ["標準網址（canonical）", '加上 <link rel="canonical"> 指向此頁的首選網址。'],
   },
   "robots-meta": {
     en: ["Indexable (robots meta)", "Remove noindex if this page should appear in search results."],
@@ -88,15 +88,15 @@ const TEXT = {
   },
   title: {
     en: ["Title tag", "Write a unique title of roughly 30–60 characters (15–30 CJK characters) with the main keyword near the front. Very short or very long titles get truncated or rewritten."],
-    zh: ["Title 標題", "寫一個獨一無二、約 15–30 個中文字（英文 30–60 字元）的標題，主關鍵字放前面。"],
+    zh: ["標題（title）", "寫一個獨一無二、約 15–30 個中文字（英文 30–60 字元）的標題，主關鍵字放前面。"],
   },
   "meta-description": {
     en: ["Meta description", "Add a meta description of roughly 70–160 characters that sells the click."],
-    zh: ["Meta description 描述", "加上約 50–80 個中文字（英文 70–160 字元）的描述，寫給想點進來的人看。"],
+    zh: ["搜尋摘要（meta description）", "加上約 50–80 個中文字（英文 70–160 字元）的描述，寫給想點進來的人看。"],
   },
   h1: {
     en: ["H1 heading", "Add an H1 that states what the page is about (more than one is not penalised)."],
-    zh: ["H1 標題", "加一個 H1 講清楚這頁在講什麼（多個 H1 不扣分）。"],
+    zh: ["大標題（H1）", "加一個 H1 講清楚這頁在講什麼（多個 H1 不扣分）。"],
   },
   "heading-order": {
     en: ["Heading hierarchy", "Nest headings in order (H2 under H1, H3 under H2) without skipping levels."],

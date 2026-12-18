@@ -37,15 +37,16 @@
 <body>
 <header class="top">
   <a class="brand" href="./">SITE·HEALTH</a>
-  <span class="top-links">
-    <a href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener">GitHub</a>
-    <button id="lang-toggle" type="button" aria-label="Switch language">繁中</button>
-  </span>
   <nav class="cat-nav" aria-label="Categories">
     <button id="cat-site" type="button" class="cat-btn is-active" aria-pressed="true" data-i18n="catSite">Website check</button>
     <button id="cat-repo" type="button" class="cat-btn" aria-pressed="false" data-i18n="catRepo">Repo check</button>
     <button id="cat-tools" type="button" class="cat-btn" aria-pressed="false" data-i18n="catTools">Small tools</button>
+    <a class="cat-btn cat-link" href="guide/seo-checklist" data-i18n="catGuide">Guides</a>
   </nav>
+  <span class="top-links">
+    <a href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener">GitHub</a>
+    <button id="lang-toggle" type="button" aria-label="Switch language">繁中</button>
+  </span>
 </header>
 
 <main>
@@ -154,7 +155,6 @@
           </div>
         </details>
       </div>
-      <p class="example-row"><button id="example-btn" type="button" data-i18n="exampleBtn">See an example report</button></p>
       <ol id="progress-steps" class="progress-steps" hidden>
         <li data-step="fetch"><span data-i18n="stepFetch">Fetching the page</span></li>
         <li data-step="check"><span data-i18n="stepCheck">Running the checks</span></li>
@@ -176,29 +176,31 @@
     <aside class="sample-card" id="sample-card" aria-label="Example result">
       <p class="sample-head"><span data-i18n="sampleTitle">Example result</span> <span class="sample-url">example.com</span></p>
       <div class="sample-scores">
-        <div class="sample-score"><span class="trio-label">SEO</span><span class="sample-num num-warn">48</span></div>
-        <div class="sample-score"><span class="trio-label" data-i18n="scoreDesign">Design</span><span class="sample-num num-ok">75</span></div>
-        <div class="sample-score"><span class="trio-label" data-i18n="scoreSecurity">Security</span><span class="sample-num sample-locked" data-i18n="sampleLocked">Share to unlock</span></div>
+        <div class="sample-score"><span class="trio-label">SEO</span><span class="sample-num num-fail">48</span></div>
+        <div class="sample-score"><span class="trio-label" data-i18n="scoreDesign">Design</span><span class="sample-num num-warn">75</span></div>
+        <div class="sample-score"><span class="trio-label" data-i18n="scoreSecurity">Security</span><span class="sample-num sample-locked"><span data-i18n="sampleLocked">Share to see</span><small data-i18n="sampleLockedSub">Free, no sign-up</small></span></div>
       </div>
       <ol class="sample-fixes">
-        <li><strong>P1</strong> <span data-i18n="sampleFix1">No structured data (JSON-LD).</span></li>
-        <li><strong>P1</strong> <span data-i18n="sampleFix2">No canonical link.</span></li>
+        <li><strong>P0</strong> <span data-i18n="sampleFix1">No search summary (meta description): Google makes one up, visitors may not click.</span></li>
+        <li><strong>P0</strong> <span data-i18n="sampleFix2">No main heading (H1): visitors and Google cannot tell what the page is about.</span></li>
       </ol>
-      <p class="sample-note" data-i18n="sampleNote">Real check of example.com.</p>
+      <p class="sample-note" data-i18n="sampleNote">Real check of example.com: 10 P0 items, the two most urgent shown.</p>
       <p class="sample-more"><button id="sample-btn" type="button" data-i18n="sampleBtn">Full example report</button></p>
     </aside>
   </section>
 
-  <section class="get-three" id="flow" aria-label="What you get">
-    <h2 data-i18n="getTitle">What you get</h2>
-    <ol class="get-list">
-      <li><span class="get-no">01</span><div><strong data-i18n="get1">Three scores</strong><span data-i18n="get1Sub">SEO, design, security — each /100.</span></div></li>
-      <li><span class="get-no">02</span><div><strong data-i18n="get2">Fix list, in order</strong><span data-i18n="get2Sub">P0 first, P2 last. Evidence on every item.</span></div></li>
-      <li><span class="get-no">03</span><div><strong data-i18n="get3">A fix spec for your AI</strong><span data-i18n="get3Sub">Copy, paste to your AI, it fixes item by item.</span></div></li>
-    </ol>
+  <section class="ai-preview" aria-label="AI fix preview">
+    <div class="ai-preview-copy">
+      <h2 data-i18n="aiPreviewTitle">One tap to your AI, like this</h2>
+      <p data-i18n="aiPreviewBody">After the check, tap “Copy for your AI to fix” and paste it to your AI. It works down the list, shows each diff, and reports back by job id.</p>
+    </div>
+    <pre class="ai-preview-code">Fix the issues below on https://example.com (stack: unknown/static, site type: other). Work in P0 -&gt; P1 -&gt; P2 order, show the diff for each, and do not change visible copy meaning. After each fix, verify as stated.
+J01. [P0] Meta description — evidence: missing. Fix: Add a meta description of roughly 70–160 characters that sells the click. Verify: Re-run: "meta-description" should pass. (est. 0.5h) Report back by job id when done.
+J02. [P0] H1 heading — evidence: no H1. Fix: Add an H1 that states what the page is about. Verify: Re-run: "h1" should pass. (est. 0.5h) Report back by job id when done.</pre>
   </section>
 
   <section id="result" hidden>
+    <p class="retest-bar"><span id="retest-summary"></span><button id="retest-btn" type="button" data-i18n="retest">Re-test</button></p>
     <p class="result-mode"><span id="result-mode-tag" class="mode-tag"></span> <span class="audited-url" id="audited-url-top"></span></p>
     <div class="trio" role="group" aria-label="Scores">
       <div class="trio-item"><span class="trio-label" data-i18n="scoreSeo">SEO</span><span class="trio-num" id="trio-seo">–</span></div>
@@ -206,22 +208,23 @@
       <div class="trio-item"><span class="trio-label" data-i18n="scoreSecurity">Security</span><span class="trio-num" id="trio-security">–</span></div>
     </div>
     <p id="summary-line" class="summary-line"></p>
-    <div id="unlock-panel" class="unlock-panel" hidden>
-      <p class="unlock-title" data-i18n="unlockTitle">Share to unlock the deep check</p>
-      <p class="unlock-body" data-i18n="unlockBody">Tap share or copy the link. No sign-up; stays unlocked on this device.</p>
-      <button id="unlock-share-btn" type="button" data-i18n="unlockShare">Share and unlock</button>
-      </div>
+    <p class="primary-action"><button id="fixprompt-btn" type="button" data-i18n="fixPrompt">Copy for your AI to fix</button></p>
     <details id="diff-block" class="fold-block" hidden>
       <summary id="diff-summary"></summary>
       <div id="diff-body"></div>
     </details>
     <p id="scope-tags" class="scope-tags"></p>
     <div id="p0-block">
-      <h2 data-i18n="p0Title">P0 — fix these first</h2>
+      <h2 data-i18n="p0Title">Fix list</h2>
+      <div id="plan-tabs" class="plan-tabs" role="tablist"></div>
       <ol id="p0-list" class="priorities"></ol>
-      <p id="p0-none" class="all-pass" hidden data-i18n="p0None">No P0. Start below.</p>
+      <p id="p0-none" class="all-pass" hidden data-i18n="p0None">Nothing to fix. See below.</p>
     </div>
-    <p class="primary-action"><button id="fixprompt-btn" type="button" data-i18n="fixPrompt">Copy fix spec pack</button></p>
+    <div id="unlock-panel" class="unlock-panel" hidden>
+      <p class="unlock-title" data-i18n="unlockTitle">Share the link to unlock the security check and 20-page sample, free</p>
+      <p class="unlock-body" data-i18n="unlockBody">Tap share or copy the link. No sign-up; stays available on this device.</p>
+      <button id="unlock-share-btn" type="button" data-i18n="unlockShare">Share and unlock</button>
+    </div>
     <p class="tier-copy-row" id="tier-copy-row"></p>
     <p class="secondary-actions">
       <button id="copy-btn" type="button" data-i18n="copy">Copy report</button>
@@ -230,8 +233,8 @@
       <button id="download-json-btn" type="button" data-i18n="downloadJson">Data (JSON)</button>
       <button id="print-btn" type="button" data-i18n="printBtn">Print / PDF</button>
     </p>
-    <div id="autofix-block" class="autofix-block">
-      <h2 data-i18n="autofixTitle">Autofix (open a fix PR)</h2>
+    <details id="autofix-block" class="fold-block autofix-block">
+      <summary data-i18n="autofixTitle">Autofix (open a fix PR)</summary>
       <p data-i18n="autofixBody">Mechanical items only: missing tags and config files. Copy and titles are never rewritten. The web page cannot change your repo — run the CLI in your repo, preview the diff, then confirm to open a PR.</p>
       <div class="autofix-cols">
         <div><h3 data-i18n="autofixCan">Can auto-fix</h3><ul id="autofix-can"></ul></div>
@@ -241,7 +244,7 @@
         <button id="autofix-cmd-btn" type="button" data-i18n="autofixCmd">Copy CLI command</button>
         <button id="autofix-pack-btn" type="button" data-i18n="autofixPack">Download fix pack</button>
       </p>
-    </div>
+    </details>
     <details class="fold-block" id="matrix-block">
       <summary data-i18n="matrixTitle">Which fix pays off first (chart)</summary>
       <div id="matrix-chart"></div>
@@ -271,33 +274,32 @@
     </details>
     </div>
     <div class="result-main">
-    <h2 data-i18n="top3Title">Fix these three first</h2>
-    <ol id="top3" class="priorities"></ol>
-    <p id="all-pass" class="all-pass" hidden data-i18n="allPass">Nothing to fix here.</p>
 
-    <h2 data-i18n="planTitle">Everything to fix</h2>
-    <div id="action-plan"></div>
-
-    <h2 data-i18n="designTitle">Design signals</h2>
+    <details class="fold-block result-fold"><summary data-i18n="designTitle">Design signals</summary>
     <p id="design-note" class="design-note"></p>
     <label class="style-toggle"><input type="checkbox" id="style-toggle" checked><span class="box" aria-hidden="true"></span> <span data-i18n="styleToggle">Style check (separate, never scored)</span></label>
     <div id="design-checks"></div>
+    </details>
 
-    <h2 data-i18n="securityTitle">Security check (public info only)</h2>
+    <details class="fold-block result-fold"><summary data-i18n="securityTitle">Security check (public info only)</summary>
     <p class="design-note" data-i18n="securityShort">Public responses only. Not a penetration test.</p>
     <div id="security-checks"></div>
+    </details>
 
-    <h2 data-i18n="moneyTitle">Ways to earn</h2>
+    <details class="fold-block result-fold"><summary data-i18n="moneyTitle">Ways to earn</summary>
     <p class="design-note" data-i18n="moneyDisclosure">No affiliate links of ours here. Ideas come from your page, with reasons. Scores never change for commission.</p>
     <div id="monetization"></div>
+    </details>
 
-    <h2 data-i18n="trafficTitle">Can it handle visitors?</h2>
+    <details class="fold-block result-fold"><summary data-i18n="trafficTitle">Can it handle visitors?</summary>
     <p class="design-note" data-i18n="trafficNote">No GA/Search Console access, so no traffic guesses. Only: can it receive and measure visitors?</p>
     <div id="traffic-readiness"></div>
+    </details>
 
-    <h2 data-i18n="growthTitle">Growth checklist (manual work)</h2>
+    <details class="fold-block result-fold"><summary data-i18n="growthTitle">Growth checklist (manual work)</summary>
     <p class="design-note" id="growth-note"></p>
     <ol id="growth-checklist" class="growth-list"></ol>
+    </details>
 
     <div id="recommendations" hidden>
       <h2 data-i18n="recTitle">Tools that help with the gaps above</h2>
@@ -338,6 +340,7 @@
   </section>
 
   <section id="crawl-result" hidden>
+    <p class="retest-bar"><span id="crawl-retest-summary"></span><button id="crawl-retest-btn" type="button" data-i18n="retest">Re-test</button></p>
     <p class="result-mode"><span id="crawl-mode-tag" class="mode-tag"></span> <span class="audited-url" id="crawl-url"></span></p>
     <div class="trio" role="group" aria-label="Scores">
       <div class="trio-item"><span class="trio-label" data-i18n="scoreSeoAvg">SEO (average)</span><span class="trio-num" id="crawl-score">–</span></div>
@@ -345,13 +348,14 @@
       <div class="trio-item"><span class="trio-label" data-i18n="scoreSecurity">Security</span><span class="trio-num" id="crawl-security">–</span></div>
     </div>
     <p id="crawl-summary" class="summary-line"></p>
+    <p class="primary-action"><button id="crawl-fixprompt-btn" type="button" data-i18n="fixPrompt">Copy for your AI to fix</button></p>
     <p id="crawl-scope-tags" class="scope-tags"></p>
     <div id="crawl-p0-block">
-      <h2 data-i18n="p0Title">P0 — fix these first</h2>
+      <h2 data-i18n="p0Title">Fix list</h2>
+      <div id="crawl-plan-tabs" class="plan-tabs" role="tablist"></div>
       <ol id="crawl-p0-list" class="priorities"></ol>
-      <p id="crawl-p0-none" class="all-pass" hidden data-i18n="p0None">No P0. Start below.</p>
+      <p id="crawl-p0-none" class="all-pass" hidden data-i18n="p0None">Nothing to fix. See below.</p>
     </div>
-    <p class="primary-action"><button id="crawl-fixprompt-btn" type="button" data-i18n="fixPrompt">Copy fix spec pack</button></p>
     <p class="tier-copy-row" id="crawl-tier-copy-row"></p>
     <p class="secondary-actions">
       <button id="crawl-share-btn" type="button" data-i18n="shareLink">Copy result link</button>
@@ -376,8 +380,6 @@
     <div id="crawl-site-analysis"></div>
     <h2 data-i18n="crawlIssuesTitle">Most common issues</h2>
     <div id="crawl-issues"></div>
-    <h2 data-i18n="crawlPlanTitle">Whole-site fix plan (deduped)</h2>
-    <div id="crawl-plan"></div>
     <h2 data-i18n="crawlPagesTitle">Sampled pages</h2>
     <div id="crawl-pages"></div>
   </section>

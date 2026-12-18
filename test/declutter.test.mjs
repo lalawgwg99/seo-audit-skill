@@ -39,9 +39,9 @@ test("declutter: developer features in one fold, none removed", () => {
   assert.ok(at('id="track-form"') < at('class="fold-block dev-zone"'));
 });
 
-test("declutter: unlock panel after the score, not mid-flow", () => {
-  assert.ok(at('id="summary-line"') < at('id="unlock-panel"'));
-  assert.ok(at('id="unlock-panel"') < at('id="p0-block"'));
+test("declutter: unlock panel after value, slotted after 3rd P0 item", () => {
+  assert.ok(at('id="p0-block"') < at('id="unlock-panel"'));
+  assert.match(app, /children\[2\]\.after\(unlockPanel\)/);
   assert.match(app, /\$\("unlock-panel"\)\.hidden = isUnlocked\(\);/);
   assert.match(app, /unlockAfterBasic/);
   // home visual is the sample diagnosis card, no example-report image

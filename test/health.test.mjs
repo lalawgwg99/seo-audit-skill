@@ -307,7 +307,7 @@ test("report charts and flow diagram are present with bilingual labels", async (
   const { readFile } = await import("node:fs/promises");
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const app = await readFile(new URL("../assets/app.js", import.meta.url), "utf8");
-  assert.match(html, /get-three/);
+  assert.match(html, /ai-preview/);
   assert.match(html, /summary-chart/);
   assert.match(html, /plan-chart/);
   assert.match(app, /chartPlan/);

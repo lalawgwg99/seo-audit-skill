@@ -29,6 +29,6 @@ test("sample numbers: READMEs carry current example.com scores, no stale 55/70",
 });
 
 test("sample numbers: home sample card matches measured scores", () => {
-  assert.match(html, new RegExp(`sample-num num-warn">${SAMPLE.seo}<`));
-  assert.match(html, new RegExp(`sample-num num-ok">${SAMPLE.design}<`));
+  assert.match(html, new RegExp(`sample-num num-fail">${SAMPLE.seo}<`));
+  assert.match(html, new RegExp(`sample-num num-warn">${SAMPLE.design}<`));
 });

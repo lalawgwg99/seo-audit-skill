@@ -18,7 +18,7 @@ test("zh page exists, is Traditional Chinese, defaults to zh", () => {
   assert.match(zh, /<html lang="zh-Hant" data-default-lang="zh">/);
   assert.match(zh, /<title>[^<]*網站健檢[^<]*<\/title>/);
   assert.match(zh, /rel="canonical" href="https:\/\/seo-audit-skill\.pages\.dev\/zh\/"/);
-  assert.match(zh, /<h1[^>]*>[^<]*[\u4e00-\u9fff][^<]*<\/h1>/);
+  assert.match(zh, /<h1[^>]*>[\s\S]*?[\u4e00-\u9fff][\s\S]*?<\/h1>/);
   // same working tool, relative assets so the GitHub Pages mirror works
   assert.match(zh, /src="\.\.\/assets\/app\.js"/);
   assert.match(zh, /href="\.\.\/assets\/style\.css"/);

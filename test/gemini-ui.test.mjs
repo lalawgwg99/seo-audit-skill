@@ -13,13 +13,13 @@ test("gemini-ui: warm paper theme, status colours only", () => {
 
 test("gemini-ui: sample diagnosis on first screen with real example scores", () => {
   const i = html.indexOf('id="sample-card"');
-  assert.ok(i > 0 && i < html.indexOf('class="get-three"'));
-  assert.match(html, /sample-num num-warn">48</);
-  assert.match(html, /sample-num num-ok">75</);
+  assert.ok(i > 0 && i < html.indexOf('class="ai-preview"'));
+  assert.match(html, /sample-num num-fail">48</);
+  assert.match(html, /sample-num num-warn">75</);
   assert.match(app, /範例結果/);
   assert.match(app, /example\.com 的真實檢測/);
   // security stays behind the share unlock, same as a real result
-  assert.match(app, /sampleLocked: "分享後看"/);
+  assert.match(app, /sampleLocked: "分享即看"/);
 });
 
 test("gemini-ui: no monetization link, no exaggerated time claim", () => {
@@ -29,10 +29,10 @@ test("gemini-ui: no monetization link, no exaggerated time claim", () => {
   assert.match(html, /data-i18n="devDocs"/);
 });
 
-test("gemini-ui: categories in top nav, pie folded, three-item list", () => {
+test("gemini-ui: categories in top nav, pie folded, AI preview", () => {
   assert.ok(html.indexOf('class="cat-nav"') < html.indexOf("<main>"));
   assert.match(html, /<details class="fold-block how-fold" id="scoring-fold">/);
   assert.ok(!/<details[^>]*id="scoring-fold"[^>]*\bopen\b/.test(html));
-  assert.match(app, /測完你會拿到這三樣/);
+  assert.match(app, /一鍵給 AI 改碼，長這樣/);
   assert.ok(!html.includes("flow-steps"));
 });

@@ -64,10 +64,10 @@ test("audit: PDF/image URL returns not-html code, not a fake score", async () =>
   } finally { globalThis.fetch = orig; }
 });
 
-test("UI: example button, progress steps, share/download/compare, feedback, scoring chart", () => {
+test("UI: sample button, progress steps, share/download/compare, feedback, scoring chart", () => {
   const html = read("index.html");
   const app = read("assets/app.js");
-  for (const id of ["example-btn", "progress-steps", "share-btn", "download-md-btn",
+  for (const id of ["sample-btn", "progress-steps", "share-btn", "download-md-btn",
     "download-json-btn", "compare-line", "weight-chart"]) {
     assert.ok(html.includes(`id="${id}"`), `missing #${id}`);
   }

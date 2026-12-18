@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.13.0 — 2026-12-18
+
+Design-review fixes (Gemini 4 Neon critique, every item verified
+against the code before fixing; see
+docs/gemini-design-review-2026-12-18.md):
+
+- One score-colour rule site-wide: 0–49 red-orange, 50–79 amber,
+  80–100 teal. The home sample card no longer paints 48 amber and
+  75 teal while the result page paints them red and amber.
+- Result page rebuilt: re-test input collapsed behind a one-line
+  bar, "copy for your AI" is the first action, the fix list is one
+  P0/P1/P2 tabbed accordion (the same items were printed three
+  times), share-unlock sits after the 3rd P0 item instead of
+  blocking the list, and long sections fold. Example.com result
+  page: about 23 phone screens down to about 7.
+- "Locked" wording gone: the security score reads "Share to see —
+  free, no sign-up" instead of looking like a paywall.
+- Job ids moved into the technical-evidence line; evidence strings
+  and check titles are plain Chinese in the Chinese UI
+  （搜尋摘要（meta description）, no raw "missing").
+- One header everywhere (home, guides, privacy): website / repo /
+  small tools / guides, language switch is plain text, desktop is a
+  single row.
+- Home: headline no longer orphans a character, the duplicate
+  example button is gone, the sample card shows example.com's real
+  top-2 P0 items with consequences, and the three-item list became
+  a preview of the actual copy-for-AI text.
+- Guides: table of contents with anchors, example lines marked,
+  call-to-action blocks top and bottom, clearer item rhythm.
+
 ## 1.12.1 — 2026-12-18
 
 - Header had two language switches (a link plus the toggle button);

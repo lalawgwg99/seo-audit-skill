@@ -30,10 +30,10 @@ function loadEngine() {
 const I18N = {
   en: {
     h1: "Paste a URL. See what to fix first.",
-    lede: "Free, no sign-up. SEO, design and security scores, what to fix first, evidence for each.",
+    lede: "Free, no sign-up. Three scores and a fix list — copy it to your AI and it fixes item by item.",
     urlLabel: "Website URL", run: "Run audit", running: "Auditing…",
     hint: "URLs are not stored. Design score is a code estimate, not a render.",
-    copy: "Copy report", copied: "Copied ✓", fixPrompt: "Copy fix spec pack", dims: "Dimension scores", fixFirst: "Fix first",
+    copy: "Copy report", copied: "Copied ✓", fixPrompt: "Copy for your AI to fix", dims: "Dimension scores", fixFirst: "Fix first",
     allPass: "Nothing to fix here.",
     recTitle: "Tools that help with the gaps above",
     disclosure: "Links below may earn us commission; you pay the same. Scores never change for it.",
@@ -44,15 +44,13 @@ const I18N = {
     footer: "Open source (MIT). Diagnostic only, no ranking guarantee.",
     missTitle: "Usually missed",
     missBody: "Title written for the owner, no search summary (meta description), share links with no image, sitemap never given to Google, images with no alt text. Most take minutes to fix.",
-    sampleTitle: "Example result", sampleLocked: "Share to unlock",
-    sampleFix1: "No structured data (JSON-LD).",
-    sampleFix2: "No canonical link.",
-    sampleNote: "Real check of example.com.",
+    sampleTitle: "Example result", sampleLocked: "Share to see", sampleLockedSub: "Free, no sign-up",
+    sampleFix1: "No search summary (meta description): Google makes one up, visitors may not click.",
+    sampleFix2: "No main heading (H1): visitors and Google cannot tell what the page is about.",
+    sampleNote: "Real check of example.com: 10 P0 items, the two most urgent shown.",
     sampleBtn: "Full example report",
-    getTitle: "What you get",
-    get1: "Three scores", get1Sub: "SEO, design, security — each /100.",
-    get2: "Fix list, in order", get2Sub: "P0 first, P2 last. Evidence on every item.",
-    get3: "A fix spec for your AI", get3Sub: "Copy, paste to your AI, it fixes item by item.",
+    aiPreviewTitle: "One tap to your AI, like this",
+    aiPreviewBody: "After the check, tap \u201cCopy for your AI to fix\u201d and paste it to your AI. It works down the list, shows each diff, and reports back by job id.",
     devDocs: "Developer docs",
     flow1: "Paste a URL", flow1Sub: "Any public page",
     flow2: "We check it", flow2Sub: "SEO, design, site type",
@@ -80,7 +78,6 @@ const I18N = {
     proxyNote: "Fetched through a public CORS proxy (static hosting has no backend), so load time and redirect count could not be measured and were excluded from scoring.",
     apiNote: "Fetched directly by the audit backend.",
     unknownNote: (n) => `${n} check(s) could not be verified and were excluded from scoring.`,
-    exampleBtn: "See an example report",
     stepFetch: "Fetching the page", stepCheck: "Running the checks", stepPlan: "Sorting what to fix first",
     autofixTitle: "Autofix (open a fix PR)",
     autofixBody: "Mechanical items only: missing tags and config files. Copy and titles are never rewritten. The web page cannot change your repo — run the CLI in your repo, preview the diff, then confirm to open a PR.",
@@ -103,7 +100,7 @@ const I18N = {
     errRate: "Too many audits from this address. Wait a minute and try again.",
     errUnreachable: "Could not reach that site — the address may be wrong or the site may be down. Check it opens in your browser, then try again.",
     modeSingle: "Single page", modeCrawl: "Whole-site sample (20 pages)", modePk: "Two-site PK",
-    catSite: "Website check", catRepo: "Repo check", catTools: "Small tools",
+    catSite: "Website check", catRepo: "Repo check", catTools: "Small tools", catGuide: "Guides",
     pkHint: "Two sites, side by side: who wins where, what to fix to catch up.",
     repoLede: "Paste a GitHub repo. README, license, CI/tests, fix list.",
     repoHint: "Deep check (file tree, secret filenames, README links) unlocks by sharing.",
@@ -134,27 +131,26 @@ const I18N = {
     crawlAvg: (avg, audited, total) => `Average of ${audited} sampled pages (of ${total} discovered)`,
     affectedPages: (n) => `affects ${n} page(s)`,
     errCrawl: "Whole-site sampling needs the audit backend, which did not respond. Try again, or run the local CLI with --crawl.",
-    unlockTitle: "Share to unlock the deep check",
-    unlockBody: "Tap share or copy the link. No sign-up; stays unlocked on this device.",
+    unlockTitle: "Share the link to unlock the security check and 20-page sample, free",
+    unlockBody: "Tap share or copy the link. No sign-up; stays available on this device.",
     unlockShare: "Share and unlock", unlocked: "Deep check unlocked ✓",
     securityLocked: "Share to unlock the security check.",
     shareText: "Free website health check — paste a URL, see what to fix first.",
     scoreSeo: "SEO", scoreDesign: "Design", scoreSecurity: "Security",
     scoreSeoAvg: "SEO (average)", scoreDesignAvg: "Design (average)",
-    lockedShort: "locked",
-    resultModeSingle: "This result: single-page check",
-    resultModeCrawl: "This result: whole-site sample (20 pages)",
+    lockedShort: "Share to see",
+    resultModeSingle: "Single-page check",
+    resultModeCrawl: "Whole-site sample (20 pages)",
     scopeTitle: "Scope and limits",
     scopeTagsSingle: "Single page · passive security check · design is a static estimate",
     scopeTagsCrawl: (n, total) => `Sampled ${n} of ${total} pages · passive security check · design is a static estimate`,
-    p0Title: "P0 — fix these first",
-    p0None: "No P0. Start below.",
-    summarySingle: (seo, design, security, p0) =>
-      `SEO ${seo}, design ${design}, security ${security}. ` +
-      (p0 ? `${p0} P0 to fix first.` : "No P0."),
-    summaryCrawl: (avg, min, p0) =>
-      `Sample average ${avg}, lowest ${min}. ` +
-      (p0 ? `${p0} P0 site-wide.` : "No P0."),
+    p0Title: "Fix list",
+    p0None: "Nothing to fix. See below.",
+    summarySingle: (p0) => p0 ? `Fix these ${p0} most urgent items first` : "No urgent items — see the suggestions below",
+    summaryCrawl: (p0) => p0 ? `Fix these ${p0} most urgent items first` : "No urgent items — see the suggestions below",
+    retest: "Re-test",
+    tabP0: "P0 most urgent", tabP1: "P1 suggested", tabP2: "P2 later",
+    techEvidence: "Technical evidence",
     securityShort: "Public responses only. Not a penetration test.",
     deepCtaTitle: "Check the whole site?",
     deepCtaBody: "Share to unlock: 20-page sample + security check. No sign-up.",
@@ -209,11 +205,11 @@ const I18N = {
     errRepoInvalidNext: ["Example: facebook/react", "Or paste the full github.com address"],
   },
   zh: {
-    h1: "貼上網址，看出網站哪裡該先修",
-    lede: "免費、不用註冊。SEO、設計、安全三科分數＋先修清單，每件附證據。",
+    h1: "貼上網址，馬上看出\n網站哪裡該先修",
+    lede: "免費、不用註冊。三科分數＋先修清單，一鍵複製貼給 AI 照著修。",
     urlLabel: "網站網址", run: "立即健檢", running: "檢測中…",
     hint: "網址不會被儲存。設計分是程式估計，非實測。",
-    copy: "複製報告", copied: "已複製 ✓", fixPrompt: "複製改碼規格包", dims: "各維度分數", fixFirst: "優先修復",
+    copy: "複製報告", copied: "已複製 ✓", fixPrompt: "複製給 AI 照著修", dims: "各維度分數", fixFirst: "優先修復",
     allPass: "這組沒要修的。",
     recTitle: "能補上上面缺口的工具",
     disclosure: "下面連結可能讓我們拿到佣金，你付的錢不變。分數不因佣金改變。",
@@ -224,15 +220,13 @@ const I18N = {
     footer: "開源（MIT）。診斷而已，不保證排名。",
     missTitle: "最常漏的",
     missBody: "標題寫給自己看、搜尋摘要（meta description）沒寫、分享沒預覽圖、網站地圖（sitemap）沒交給 Google、圖片沒說明文字（alt）。多半幾分鐘修好。",
-    sampleTitle: "範例結果", sampleLocked: "分享後看",
-    sampleFix1: "沒有結構化資料（JSON-LD）。",
-    sampleFix2: "沒有標準網址（canonical）。",
-    sampleNote: "example.com 的真實檢測。",
+    sampleTitle: "範例結果", sampleLocked: "分享即看", sampleLockedSub: "免費・免登入",
+    sampleFix1: "缺搜尋摘要（meta description）：Google 會自己亂湊說明，客人可能不點。",
+    sampleFix2: "沒有大標題（H1）：客人與 Google 都看不出這頁在講什麼。",
+    sampleNote: "example.com 的真實檢測，共 10 件 P0，先秀最急兩件。",
     sampleBtn: "完整範例報告",
-    getTitle: "測完你會拿到這三樣",
-    get1: "三科分數", get1Sub: "SEO、設計、安全，各 100 分。",
-    get2: "施工單", get2Sub: "P0 先修、P2 最後。每件附證據。",
-    get3: "給 AI 的改碼規格", get3Sub: "複製貼給 AI，照著修。",
+    aiPreviewTitle: "一鍵給 AI 改碼，長這樣",
+    aiPreviewBody: "測完按「複製給 AI 照著修」，貼給你的 AI。它照清單逐件修、秀出改了什麼、修完回報編號。",
     devDocs: "開發者文件",
     flow1: "貼上網址", flow1Sub: "任何公開頁面",
     flow2: "我們檢查", flow2Sub: "SEO、設計、站型",
@@ -260,7 +254,6 @@ const I18N = {
     proxyNote: "經公開 CORS 代理抓取（靜態託管沒有後端），載入時間與重導向次數無法量測，已排除計分。",
     apiNote: "由審查後端直接抓取。",
     unknownNote: (n) => `${n} 項檢查無法驗證，已排除計分。`,
-    exampleBtn: "看範例報告",
     stepFetch: "抓取頁面", stepCheck: "逐項檢查", stepPlan: "整理先改哪幾件",
     autofixTitle: "自動修復（開修復 PR）",
     autofixBody: "只修機械項目：缺的標籤和設定檔。文案和標題不自動改。網頁不能直接改你的 repo——在你的 repo 跑 CLI，先看 diff，確認才開 PR。",
@@ -283,7 +276,7 @@ const I18N = {
     errRate: "這個位址檢測太頻繁了，等一分鐘再試。",
     errUnreachable: "連不到這個網站——網址可能打錯，或網站目前掛了。先確認瀏覽器打得開，再試一次。",
     modeSingle: "單頁檢測", modeCrawl: "全站抽樣（20 頁）", modePk: "雙站 PK",
-    catSite: "網站健檢", catRepo: "倉庫健檢", catTools: "小工具",
+    catSite: "網站健檢", catRepo: "倉庫健檢", catTools: "小工具", catGuide: "指南",
     pkHint: "兩站並排比：誰贏在哪、先補哪件追上。",
     repoLede: "貼 GitHub 倉庫。看 README、授權、自動測試（CI），附施工單。",
     repoHint: "深度檢測（檔案樹、疑似密鑰檔名、README 連結）分享解鎖。",
@@ -314,27 +307,26 @@ const I18N = {
     crawlAvg: (avg, audited, total) => `${audited} 頁抽樣平均（共發現 ${total} 頁）`,
     affectedPages: (n) => `影響 ${n} 頁`,
     errCrawl: "全站抽樣需要檢測後端，後端沒有回應。稍後再試，或用本機 CLI 的 --crawl。",
-    unlockTitle: "分享解鎖深度檢測",
-    unlockBody: "按分享或複製連結。不登入，這台裝置一直可用。",
+    unlockTitle: "分享連結，免費解鎖安全檢查與 20 頁抽樣",
+    unlockBody: "按分享或複製連結就好。不用登入，這台裝置之後一直可用。",
     unlockShare: "分享並解鎖", unlocked: "深度檢測已解鎖 ✓",
     securityLocked: "分享解鎖安全檢查。",
     shareText: "免費網站健檢：貼網址，看先改哪裡。",
     scoreSeo: "SEO", scoreDesign: "設計", scoreSecurity: "安全",
     scoreSeoAvg: "SEO（平均）", scoreDesignAvg: "設計（平均）",
-    lockedShort: "未解鎖",
-    resultModeSingle: "本次結果：單頁檢測",
-    resultModeCrawl: "本次結果：全站抽樣（20 頁）",
+    lockedShort: "分享即看",
+    resultModeSingle: "單頁檢測",
+    resultModeCrawl: "全站抽樣（20 頁）",
     scopeTitle: "檢測範圍與限制",
     scopeTagsSingle: "單頁檢測・被動安全檢查・設計為靜態估計",
     scopeTagsCrawl: (n, total) => `抽樣 ${n}/${total} 頁・被動安全檢查・設計為靜態估計`,
-    p0Title: "P0 — 先修這些",
-    p0None: "沒有 P0，先看下面。",
-    summarySingle: (seo, design, security, p0) =>
-      `SEO ${seo}、設計 ${design}、安全 ${security}。` +
-      (p0 ? `${p0} 件 P0 先修。` : "沒有 P0。"),
-    summaryCrawl: (avg, min, p0) =>
-      `抽樣平均 ${avg}、最低 ${min}。` +
-      (p0 ? `全站 ${p0} 件 P0。` : "沒有 P0。"),
+    p0Title: "先修清單",
+    p0None: "沒有要修的，先看下面。",
+    summarySingle: (p0) => p0 ? `先修 ${p0} 件最急項目` : "沒有最急項目，先看下面建議",
+    summaryCrawl: (p0) => p0 ? `先修 ${p0} 件最急項目` : "沒有最急項目，先看下面建議",
+    retest: "重測",
+    tabP0: "P0 最急", tabP1: "P1 建議", tabP2: "P2 次要",
+    techEvidence: "技術證據",
     securityShort: "只看公開回應。不是滲透測試。",
     deepCtaTitle: "看全站？",
     deepCtaBody: "分享解鎖：抽樣 20 頁＋安全檢查。不登入。",
@@ -566,8 +558,24 @@ const icon = { pass: "✓", warn: "!", fail: "✗", unknown: "?" };
 // traffic checks). Pick the current language; fall back to the string.
 const evText = (c, l = lang) => {
   const e = c?.evidence;
-  if (typeof e === "string") return e;
-  return e?.[l] || e?.en || c?.evidenceText || "";
+  if (typeof e !== "string") return e?.[l] || e?.en || c?.evidenceText || "";
+  if (l !== "zh") return e;
+  // Engine evidence strings are English; translate the common shapes so
+  // the Chinese UI never shows raw "missing" / "not found" to visitors.
+  return e
+    .replace(/^missing( \(.*\))?$/, (m, rest) => "缺少" + (rest ? rest.replace("X falls back to Open Graph, often as a small card", "X 會退回用 Open Graph，通常是小卡") : ""))
+    .replace(/^not found$/, "找不到")
+    .replace(/^no JSON-LD$/, "沒有結構化資料（JSON-LD）")
+    .replace(/^no H1$/, "沒有大標題（H1）")
+    .replace(/^no headings$/, "沒有任何標題")
+    .replace(/^no semantic landmarks$/, "沒有語意地標")
+    .replace(/^no rel=icon declared$/, "沒有宣告網站小圖示")
+    .replace(/^(\d+) chars \(short\): /, "只有 $1 字元（太短）：")
+    .replace(/^(\d+) chars \(long\): /, "$1 字元（太長）：")
+    .replace(/^(\d+) internal link\(s\)$/, "站內連結 $1 個")
+    .replace(/^~?(\d+) words of static text \(near-empty shell\?\)$/, "靜態文字約 $1 個詞（幾乎是空殼頁）")
+    .replace(/og:description missing/g, "缺 og:description")
+    .replace(/og:title missing/g, "缺 og:title");
 };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -649,6 +657,60 @@ function ensureJobIds(plan) {
   }
 }
 
+// Fix-plan items are an accordion: title + plain consequence always
+// visible, evidence/fix/copy fold open on tap. Job ids live in the
+// technical-evidence line, never in the title row.
+function planItemHtml(c, i = 0, extra = "") {
+  const cons = consequenceOf(c);
+  const open = i === 0;
+  return `
+    <li class="job-item${open ? " is-open" : ""}">
+      <button type="button" class="job-head-btn" aria-expanded="${open}">
+        <span class="tier tier-${c.tier}">${c.tier}</span>
+        <span class="fix-head">${esc(c.title[lang])}</span>${extra}
+        <span class="job-chevron" aria-hidden="true">▾</span>
+      </button>
+      ${cons ? `<p class="consequence">${esc(cons[lang])}</p>` : ""}
+      <div class="job-body"${open ? "" : " hidden"}>
+        <p class="fix-body">${esc(c.fix[lang])}</p>
+        <p class="fix-meta">${I18N[lang].effort(c.effortHours)} · ${I18N[lang].verifyLabel}: ${esc(c.verify[lang])}</p>
+        <p class="job-tech">${I18N[lang].techEvidence}: ${esc(c.jobId || "")} · ${esc(evText(c))}</p>
+        <p class="job-actions"><button type="button" class="copy-job-btn" data-copy-job="${esc(c.jobId || "")}">${I18N[lang].copyJob}</button></p>
+      </div>
+    </li>`;
+}
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest?.(".job-head-btn");
+  if (!btn) return;
+  const item = btn.closest(".job-item");
+  const body = item.querySelector(".job-body");
+  const open = item.classList.toggle("is-open");
+  btn.setAttribute("aria-expanded", String(open));
+  body.hidden = !open;
+});
+
+// Severity tabs (P0/P1/P2), P0 shown first. onTier lets the single-page
+// result slot the share-unlock panel after the 3rd P0 item.
+function renderPlanTabs(tabsEl, listEl, tiers, extraOf, onTier) {
+  const present = ["P0", "P1", "P2"].filter((tier) => (tiers[tier] || []).length);
+  let active = present[0] || "P0";
+  const draw = () => {
+    tabsEl.innerHTML = present.map((tier) =>
+      `<button type="button" role="tab" class="plan-tab${tier === active ? " is-active" : ""}" data-tier="${tier}" aria-selected="${tier === active}">${esc(I18N[lang]["tab" + tier])} (${tiers[tier].length})</button>`).join("");
+    listEl.innerHTML = (tiers[active] || [])
+      .map((c, i) => planItemHtml(c, i, extraOf ? extraOf(c) : "")).join("");
+    if (onTier) onTier(active, listEl);
+  };
+  tabsEl.onclick = (e) => {
+    const btn = e.target.closest?.("[data-tier]");
+    if (!btn) return;
+    active = btn.dataset.tier;
+    draw();
+  };
+  draw();
+  return present.length;
+}
+
 function renderMatrix(el, items) {
   const list = (items || []).filter((c) => typeof c.impact === "number");
   if (!list.length) { el.innerHTML = ""; return; }
@@ -722,8 +784,10 @@ function renderDiff(report) {
     ${list(I18N[lang].diffFixed, fixed)}${list(I18N[lang].diffNew, fresh)}${list(I18N[lang].diffStill, still)}`;
 }
 
-const scoreColor = (s) => s === null || s === undefined ? "var(--warn)"
-  : s >= 80 ? "var(--signal)" : s >= 55 ? "var(--warn)" : "var(--fail)";
+// One score-colour rule site-wide: 0-49 red-orange, 50-79 amber,
+// 80-100 teal. Sample card, trio, bars, PK and badge all follow it.
+const scoreColor = (s) => s === null || s === undefined ? "var(--muted)"
+  : s >= 80 ? "var(--signal)" : s >= 50 ? "var(--warn)" : "var(--fail)";
 
 // Motion (2026-12-17): count-up scores, pie slices grow in order, bars
 // grow, panels fade. prefers-reduced-motion gets the static version:
@@ -761,6 +825,7 @@ async function render(report) {
   $("crawl-result").hidden = true;
   $("result").hidden = false;
   $("result-mode-tag").textContent = I18N[lang].resultModeSingle;
+  $("retest-summary").textContent = `${report.finalUrl} · ${I18N[lang].resultModeSingle}`;
   $("audited-url-top").textContent = report.finalUrl;
   const trio = (id, value) => {
     const el = $(id);
@@ -770,7 +835,7 @@ async function render(report) {
   trio("trio-seo", report.score);
   trio("trio-design", report.design?.score);
   if (isUnlocked()) trio("trio-security", report.security?.score);
-  else { const el = $("trio-security"); el.textContent = I18N[lang].lockedShort; el.style.color = "var(--muted)"; el.classList.add("is-locked"); }
+  else { const el = $("trio-security"); el.innerHTML = `${esc(I18N[lang].lockedShort)}<small>${esc(I18N[lang].sampleLockedSub)}</small>`; el.style.color = "var(--signal)"; el.classList.add("is-locked"); }
   if (isUnlocked()) $("trio-security").classList.remove("is-locked");
   $("scope-tags").textContent = I18N[lang].scopeTagsSingle;
   report.issueList = [...(report.checks || []), ...(report.design?.checks || []),
@@ -831,7 +896,7 @@ async function render(report) {
     <div class="dim-row">
       <span class="dim-name"><i class="swatch seg-${d.id}"></i>${esc(d[lang])}<span class="dim-weight">${esc(I18N[lang].dimWeight(d.weight))}</span>${lost > 0 ? `<span class="dim-lost">${esc(I18N[lang].dimLost(lost))}</span>` : ""}</span>
       <span class="dim-score"${typeof d.score === "number" ? ` data-count="${d.score}"` : ""}>${d.score ?? "—"}</span>
-      <div class="dim-bar"><div class="dim-fill" style="width:${d.score ?? 0}%"></div></div>
+      <div class="dim-bar"><div class="dim-fill" style="width:${d.score ?? 0}%;background:${scoreColor(d.score)}"></div></div>
     </div>`; }).join("");
   animateCounts($("dimensions"));
 
@@ -842,7 +907,7 @@ async function render(report) {
     <div class="dim-row">
       <span class="dim-name">${esc(label)}</span>
       <span class="dim-score"${typeof score === "number" ? ` data-count="${score}"` : ""}>${score ?? "—"}</span>
-      <div class="dim-bar"><div class="dim-fill ${cls}" style="width:${score ?? 0}%"></div></div>
+      <div class="dim-bar"><div class="dim-fill ${cls}" style="width:${score ?? 0}%;background:${scoreColor(score)}"></div></div>
     </div>`;
   $("summary-chart").innerHTML =
     barRow(I18N[lang].chartDesign, report.design?.score, "fill-design") +
@@ -885,35 +950,21 @@ async function render(report) {
       (report.design ? ` · ${I18N[lang].designScoreLabel}: ${report.design.score ?? "—"}/100` : "")
     : "";
 
-  const itemHtml = (c, i = 0) => `
-    <li class="anim-item" style="--i:${Math.min(i, 8)}">
-      <span class="job-tag">${esc(c.jobId || "")}</span><span class="tier tier-${c.tier}">${c.tier}</span>
-      <span class="fix-head">${esc(c.title[lang])}</span>
-      <span class="evidence"> — ${esc(evText(c))}</span>
-      ${consequenceOf(c) ? `<p class="consequence">${I18N[lang].ifNotFixed}：${esc(consequenceOf(c)[lang])}</p>` : ""}
-      <p class="fix-body">${esc(c.fix[lang])}</p>
-      <p class="fix-meta">${I18N[lang].effort(c.effortHours)} · ${I18N[lang].verifyLabel}: ${esc(c.verify[lang])}</p>
-      <p class="job-actions"><button type="button" class="copy-job-btn" data-copy-job="${esc(c.jobId || "")}">${I18N[lang].copyJob}</button></p>
-    </li>`;
   const p0Items = plan?.tiers?.P0 || [];
   $("summary-line").textContent = report.blockedByWaf
     ? $("grade").textContent
-    : I18N[lang].summarySingle(
-        report.score ?? "—", report.design?.score ?? "—",
-        isUnlocked() ? `${report.security?.score ?? "—"} ${lang === "zh" ? "分" : ""}`.trim() : I18N[lang].lockedShort,
-        p0Items.length);
-  $("p0-list").innerHTML = p0Items.map(itemHtml).join("");
+    : I18N[lang].summarySingle(p0Items.length);
+  const unlockPanel = $("unlock-panel");
+  const shown = renderPlanTabs($("plan-tabs"), $("p0-list"), plan?.tiers || {}, null,
+    (tier, listEl) => {
+      // Share-unlock sits after the 3rd P0 item: value first, ask later.
+      if (tier === "P0" && listEl.children[2]) listEl.children[2].after(unlockPanel);
+      else $("p0-block").after(unlockPanel);
+    });
+  $("p0-none").hidden = shown > 0;
   renderTierCopy($("tier-copy-row"), report);
   renderMatrix($("matrix-chart"),
     [...(plan?.tiers?.P0 || []), ...(plan?.tiers?.P1 || []), ...(plan?.tiers?.P2 || [])]);
-  $("p0-none").hidden = p0Items.length > 0;
-  $("all-pass").hidden = !(plan && plan.totalItems === 0);
-  $("top3").innerHTML = (plan?.top3 || []).map(itemHtml).join("");
-  $("action-plan").innerHTML = ["P0", "P1", "P2"].map((tier) => {
-    const items = plan?.tiers?.[tier] || [];
-    if (!items.length) return "";
-    return `<div class="tier-group"><button type="button" class="tier-toggle" aria-expanded="true">${tier} · ${items.length}<span class="tier-chevron" aria-hidden="true">▾</span></button><div class="tier-body"><div class="tier-inner"><ol class="priorities">${items.map(itemHtml).join("")}</ol></div></div></div>`;
-  }).join("");
 
   const showStyle = $("style-toggle").checked;
   $("design-note").textContent = report.design?.mode === "rendered+static"
@@ -1029,7 +1080,8 @@ function renderCrawl(r) {
   }
   $("crawl-scope-tags").textContent = I18N[lang].scopeTagsCrawl(r.auditedPages, r.totalDiscovered);
   const crawlP0 = r.actionPlan?.tiers?.P0 || [];
-  $("crawl-summary").textContent = I18N[lang].summaryCrawl(r.averageScore ?? "—", r.minScore ?? "—", crawlP0.length);
+  $("crawl-summary").textContent = I18N[lang].summaryCrawl(crawlP0.length);
+  $("crawl-retest-summary").textContent = `${r.homeUrl} · ${I18N[lang].resultModeCrawl}`;
   $("crawl-worst-note").hidden = !(typeof r.minScore === "number" && r.minScore >= 90);
   $("crawl-url").textContent = r.homeUrl;
   $("crawl-note").textContent = [r.scope?.note?.[lang], r.security?.note?.[lang], r.security?.boundary?.[lang]]
@@ -1039,7 +1091,7 @@ function renderCrawl(r) {
     <div class="dim-row">
       <span class="dim-name">${pageBtn(pg.url)}</span>
       <span class="dim-score" data-count="${pg.score}">${pg.score}</span>
-      <div class="dim-bar"><div class="dim-fill" style="width:${pg.score}%"></div></div>
+      <div class="dim-bar"><div class="dim-fill" style="width:${pg.score}%;background:${scoreColor(pg.score)}"></div></div>
     </div>`).join("");
   animateCounts($("crawl-worst"));
   $("crawl-issues").innerHTML = r.issues.slice(0, 15).map((i) => `<div class="check-row">
@@ -1047,19 +1099,11 @@ function renderCrawl(r) {
       <span>${esc(i.title[lang])}</span>
       <span class="evidence">${I18N[lang].affectedPages(i.affectedPages)}</span>
     </div>`).join("");
-  const itemHtml = (c, i = 0) => `
-    <li class="anim-item" style="--i:${Math.min(i, 8)}">
-      <span class="job-tag">${esc(c.jobId || "")}</span><span class="tier tier-${c.tier}">${c.tier}</span>
-      <span class="fix-head">${esc(c.title[lang])}</span>
-      <span class="affected"> ${I18N[lang].affectedPages(c.affectedPages)}</span>
-      <span class="evidence"> — ${esc(evText(c))}</span>
-      ${consequenceOf(c) ? `<p class="consequence">${I18N[lang].ifNotFixed}：${esc(consequenceOf(c)[lang])}</p>` : ""}
-      <p class="fix-body">${esc(c.fix[lang])}</p>
-      <p class="fix-meta">${I18N[lang].effort(c.effortHours)} · ${esc(c.exampleUrl || "")}</p>
-      <p class="job-actions"><button type="button" class="copy-job-btn" data-copy-job="${esc(c.jobId || "")}">${I18N[lang].copyJob}</button></p>
-    </li>`;
   ensureJobIds(r.actionPlan);
-  $("crawl-p0-list").innerHTML = crawlP0.map(itemHtml).join("");
+  const crawlShown = renderPlanTabs($("crawl-plan-tabs"), $("crawl-p0-list"),
+    r.actionPlan?.tiers || {},
+    (c) => `<span class="affected">${I18N[lang].affectedPages(c.affectedPages)}</span>`);
+  $("crawl-p0-none").hidden = crawlShown > 0;
   renderTierCopy($("crawl-tier-copy-row"), r);
   renderMatrix($("crawl-matrix-chart"),
     [...(r.actionPlan?.tiers?.P0 || []), ...(r.actionPlan?.tiers?.P1 || []),
@@ -1076,12 +1120,6 @@ function renderCrawl(r) {
       </div>`).join("")
     : `<p class="fix-body">${lang === "zh" ? "抽樣內無共用版型群組。" : "No shared-template groups in the sample."}</p>`;
   renderSiteAnalysis(r);
-  $("crawl-p0-none").hidden = crawlP0.length > 0;
-  $("crawl-plan").innerHTML = ["P0", "P1", "P2"].map((tier) => {
-    const items = r.actionPlan?.tiers?.[tier] || [];
-    if (!items.length) return "";
-    return `<div class="tier-group"><button type="button" class="tier-toggle" aria-expanded="true">${tier} · ${items.length}<span class="tier-chevron" aria-hidden="true">▾</span></button><div class="tier-body"><div class="tier-inner"><ol class="priorities">${items.map(itemHtml).join("")}</ol></div></div></div>`;
-  }).join("");
   $("crawl-pages").innerHTML = r.pages.map((pg) => `<div class="check-row">
       <span class="st-${pg.score === null ? "fail" : pg.score >= 80 ? "pass" : "warn"}">${pg.score ?? "✗"}</span>
       <span>${pageBtn(pg.url)}</span>
@@ -1215,8 +1253,9 @@ window.addEventListener("afterprint", () =>
   document.querySelectorAll("details.fold-block").forEach((d) => { d.open = d.dataset.wasOpen === "1"; }));
 $("print-btn").addEventListener("click", () => window.print());
 $("crawl-print-btn").addEventListener("click", () => window.print());
-$("sample-btn")?.addEventListener("click", () => $("example-btn").click());
-$("example-btn").addEventListener("click", () => {
+$("sample-btn")?.addEventListener("click", () => {
+  setCategory("site");
+  setMode("single");
   $("url-input").value = "example.com";
   $("audit-form").requestSubmit();
 });
@@ -1489,10 +1528,11 @@ $("repo-form").addEventListener("submit", async (e) => {
     const plan = ["P0", "P1", "P2"].map((tier) =>
       (r.actionPlan.tiers[tier] || []).length
         ? `<p class="check-group">${tier}</p><ol class="priorities">${r.actionPlan.tiers[tier].map((i) => `<li class="priority-item">
-        <p class="fix-head"><span class="job-tag">${esc(i.jobId || "")}</span> ${esc(i.title[lang])}</p>
+        <p class="fix-head">${esc(i.title[lang])}</p>
         <p class="fix-body">${esc(i.evidence[lang])}</p>
         ${i.consequence ? `<p class="fix-body">${lang === "zh" ? "不修會怎樣" : "If not fixed"}: ${esc(i.consequence[lang])}</p>` : ""}
         <p class="fix-body">${esc(i.fix[lang])}</p>
+        <p class="job-tech">${I18N[lang].techEvidence}: ${esc(i.jobId || "")}</p>
         <p class="tier-copy-row"><button type="button" data-copy-repo="${esc(i.jobId || "")}">${lang === "zh" ? "複製這段給 AI" : "Copy this job for your AI"}</button></p>
       </li>`).join("")}</ol>` : "").join("");
     extraSection(`<p class="result-mode"><span class="mode-tag">${lang === "zh" ? "倉庫健檢" : "Repo check"}${r.deep ? (lang === "zh" ? "・深度" : " · deep") : (lang === "zh" ? "・基本" : " · basic")}</span>
@@ -1616,7 +1656,7 @@ $("badge-btn").addEventListener("click", () => {
   const right = `${score} / 100 · ${date}`;
   const lw = Math.round(16 + [...label].length * 13);
   const rw = Math.round(16 + right.length * 7.2);
-  const color = score >= 90 ? "#2ea44f" : score >= 75 ? "#7ab648" : score >= 60 ? "#d9a514" : score >= 40 ? "#e07b24" : "#c0392b";
+  const color = score >= 80 ? "#146C6E" : score >= 50 ? "#96560A" : "#C84319";
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${lw + rw}" height="24" role="img" aria-label="${label} ${right}"><rect width="${lw}" height="24" fill="#333"/><rect x="${lw}" width="${rw}" height="24" fill="${color}"/><text x="${lw / 2}" y="16" fill="#fff" font-family="Verdana,sans-serif" font-size="11" text-anchor="middle">${label}</text><text x="${lw + rw / 2}" y="16" fill="#fff" font-family="Verdana,sans-serif" font-size="11" text-anchor="middle">${right}</text></svg>`;
   const reportUrl = `${location.origin}${location.pathname}?url=${encodeURIComponent(lastReport.finalUrl || "")}`;
   const embed = `<a href="${reportUrl}"><img src="data:image/svg+xml;utf8,${encodeURIComponent(svg)}" alt="${label} ${score}/100"></a>`;
@@ -1625,8 +1665,16 @@ $("badge-btn").addEventListener("click", () => {
     <textarea readonly rows="4" style="width:100%">${esc(embed)}</textarea>`;
 });
 
+for (const id of ["retest-btn", "crawl-retest-btn"]) {
+  $(id)?.addEventListener("click", () => {
+    const open = document.body.classList.toggle("retest-open");
+    if (open) $("url-input").focus();
+  });
+}
 applyLang();
 const presetParams = new URLSearchParams(location.search);
+const presetCat = presetParams.get("cat");
+if (["repo", "tools"].includes(presetCat)) setCategory(presetCat);
 const preset = presetParams.get("url");
 if (preset && presetParams.get("pk")) {
   $("url-input").value = preset;

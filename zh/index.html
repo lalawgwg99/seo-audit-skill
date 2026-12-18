@@ -38,15 +38,16 @@
 <body>
 <header class="top">
   <a class="brand" href="./">SITE·HEALTH</a>
-  <span class="top-links">
-    <a href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener">GitHub</a>
-    <button id="lang-toggle" type="button" aria-label="Switch language">EN</button>
-  </span>
   <nav class="cat-nav" aria-label="Categories">
     <button id="cat-site" type="button" class="cat-btn is-active" aria-pressed="true" data-i18n="catSite">網站健檢</button>
     <button id="cat-repo" type="button" class="cat-btn" aria-pressed="false" data-i18n="catRepo">倉庫健檢</button>
     <button id="cat-tools" type="button" class="cat-btn" aria-pressed="false" data-i18n="catTools">小工具</button>
+    <a class="cat-btn cat-link" href="../guide/seo-checklist" data-i18n="catGuide">指南</a>
   </nav>
+  <span class="top-links">
+    <a href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener">GitHub</a>
+    <button id="lang-toggle" type="button" aria-label="Switch language">EN</button>
+  </span>
 </header>
 
 <main>
@@ -56,7 +57,7 @@
   </div>
   <section class="hero">
     <div class="hero-copy">
-      <h1 data-i18n="h1">貼上網址，看出網站哪裡該先修</h1>
+      <h1 data-i18n="h1">貼上網址，馬上看出<br>網站哪裡該先修</h1>
       <p class="lede" data-i18n="lede">免費、不用註冊。SEO、設計、安全三科分數＋先修清單，每件附證據。</p>
     </div>
     <div class="hero-tool">
@@ -155,7 +156,6 @@
           </div>
         </details>
       </div>
-      <p class="example-row"><button id="example-btn" type="button" data-i18n="exampleBtn">看範例報告</button></p>
       <ol id="progress-steps" class="progress-steps" hidden>
         <li data-step="fetch"><span data-i18n="stepFetch">抓取頁面</span></li>
         <li data-step="check"><span data-i18n="stepCheck">逐項檢查</span></li>
@@ -177,29 +177,31 @@
     <aside class="sample-card" id="sample-card" aria-label="Example result">
       <p class="sample-head"><span data-i18n="sampleTitle">範例結果</span> <span class="sample-url">example.com</span></p>
       <div class="sample-scores">
-        <div class="sample-score"><span class="trio-label">SEO</span><span class="sample-num num-warn">48</span></div>
-        <div class="sample-score"><span class="trio-label" data-i18n="scoreDesign">設計</span><span class="sample-num num-ok">75</span></div>
-        <div class="sample-score"><span class="trio-label" data-i18n="scoreSecurity">安全</span><span class="sample-num sample-locked" data-i18n="sampleLocked">分享後看</span></div>
+        <div class="sample-score"><span class="trio-label">SEO</span><span class="sample-num num-fail">48</span></div>
+        <div class="sample-score"><span class="trio-label" data-i18n="scoreDesign">設計</span><span class="sample-num num-warn">75</span></div>
+        <div class="sample-score"><span class="trio-label" data-i18n="scoreSecurity">安全</span><span class="sample-num sample-locked"><span data-i18n="sampleLocked">分享即看</span><small data-i18n="sampleLockedSub">免費・免登入</small></span></div>
       </div>
       <ol class="sample-fixes">
-        <li><strong>P1</strong> <span data-i18n="sampleFix1">沒有結構化資料（JSON-LD）。</span></li>
-        <li><strong>P1</strong> <span data-i18n="sampleFix2">沒有標準網址（canonical）。</span></li>
+        <li><strong>P0</strong> <span data-i18n="sampleFix1">缺搜尋摘要（meta description）：Google 會自己亂湊說明，客人可能不點。</span></li>
+        <li><strong>P0</strong> <span data-i18n="sampleFix2">沒有大標題（H1）：客人與 Google 都看不出這頁在講什麼。</span></li>
       </ol>
-      <p class="sample-note" data-i18n="sampleNote">example.com 的真實檢測。</p>
+      <p class="sample-note" data-i18n="sampleNote">example.com 的真實檢測，共 10 件 P0，先秀最急兩件。</p>
       <p class="sample-more"><button id="sample-btn" type="button" data-i18n="sampleBtn">完整範例報告</button></p>
     </aside>
   </section>
 
-  <section class="get-three" id="flow" aria-label="What you get">
-    <h2 data-i18n="getTitle">測完你會拿到這三樣</h2>
-    <ol class="get-list">
-      <li><span class="get-no">01</span><div><strong data-i18n="get1">三科分數</strong><span data-i18n="get1Sub">SEO、設計、安全，各 100 分。</span></div></li>
-      <li><span class="get-no">02</span><div><strong data-i18n="get2">施工單</strong><span data-i18n="get2Sub">P0 先修、P2 最後。每件附證據。</span></div></li>
-      <li><span class="get-no">03</span><div><strong data-i18n="get3">給 AI 的改碼規格</strong><span data-i18n="get3Sub">複製貼給 AI，照著修。</span></div></li>
-    </ol>
+  <section class="ai-preview" aria-label="AI fix preview">
+    <div class="ai-preview-copy">
+      <h2 data-i18n="aiPreviewTitle">一鍵給 AI 改碼，長這樣</h2>
+      <p data-i18n="aiPreviewBody">測完按「複製給 AI 照著修」，貼給你的 AI。它照清單逐件修、秀出改了什麼、修完回報編號。</p>
+    </div>
+    <pre class="ai-preview-code">Fix the issues below on https://example.com (stack: unknown/static, site type: other). Work in P0 -&gt; P1 -&gt; P2 order, show the diff for each, and do not change visible copy meaning. After each fix, verify as stated.
+J01. [P0] Meta description — evidence: missing. Fix: Add a meta description of roughly 70–160 characters that sells the click. Verify: Re-run: "meta-description" should pass. (est. 0.5h) Report back by job id when done.
+J02. [P0] H1 heading — evidence: no H1. Fix: Add an H1 that states what the page is about. Verify: Re-run: "h1" should pass. (est. 0.5h) Report back by job id when done.</pre>
   </section>
 
   <section id="result" hidden>
+    <p class="retest-bar"><span id="retest-summary"></span><button id="retest-btn" type="button" data-i18n="retest">重測</button></p>
     <p class="result-mode"><span id="result-mode-tag" class="mode-tag"></span> <span class="audited-url" id="audited-url-top"></span></p>
     <div class="trio" role="group" aria-label="Scores">
       <div class="trio-item"><span class="trio-label" data-i18n="scoreSeo">SEO</span><span class="trio-num" id="trio-seo">–</span></div>
@@ -207,22 +209,23 @@
       <div class="trio-item"><span class="trio-label" data-i18n="scoreSecurity">安全</span><span class="trio-num" id="trio-security">–</span></div>
     </div>
     <p id="summary-line" class="summary-line"></p>
-    <div id="unlock-panel" class="unlock-panel" hidden>
-      <p class="unlock-title" data-i18n="unlockTitle">分享解鎖深度檢測</p>
-      <p class="unlock-body" data-i18n="unlockBody">按分享或複製連結。不登入，這台裝置一直可用。</p>
-      <button id="unlock-share-btn" type="button" data-i18n="unlockShare">分享並解鎖</button>
-      </div>
+    <p class="primary-action"><button id="fixprompt-btn" type="button" data-i18n="fixPrompt">複製給 AI 照著修</button></p>
     <details id="diff-block" class="fold-block" hidden>
       <summary id="diff-summary"></summary>
       <div id="diff-body"></div>
     </details>
     <p id="scope-tags" class="scope-tags"></p>
     <div id="p0-block">
-      <h2 data-i18n="p0Title">P0 — 先修這些</h2>
+      <h2 data-i18n="p0Title">先修清單</h2>
+      <div id="plan-tabs" class="plan-tabs" role="tablist"></div>
       <ol id="p0-list" class="priorities"></ol>
-      <p id="p0-none" class="all-pass" hidden data-i18n="p0None">沒有 P0，先看下面。</p>
+      <p id="p0-none" class="all-pass" hidden data-i18n="p0None">沒有要修的，先看下面。</p>
     </div>
-    <p class="primary-action"><button id="fixprompt-btn" type="button" data-i18n="fixPrompt">複製改碼規格包</button></p>
+    <div id="unlock-panel" class="unlock-panel" hidden>
+      <p class="unlock-title" data-i18n="unlockTitle">分享連結，免費解鎖安全檢查與 20 頁抽樣</p>
+      <p class="unlock-body" data-i18n="unlockBody">按分享或複製連結就好。不用登入，這台裝置之後一直可用。</p>
+      <button id="unlock-share-btn" type="button" data-i18n="unlockShare">分享並解鎖</button>
+    </div>
     <p class="tier-copy-row" id="tier-copy-row"></p>
     <p class="secondary-actions">
       <button id="copy-btn" type="button" data-i18n="copy">複製報告</button>
@@ -231,8 +234,8 @@
       <button id="download-json-btn" type="button" data-i18n="downloadJson">資料（JSON）</button>
       <button id="print-btn" type="button" data-i18n="printBtn">列印 / PDF</button>
     </p>
-    <div id="autofix-block" class="autofix-block">
-      <h2 data-i18n="autofixTitle">自動修復（開修復 PR）</h2>
+    <details id="autofix-block" class="fold-block autofix-block">
+      <summary data-i18n="autofixTitle">自動修復（開修復 PR）</summary>
       <p data-i18n="autofixBody">只修機械項目：缺的標籤和設定檔。文案和標題不自動改。網頁不能直接改你的 repo——在你的 repo 跑 CLI，先看 diff，確認才開 PR。</p>
       <div class="autofix-cols">
         <div><h3 data-i18n="autofixCan">能自動修</h3><ul id="autofix-can"></ul></div>
@@ -242,7 +245,7 @@
         <button id="autofix-cmd-btn" type="button" data-i18n="autofixCmd">複製 CLI 指令</button>
         <button id="autofix-pack-btn" type="button" data-i18n="autofixPack">下載修復包</button>
       </p>
-    </div>
+    </details>
     <details class="fold-block" id="matrix-block">
       <summary data-i18n="matrixTitle">先修哪個最划算（圖）</summary>
       <div id="matrix-chart"></div>
@@ -272,33 +275,32 @@
     </details>
     </div>
     <div class="result-main">
-    <h2 data-i18n="top3Title">先改這三件</h2>
-    <ol id="top3" class="priorities"></ol>
-    <p id="all-pass" class="all-pass" hidden data-i18n="allPass">這組沒要修的。</p>
 
-    <h2 data-i18n="planTitle">全部要修的</h2>
-    <div id="action-plan"></div>
-
-    <h2 data-i18n="designTitle">設計檢查</h2>
+    <details class="fold-block result-fold"><summary data-i18n="designTitle">設計檢查</summary>
     <p id="design-note" class="design-note"></p>
     <label class="style-toggle"><input type="checkbox" id="style-toggle" checked><span class="box" aria-hidden="true"></span> <span data-i18n="styleToggle">風格檢核（分開看，不計分）</span></label>
     <div id="design-checks"></div>
+    </details>
 
-    <h2 data-i18n="securityTitle">安全檢查（只看公開資訊）</h2>
+    <details class="fold-block result-fold"><summary data-i18n="securityTitle">安全檢查（只看公開資訊）</summary>
     <p class="design-note" data-i18n="securityShort">只看公開回應。不是滲透測試。</p>
     <div id="security-checks"></div>
+    </details>
 
-    <h2 data-i18n="moneyTitle">怎麼賺錢</h2>
+    <details class="fold-block result-fold"><summary data-i18n="moneyTitle">怎麼賺錢</summary>
     <p class="design-note" data-i18n="moneyDisclosure">本報告無我們的推廣連結。建議看你的頁面給，附理由。分數不因佣金改變。</p>
     <div id="monetization"></div>
+    </details>
 
-    <h2 data-i18n="trafficTitle">客人來了接得住嗎</h2>
+    <details class="fold-block result-fold"><summary data-i18n="trafficTitle">客人來了接得住嗎</summary>
     <p class="design-note" data-i18n="trafficNote">沒授權 GA／Search Console，不猜流量。只查接不接得住、量不量得到。</p>
     <div id="traffic-readiness"></div>
+    </details>
 
-    <h2 data-i18n="growthTitle">成長清單（要自己做的事）</h2>
+    <details class="fold-block result-fold"><summary data-i18n="growthTitle">成長清單（要自己做的事）</summary>
     <p class="design-note" id="growth-note"></p>
     <ol id="growth-checklist" class="growth-list"></ol>
+    </details>
 
     <div id="recommendations" hidden>
       <h2 data-i18n="recTitle">能補上上面缺口的工具</h2>
@@ -339,6 +341,7 @@
   </section>
 
   <section id="crawl-result" hidden>
+    <p class="retest-bar"><span id="crawl-retest-summary"></span><button id="crawl-retest-btn" type="button" data-i18n="retest">重測</button></p>
     <p class="result-mode"><span id="crawl-mode-tag" class="mode-tag"></span> <span class="audited-url" id="crawl-url"></span></p>
     <div class="trio" role="group" aria-label="Scores">
       <div class="trio-item"><span class="trio-label" data-i18n="scoreSeoAvg">SEO（平均）</span><span class="trio-num" id="crawl-score">–</span></div>
@@ -346,13 +349,14 @@
       <div class="trio-item"><span class="trio-label" data-i18n="scoreSecurity">安全</span><span class="trio-num" id="crawl-security">–</span></div>
     </div>
     <p id="crawl-summary" class="summary-line"></p>
+    <p class="primary-action"><button id="crawl-fixprompt-btn" type="button" data-i18n="fixPrompt">複製給 AI 照著修</button></p>
     <p id="crawl-scope-tags" class="scope-tags"></p>
     <div id="crawl-p0-block">
-      <h2 data-i18n="p0Title">P0 — 先修這些</h2>
+      <h2 data-i18n="p0Title">先修清單</h2>
+      <div id="crawl-plan-tabs" class="plan-tabs" role="tablist"></div>
       <ol id="crawl-p0-list" class="priorities"></ol>
-      <p id="crawl-p0-none" class="all-pass" hidden data-i18n="p0None">沒有 P0，先看下面。</p>
+      <p id="crawl-p0-none" class="all-pass" hidden data-i18n="p0None">沒有要修的，先看下面。</p>
     </div>
-    <p class="primary-action"><button id="crawl-fixprompt-btn" type="button" data-i18n="fixPrompt">複製改碼規格包</button></p>
     <p class="tier-copy-row" id="crawl-tier-copy-row"></p>
     <p class="secondary-actions">
       <button id="crawl-share-btn" type="button" data-i18n="shareLink">複製結果連結</button>
@@ -377,8 +381,6 @@
     <div id="crawl-site-analysis"></div>
     <h2 data-i18n="crawlIssuesTitle">最常見的問題</h2>
     <div id="crawl-issues"></div>
-    <h2 data-i18n="crawlPlanTitle">全站施工單（合併去重）</h2>
-    <div id="crawl-plan"></div>
     <h2 data-i18n="crawlPagesTitle">抽樣頁面清單</h2>
     <div id="crawl-pages"></div>
   </section>

@@ -202,7 +202,7 @@ test("unlock: share-to-unlock deep check, honest intent, no price words in UI", 
   assert.match(app, /site-health:deep-unlock/);
   assert.match(app, /navigator\.share/);
   assert.match(app, /#deep-unlock/);
-  assert.match(app, /unlockTitle: "分享解鎖深度檢測"/);
+  assert.match(app, /unlockTitle: "分享連結，免費解鎖安全檢查與 20 頁抽樣"/);
   assert.match(html, /unlock-panel/);
   for (const src of [app, html]) {
     assert.doesNotMatch(src, /NT\$|付費|收費|報價|price/i);
@@ -214,7 +214,7 @@ test("UI redesign: plain headline, trio scores, P0 first, folded scope, deep CTA
   const html = read("index.html");
   const css = read("assets/style.css");
   // Result-oriented headline, bilingual; CTA wording.
-  assert.match(app, /貼上網址，看出網站哪裡該先修/);
+  assert.match(app, /貼上網址，馬上看出\\n網站哪裡該先修/);
   assert.match(app, /Paste a URL\. See what to fix first\./);
   assert.match(app, /run: "立即健檢"/);
   // Three scores + summary + P0 + primary fix-spec action in result head.
@@ -236,8 +236,8 @@ test("UI redesign: plain headline, trio scores, P0 first, folded scope, deep CTA
   // "Worst pages" relabelled to avoid the perfect-score paradox.
   assert.match(app, /crawlWorstTitle: "抽樣中相對最低的頁面"/);
   // Mode of the shown result is labelled, both modes.
-  assert.match(app, /resultModeSingle: "本次結果：單頁檢測"/);
-  assert.match(app, /resultModeCrawl: "本次結果：全站抽樣（20 頁）"/);
+  assert.match(app, /resultModeSingle: "單頁檢測"/);
+  assert.match(app, /resultModeCrawl: "全站抽樣（20 頁）"/);
 });
 
 test("crawl lean pages reuse shared CSS cache for design signals", async () => {

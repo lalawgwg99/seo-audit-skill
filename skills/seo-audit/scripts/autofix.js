@@ -11,7 +11,7 @@
 
 export const AUTOFIX_CATALOG = [
   { id: "meta-description", en: "Meta description skeleton (from first paragraph, else TODO)", zh: "搜尋摘要骨架（取首段文字，沒有就留 TODO）" },
-  { id: "canonical", en: "Canonical link", zh: "Canonical 標準網址" },
+  { id: "canonical", en: "Canonical link", zh: "標準網址（canonical）" },
   { id: "og-basic", en: "Open Graph title/description/type/url", zh: "Open Graph 標題/描述/類型/網址" },
   { id: "twitter-card", en: "Twitter/X card tags", zh: "Twitter/X 卡片標籤" },
   { id: "json-ld", en: "JSON-LD WebSite skeleton", zh: "JSON-LD 網站骨架" },
