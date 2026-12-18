@@ -819,6 +819,7 @@ export function analyze(html, ctx = {}) {
 }
 
 export function gradeLabel(score, lang = "en") {
+  if (typeof score !== "number" || !Number.isFinite(score)) return lang === "zh" ? "無法評分" : "No score";
   const en = score >= 95 ? "Excellent" : score >= 85 ? "Good" : score >= 70 ? "Fair" : score >= 55 ? "Needs work" : "Critical";
   const zh = score >= 95 ? "優秀" : score >= 85 ? "良好" : score >= 70 ? "普通" : score >= 55 ? "需要改善" : "嚴重不足";
   return lang === "zh" ? zh : en;

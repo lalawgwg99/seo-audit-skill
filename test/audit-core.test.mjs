@@ -186,3 +186,12 @@ test("strict 2026-12-17: grade bands tightened (A starts at 95)", async () => {
   assert.equal(gradeLabel(95, "zh"), "優秀");
   assert.equal(gradeLabel(84, "en"), "Fair");
 });
+
+test("gradeLabel: no score is not a failing grade", async () => {
+  const { gradeLabel } = await import("../src/audit-core.js");
+  for (const bad of [null, undefined, NaN, Infinity, "80"]) {
+    assert.equal(gradeLabel(bad, "zh"), "無法評分");
+    assert.equal(gradeLabel(bad, "en"), "No score");
+  }
+  assert.equal(gradeLabel(0, "zh"), "嚴重不足");
+});

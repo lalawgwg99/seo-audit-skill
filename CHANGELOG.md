@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.16.2 — 2026-12-18
+
+gradeLabel guard: a missing score (null/undefined/NaN) now reads
+"No score" / 「無法評分」 instead of the lowest grade. Callers
+already gate on WAF-blocked reports, so nothing on screen changes;
+the guard keeps the honesty rule in the function itself. Found by
+the model-pool code audit, now in docs/.
+
 ## 1.16.1 — 2026-12-18
 
 Positioning copy pass, no engine change. One line everywhere —
