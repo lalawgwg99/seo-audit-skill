@@ -22,7 +22,12 @@ export class AuditError extends Error {
   constructor(code, message) { super(message); this.code = code; }
 }
 
-export function isPrivateIp(ip) {
+// opts.dnsResolved: the address came from resolving a public hostname.
+// 198.18.0.0/15 is benchmarking space, but fake-IP proxies (Clash &
+// friends) also map every public hostname into it — blocking DNS
+// results there breaks the CLI for those users, while a literal
+// 198.18.x URL is still refused.
+export function isPrivateIp(ip, opts = {}) {
   if (!ip) return true;
   const v4 = ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
   if (v4) {
@@ -34,12 +39,26 @@ export function isPrivateIp(ip) {
     if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
     if (a === 192 && b === 0) return true; // 192.0.0.0/24 protocol assignments
     if (a === 192 && b === 88) return true; // 6to4 relay (deprecated)
+    if (a === 198 && (b === 18 || b === 19)) return !opts.dnsResolved; // 198.18.0.0/15 benchmarking / fake-IP
+    const c = Number(v4[3]);
+    if ((a === 192 && b === 0 && c === 2) || (a === 198 && b === 51 && c === 100) ||
+        (a === 203 && b === 0 && c === 113)) return true; // TEST-NET docs ranges
     if (a >= 224) return true; // multicast / reserved
     return false;
   }
-  const lower = ip.toLowerCase().replace(/^\[|\]$/g, "");
+  const lower = ip.toLowerCase().replace(/^\[|\]$/g, "").split("%")[0];
   if (lower === "::1" || lower === "::") return true;
-  if (lower.startsWith("fe80:") || lower.startsWith("fc") || lower.startsWith("fd")) return true;
+  // First hextet decides the reserved ranges; fe80::/10 is fe80-febf,
+  // not just fe80: (fe81::1 used to slip through).
+  const first = lower.startsWith("::") ? 0 : parseInt(lower.split(":")[0], 16);
+  if (Number.isFinite(first)) {
+    if (first >= 0xfe80 && first <= 0xfebf) return true; // link-local fe80::/10
+    if (first >= 0xfc00 && first <= 0xfdff) return true; // unique-local fc00::/7
+    if (first >= 0xfec0 && first <= 0xfeff) return true; // site-local fec0::/10 (deprecated)
+    if (first >= 0xff00) return true; // multicast ff00::/8
+    if (first === 0x2001 && lower.split(":")[1] === "db8") return true; // documentation
+    if (first === 0x0100) return true; // discard-only 100::/64
+  }
   if (lower.startsWith("::ffff:")) {
     const rest = lower.slice(7);
     if (rest.includes(".")) return isPrivateIp(rest);
@@ -50,6 +69,16 @@ export function isPrivateIp(ip) {
       if (Number.isFinite(hi) && Number.isFinite(lo)) {
         return isPrivateIp(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
       }
+    }
+    return true;
+  }
+  if (lower.startsWith("64:ff9b:")) {
+    // NAT64 embeds an IPv4 address in the last 32 bits; judge that.
+    const parts = lower.split(":").filter(Boolean);
+    const tail = parts.slice(-2);
+    if (tail.length === 2 && tail.every((x) => /^[0-9a-f]{1,4}$/.test(x))) {
+      const hi = parseInt(tail[0], 16), lo = parseInt(tail[1], 16);
+      return isPrivateIp(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
     }
     return true;
   }
@@ -71,9 +100,29 @@ export function validateUrl(raw) {
   return u;
 }
 
-async function readCapped(resp, cap = MAX_BYTES) {
+export async function readCapped(resp, cap = MAX_BYTES) {
   const reader = resp.body?.getReader?.();
   if (!reader) {
+    // No stream reader (non-standard fetch): never slurp an unbounded
+    // body just to slice it. Async-iterable bodies stream chunk by
+    // chunk; otherwise a declared length far over the cap is refused
+    // unread, and only small/undeclared bodies fall back to text().
+    if (resp.body && typeof resp.body[Symbol.asyncIterator] === "function") {
+      const chunks = [];
+      let total = 0;
+      for await (const value of resp.body) {
+        const chunk = value instanceof Uint8Array ? value : new Uint8Array(value);
+        total += chunk.length;
+        if (total > cap) { chunks.push(chunk.slice(0, chunk.length - (total - cap))); break; }
+        chunks.push(chunk);
+      }
+      const buf = new Uint8Array(chunks.reduce((s, c) => s + c.length, 0));
+      let off = 0;
+      for (const c of chunks) { buf.set(c, off); off += c.length; }
+      return { text: new TextDecoder("utf-8", { fatal: false }).decode(buf), bytes: total };
+    }
+    const declared = Number(resp.headers?.get?.("content-length")) || 0;
+    if (declared > cap) return { text: "", bytes: declared, truncated: true };
     const text = await resp.text();
     return { text: text.slice(0, cap), bytes: new TextEncoder().encode(text).length };
   }

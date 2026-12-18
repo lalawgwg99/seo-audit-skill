@@ -9,9 +9,9 @@
 // opens a PR with gh (never pushes to main/master). You confirm by
 // choosing the flag; nothing happens without it.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
 import { planFixes, planToPatch, prBody, AUTOFIX_CATALOG } from "./autofix.js";
 import { analyze } from "./audit-core.js";
 
@@ -50,14 +50,22 @@ if (/^[\w.-]+\/[\w.-]+$/.test(target) && !existsSync(target)) {
 if (!existsSync(root)) { console.error(`Not found: ${target}`); process.exit(2); }
 
 const SKIP = new Set([".git", "node_modules", "dist", "build", ".next"]);
-function collect(dir, out = new Map()) {
+const MAX_DEPTH = 12, MAX_FILES = 5000, MAX_FILE_BYTES = 2_000_000;
+function collect(dir, out = new Map(), depth = 0) {
+  if (depth > MAX_DEPTH || out.size >= MAX_FILES) return out;
   for (const name of readdirSync(dir)) {
-    if (SKIP.has(name)) continue;
+    if (SKIP.has(name) || out.size >= MAX_FILES) continue;
     const full = join(dir, name);
     const rel = relative(root, full);
-    if (statSync(full).isDirectory()) collect(full, out);
+    const st = lstatSync(full);
+    // Never follow symlinks: a cloned repo can point index.html (or a
+    // whole directory) outside the repo, and --apply must not write
+    // through it.
+    if (st.isSymbolicLink()) continue;
+    if (st.isDirectory()) collect(full, out, depth + 1);
     else if (/\.html?$/i.test(name) || ["robots.txt", "_headers", "sitemap.xml"].includes(rel)
       || /(^|\/)(favicon\.(svg|ico|png)|icon\.(svg|png))$/i.test(rel)) {
+      if (st.size > MAX_FILE_BYTES) continue;
       out.set(rel, /\.html?$|robots\.txt|_headers|sitemap\.xml/i.test(rel)
         ? readFileSync(full, "utf8") : "");
     }
@@ -102,7 +110,23 @@ if (plan.manual.length) {
 }
 
 function apply() {
-  for (const c of plan.changes) writeFileSync(join(root, c.path), c.after);
+  const rootReal = realpathSync(root);
+  for (const c of plan.changes) {
+    const target = resolve(rootReal, c.path);
+    if (target !== rootReal && !target.startsWith(rootReal + sep)) {
+      throw new Error(`Refusing to write outside the repo: ${c.path}`);
+    }
+    // A symlink planted at the target (or its parent) must not let the
+    // write escape the repo.
+    let probe = target;
+    while (probe !== rootReal && !existsSync(probe)) probe = resolve(probe, "..");
+    if (lstatSync(probe).isSymbolicLink()
+      || (realpathSync(probe) !== rootReal
+        && !realpathSync(probe).startsWith(rootReal + sep))) {
+      throw new Error(`Refusing to write through a symlink: ${c.path}`);
+    }
+    writeFileSync(target, c.after);
+  }
 }
 
 if (args.includes("--pr")) {
@@ -110,11 +134,22 @@ if (args.includes("--pr")) {
   try { branch = git(root, "rev-parse", "--abbrev-ref", "HEAD"); }
   catch { console.error("Not a git repo; --pr needs one. Use --apply instead."); process.exit(2); }
   const base = branch;
-  const fixBranch = `autofix/seo-${new Date().toISOString().slice(0, 10)}`;
+  // Timestamped name + numeric suffix: running --pr twice in one day
+  // must not die on "branch already exists".
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+  let fixBranch = `autofix/seo-${stamp}`;
+  for (let n = 2; ; n++) {
+    try { git(root, "rev-parse", "--verify", "--quiet", `refs/heads/${fixBranch}`); }
+    catch { break; }
+    fixBranch = `autofix/seo-${stamp}-${n}`;
+  }
   if (fixBranch === base) { console.error("Refusing: fix branch equals base."); process.exit(2); }
   git(root, "checkout", "-b", fixBranch);
   apply();
-  git(root, "add", "-A");
+  // Stage ONLY the files autofix changed. `git add -A` would sweep
+  // untracked files (a local .env, unfinished work) into the pushed
+  // branch.
+  git(root, "add", "--", ...plan.changes.map((c) => c.path));
   git(root, "commit", "-m", "autofix: mechanical SEO/security items (missing tags and config only)");
   git(root, "push", "-u", "origin", fixBranch);
   const body = prBody(plan, { siteUrl, lang, scores });

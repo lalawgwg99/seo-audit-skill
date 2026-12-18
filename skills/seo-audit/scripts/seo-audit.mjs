@@ -172,7 +172,7 @@ async function resolveCheck(hostname) {
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(hostname) || hostname.includes(":")) return; // literal already checked
   const records = await lookup(hostname, { all: true });
   for (const r of records) {
-    if (isPrivateIp(r.address)) throw new Error(`Hostname resolves to a private address (${r.address})`);
+    if (isPrivateIp(r.address, { dnsResolved: true })) throw new Error(`Hostname resolves to a private address (${r.address})`);
   }
 }
 

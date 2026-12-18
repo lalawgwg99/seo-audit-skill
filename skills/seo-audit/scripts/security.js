@@ -43,9 +43,15 @@ export function sensitiveSignature(kind, text, contentType = "") {
   if (kind === "ds-store") return head.includes("Bud1") && !isHtml;
   if (isHtml) return false; // SPA fallback / soft-404 page, not a leak
   switch (kind) {
-    case "env":
-      // KEY=value lines, at least two, env-style names.
-      return (head.match(/^[A-Z][A-Z0-9_]{2,}\s*=\s*\S+/gm) || []).length >= 2;
+    case "env": {
+      // Two or more KEY=value lines, or a single line whose key name
+      // alone says secret (a one-line .env with one API key is still
+      // a leak; a one-line config flag is not).
+      const lines = head.match(/^[A-Z][A-Z0-9_]{2,}\s*=\s*\S+/gm) || [];
+      if (lines.length >= 2) return true;
+      return lines.length === 1 &&
+        /(KEY|SECRET|TOKEN|PASSWORD|PASSWD|DATABASE_URL|DSN|PRIVATE|CREDENTIAL)/.test(lines[0]);
+    }
     case "git-head":
       return /^ref:\s*refs\//m.test(head) || /^[0-9a-f]{40}\s*$/m.test(head);
     case "git-config":
@@ -53,7 +59,10 @@ export function sensitiveSignature(kind, text, contentType = "") {
     case "sql":
       return /\b(CREATE TABLE|INSERT INTO|DROP TABLE)\b/i.test(head);
     case "php-bak":
-      return /<\?php/.test(head) && /(DB_|password|define\s*\()/i.test(head);
+      // With or without the <?php tag: DB constants / password
+      // assignments are the signature either way.
+      return /(DB_(NAME|USER|PASSWORD|HOST)|define\s*\(\s*['"][A-Z_]+['"]\s*,|\$[a-z_]*password\s*=)/i.test(head)
+        && (/<\?php/.test(head) || /DB_|password/i.test(head));
     default:
       return false;
   }
@@ -81,7 +90,9 @@ const OLD_LIBS = [
   },
   {
     name: "Bootstrap", re: /bootstrap[-./](\d+)\.(\d+)\.(\d+)/i,
-    outdated: ([a, b]) => a < 3 || (a === 3 && b < 4),
+    outdated: ([a, b, c]) => a < 3
+      || (a === 3 && (b < 4 || (b === 4 && c < 1)))
+      || (a === 4 && (b < 3 || (b === 3 && c < 1))),
     note: bi("Bootstrap before 3.4.1 / 4.3.1 has known XSS issues in its JS plugins.",
       "Bootstrap 3.4.1／4.3.1 之前的 JS 外掛有已知 XSS 漏洞。"),
   },
@@ -139,7 +150,7 @@ export function securityChecks({
         "在伺服器／CDN 加上 http → https 的永久轉址（301）。"), 0.5);
   }
 
-  const mixed = [...String(html).matchAll(/<(?:img|script|link|iframe|source|video|audio)\b[^>]*(?:src|href)\s*=\s*["']http:\/\/[^"']+/gi)];
+  const mixed = [...String(html).matchAll(/<(?:img|script|link|iframe|source|video|audio)\b[^>]*(?:src|href)\s*=\s*(?:["']http:\/\/[^"']+|http:\/\/[^\s>]+)/gi)];
   add("sec-mixed-content", mixed.length ? "fail" : "pass", "major",
     bi("No mixed content", "沒有混合內容"),
     mixed.length

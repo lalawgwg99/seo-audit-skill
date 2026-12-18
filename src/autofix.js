@@ -237,17 +237,33 @@ export function planFixes(files, { siteUrl = null } = {}) {
   return { changes, fixes, manual };
 }
 
-// Minimal unified diff (LCS on lines) — enough for preview and .patch packs.
+// Minimal unified diff (LCS on lines) — enough for preview and .patch
+// packs. Common prefix/suffix are trimmed first (autofix edits are
+// small), and a huge differing middle falls back to plain -/+ lines
+// instead of an O(N x M) table that can OOM on a giant HTML file.
 export function unifiedDiff(path, before, after) {
-  const a = (before ?? "").split("\n");
-  const b = (after ?? "").split("\n");
+  let a = (before ?? "").split("\n");
+  let b = (after ?? "").split("\n");
+  let head = 0;
+  while (head < a.length && head < b.length && a[head] === b[head]) head++;
+  let tail = 0;
+  while (tail < a.length - head && tail < b.length - head
+    && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail++;
+  const headLines = a.slice(0, head).map((l) => ` ${l}`);
+  const tailLines = tail ? a.slice(a.length - tail).map((l) => ` ${l}`) : [];
+  a = a.slice(head, a.length - tail);
+  b = b.slice(head, b.length - tail);
+  if (a.length * b.length > 4_000_000) {
+    return [`--- a/${path}`, `+++ b/${path}`, ...headLines,
+      ...a.map((l) => `-${l}`), ...b.map((l) => `+${l}`), ...tailLines].join("\n");
+  }
   const dp = Array.from({ length: a.length + 1 }, () => new Uint32Array(b.length + 1));
   for (let i = a.length - 1; i >= 0; i--) {
     for (let j = b.length - 1; j >= 0; j--) {
       dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
     }
   }
-  const lines = [`--- a/${path}`, `+++ b/${path}`];
+  const lines = [`--- a/${path}`, `+++ b/${path}`, ...headLines];
   let i = 0, j = 0;
   while (i < a.length && j < b.length) {
     if (a[i] === b[j]) { i++; j++; }
@@ -256,6 +272,7 @@ export function unifiedDiff(path, before, after) {
   }
   while (i < a.length) lines.push(`-${a[i++]}`);
   while (j < b.length) lines.push(`+${b[j++]}`);
+  lines.push(...tailLines);
   return lines.join("\n");
 }
 

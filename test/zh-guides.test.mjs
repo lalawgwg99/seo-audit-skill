@@ -93,8 +93,8 @@ test("palette clustering merges similar shades, keeps distinct hues apart", () =
   // evidence reports clustered and raw counts, both languages
   const check = staticDesignSignals("<html><body>x</body></html>",
     ["#111 #222 #146c6e #c84319"]).find((c) => c.id === "d-palette");
-  assert.match(check.evidence.en, /3 colours .* \(4 raw hex values\)/);
-  assert.match(check.evidence.zh, /合併相近色後 .* 3 種顏色（原始色碼 4 種）/);
+  assert.match(check.evidence.en, /3 colours .* \(4 raw colour values/);
+  assert.match(check.evidence.zh, /合併相近色後 .* 3 種顏色（原始顏色值 4 種/);
 });
 
 test("share text carries the three scores when a report exists", () => {

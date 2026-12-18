@@ -241,8 +241,14 @@ export function robotsBlocked(groups, agent, path = "/") {
   let best = null;
   for (const g of applicable) for (const r of g.rules) {
     if (!r.path) continue;
-    const pat = r.path.replace(/\*$/, "");
-    if (path.startsWith(pat) || r.path === "/") {
+    // Wildcards anywhere in the pattern (/*.pdf$), not just a trailing
+    // *: escape everything else, * becomes .*, a trailing $ anchors.
+    const anchored = r.path.endsWith("$");
+    const body = anchored ? r.path.slice(0, -1) : r.path;
+    const re = new RegExp("^" + body.split("*")
+      .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*")
+      + (anchored ? "$" : ""));
+    if (re.test(path) || r.path === "/") {
       if (!best || r.path.length > best.path.length ||
           (r.path.length === best.path.length && r.type === "allow")) best = r;
     }
@@ -376,7 +382,7 @@ export function analyze(html, ctx = {}) {
 
   // Link text quality: empty anchors (icon-only without aria-label) and
   // generic "click here / 更多" text carry no ranking or a11y signal.
-  const anchorEls = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)]
+  const anchorEls = [...html.matchAll(/<a\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/a>/gi)]
     .filter((m) => /href\s*=/.test(m[1]));
   if (anchorEls.length === 0) set("link-text", "unknown", "no links");
   else {
@@ -451,10 +457,10 @@ export function analyze(html, ctx = {}) {
   else if (kb <= 300) set("html-size", "warn", `${kb} KB HTML (lean pages stay under ~100 KB)`);
   else set("html-size", "fail", `${kb} KB HTML`);
 
-  const mixed = [...html.matchAll(/<(?:img|script|link|iframe|source|video|audio)\b[^>]*(?:src|href)\s*=\s*["'](http:\/\/[^"']+)["']/gi)];
+  const mixed = [...html.matchAll(/<(?:img|script|link|iframe|source|video|audio)\b[^>]*(?:src|href)\s*=\s*(?:["'](http:\/\/[^"']+)["']|(http:\/\/[^\s>]+))/gi)];
   if (!finalUrl.startsWith("https://")) set("mixed-content", "unknown", "page itself is http");
   else if (mixed.length === 0) set("mixed-content", "pass", "no http resources");
-  else set("mixed-content", "fail", `${mixed.length} http resource(s), e.g. ${mixed[0][1].slice(0, 70)}`);
+  else set("mixed-content", "fail", `${mixed.length} http resource(s), e.g. ${(mixed[0][1] ?? mixed[0][2]).slice(0, 70)}`);
 
   // accessibility
   const viewport = metaContent(html, "viewport");
@@ -491,9 +497,9 @@ export function analyze(html, ctx = {}) {
 
   // Script weight: external script count + inline script bytes.
   const extScripts = (html.match(/<script\b[^>]*\bsrc\s*=/gi) || []).length;
-  const inlineBytes = [...html.matchAll(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/gi)]
-    .filter((m) => !/application\/ld\+json/i.test(m[0].slice(0, 120)))
-    .reduce((sum, m) => sum + m[1].length, 0);
+  const inlineBytes = [...html.matchAll(/<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/script>/gi)]
+    .filter((m) => !/\bsrc\s*=/i.test(m[1]) && !/application\/ld\+json/i.test(m[1]))
+    .reduce((sum, m) => sum + m[2].length, 0);
   const inlineKb = Math.round(inlineBytes / 1024);
   if (extScripts <= 10 && inlineKb <= 50) set("script-weight", "pass", `${extScripts} external script(s), ${inlineKb} KB inline JS`);
   else if (extScripts <= 25 && inlineKb <= 150) set("script-weight", "warn", `${extScripts} external script(s), ${inlineKb} KB inline JS — phones pay for every one`);
@@ -553,7 +559,16 @@ export function analyze(html, ctx = {}) {
         // "TaiCalc 生活計算工具" vs visible "TaiCalc｜台灣生活計算工具":
         // every significant token present counts as a match.
         const tokens = full.split(/[\s|｜\-–—:：·・,，、/]+/).filter((x) => x.length >= 2);
-        return !(tokens.length > 0 && tokens.every((x) => visible.includes(x)));
+        if (tokens.length > 0 && tokens.every((x) => visible.includes(x))) return false;
+        // CJK names have no spaces to tokenise ("生活計算工具" vs
+        // visible "生活 計算 工具"): compare with separators removed,
+        // and accept when every bigram of a long CJK run is visible.
+        const compact = (s) => s.replace(/[\s|｜\-–—:：·・,，、/]+/g, "");
+        const visibleCompact = compact(visible);
+        if (compact(full).length >= 2 && visibleCompact.includes(compact(full).slice(0, 40))) return false;
+        const cjkRuns = full.match(/[\u3400-\u9fff]{4,}/g) || [];
+        return !(cjkRuns.length > 0 && cjkRuns.every((run) =>
+          [...run].slice(0, -1).every((ch, i) => visibleCompact.includes(ch + run[i + 1]))));
       });
       if (missing.length === 0) set("jsonld-visible", "pass", `${names.length} name(s) match visible text`);
       else set("jsonld-visible", "warn", `not in visible text: ${missing[0].slice(0, 60)}`);

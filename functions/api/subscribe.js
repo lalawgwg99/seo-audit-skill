@@ -49,6 +49,23 @@ const notConfigured = () => Response.json({
   privacy: PRIVACY_NOTE,
 }, { status: 503, headers: CORS });
 
+// KV list() returns at most 1000 keys per call; page through with the
+// cursor or the per-email cap silently undercounts past 1000 subs.
+export async function countSubscriptions(kv, email) {
+  let mine = 0;
+  let cursor;
+  do {
+    const page = await kv.list({ prefix: "sub:", ...(cursor ? { cursor } : {}) });
+    for (const key of page.keys) {
+      const raw = await kv.get(key.name);
+      if (raw && JSON.parse(raw).email === email) mine++;
+      if (mine >= MAX_PER_EMAIL) return mine;
+    }
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  return mine;
+}
+
 export async function onRequestOptions() {
   return new Response(null, { headers: CORS });
 }
@@ -97,12 +114,7 @@ export async function onRequestPost({ request, env }) {
     return Response.json({ error: valid.message.en, errorZh: valid.message.zh,
       code: valid.code }, { status: 400, headers: CORS });
   }
-  const existing = await kv.list({ prefix: "sub:" });
-  let mine = 0;
-  for (const key of existing.keys) {
-    const raw = await kv.get(key.name);
-    if (raw && JSON.parse(raw).email === valid.email) mine++;
-  }
+  const mine = await countSubscriptions(kv, valid.email);
   if (mine >= MAX_PER_EMAIL) {
     return Response.json({
       error: `This email already tracks ${MAX_PER_EMAIL} URLs (the cap).`,

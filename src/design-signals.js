@@ -77,6 +77,31 @@ function parseColor(value) {
     }
     return rgb;
   }
+  const hsl = v.match(/^hsla?\(([^)]*)\)$/);
+  if (hsl) {
+    const parts = hsl[1].split(/[\s,/]+/).filter(Boolean);
+    if (parts.length < 3) return null;
+    const hDeg = parseFloat(parts[0]);
+    const sat = parseFloat(parts[1]) / 100;
+    const lig = parseFloat(parts[2]) / 100;
+    if (![hDeg, sat, lig].every(Number.isFinite)) return null;
+    if (parts.length >= 4) {
+      const a = parts[3].endsWith("%") ? parseFloat(parts[3]) / 100 : parseFloat(parts[3]);
+      if (!Number.isFinite(a) || a < 1) return null;
+    }
+    const h = ((hDeg % 360) + 360) % 360 / 360;
+    const q = lig < 0.5 ? lig * (1 + sat) : lig + sat - lig * sat;
+    const p = 2 * lig - q;
+    const chan = (t) => {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    };
+    return [chan(h + 1 / 3), chan(h), chan(h - 1 / 3)].map((x) => Math.round(x * 255));
+  }
   return NAMED_COLORS[v] ? [...NAMED_COLORS[v]] : null;
 }
 
@@ -198,7 +223,7 @@ function lengthToPx(value) {
   if (unit === "px" || (unit === "" && n === 0)) return { px: n, note: "" };
   if (unit === "rem" || unit === "em") return { px: n * REM_BASE_PX, note: `${unit} x ${REM_BASE_PX}px base` };
   if (unit === "pt") return { px: (n * 96) / 72, note: "pt converted" };
-  if (unit === "%") return { px: (n / 100) * REM_BASE_PX, note: `% 以 ${REM_BASE_PX}px 為基準換算` };
+  if (unit === "%") return null; // relative to the parent: unknowable statically
   return null; // unitless non-zero is invalid CSS for lengths
 }
 
@@ -572,7 +597,7 @@ function checkResponsive(html, cssTextsAll) {
     "沒有寬度斷點也沒有 viewport meta，手機上多半是桌機版面硬縮小。"));
 }
 
-const TOUCH_SELECTOR_RE = /(^|[\s>+~])(button|a|input)(?=$|[\s>+~.:\[#])/i;
+const TOUCH_SELECTOR_RE = /(^|[\s>+~])(button|a|input|select|textarea)(?=$|[\s>+~.:\[#])/i;
 const ROLE_BUTTON_RE = /\[\s*role\s*=\s*["']?button["']?\s*\]/i;
 
 function checkTouchCss(rules) {
@@ -585,7 +610,7 @@ function checkTouchCss(rules) {
     if (!rule.inlineTag && /::/.test(rule.selector)) continue;
     if (!rule.inlineTag && /\[\s*type\s*=\s*["']?(range|checkbox|radio|hidden|file|color)/i.test(rule.selector)) continue;
     const relevant = rule.inlineTag
-      ? ["button", "a", "input"].includes(rule.inlineTag)
+      ? ["button", "a", "input", "select", "textarea"].includes(rule.inlineTag)
       : selectorParts(rule.selector).some((p) => TOUCH_SELECTOR_RE.test(p) || ROLE_BUTTON_RE.test(p));
     if (!relevant) continue;
     const heights = ["height", "min-height"]
@@ -603,8 +628,8 @@ function checkTouchCss(rules) {
   }
   if (!measured.length) {
     return makeCheck(def, "static", "unknown", ev(
-      "No height/min-height declarations for button/a/input/[role=button], so real tap height cannot be confirmed statically (padding may provide it). Not scored.",
-      "找不到 button/a/input/[role=button] 的 height/min-height 宣告，靜態無法確認按鈕實際高度（可能靠 padding 撐高），不判定好壞。"));
+      "No height/min-height declarations for button/a/input/select/textarea/[role=button], so real tap height cannot be confirmed statically (padding may provide it). Not scored.",
+      "找不到 button/a/input/select/textarea/[role=button] 的 height/min-height 宣告，靜態無法確認按鈕實際高度（可能靠 padding 撐高），不判定好壞。"));
   }
   const small = measured.filter((m) => m.len.px < 44).sort((a, b) => a.len.px - b.len.px);
   const list = (arr, sep = "; ") => arr.slice(0, 8)
@@ -621,14 +646,22 @@ function checkTouchCss(rules) {
     `${small.length}/${measured.length} 條規則高度 <44px：${list(small, "；")}${small.length > 8 ? `；…共 ${small.length} 條` : ""}。門檻：<36px 很難點、36–43px 偏小、≥44px 合格。`));
 }
 
-// A rule inside @media (min-width: 768px) never applies on a 390px phone.
+// A rule inside @media (min-width: 768px) never applies on a 390px
+// phone; neither does one inside @media (max-width: 320px).
 function appliesOnPhone(media) {
   if (!media) return true;
+  const toPx = (m) => parseFloat(m[1]) * (m[2].toLowerCase() === "px" ? 1 : REM_BASE_PX);
   const min = media.match(/min-width\s*:\s*([\d.]+)(px|rem|em)/i)
-    || media.match(/\bwidth\s*>=\s*([\d.]+)(px|rem|em)/i);
-  if (!min) return true;
-  const px = parseFloat(min[1]) * (min[2].toLowerCase() === "px" ? 1 : REM_BASE_PX);
-  return px <= 390;
+    || media.match(/\bwidth\s*>=\s*([\d.]+)(px|rem|em)/i)
+    || media.match(/([\d.]+)(px|rem|em)\s*<=\s*width/i);
+  if (min && toPx(min) > 390) return false;
+  const max = media.match(/max-width\s*:\s*([\d.]+)(px|rem|em)/i)
+    || media.match(/\bwidth\s*<=\s*([\d.]+)(px|rem|em)/i)
+    || media.match(/([\d.]+)(px|rem|em)\s*>=\s*width/i);
+  if (max && toPx(max) < 390) return false;
+  const strict = media.match(/\bwidth\s*<\s*([\d.]+)(px|rem|em)/i);
+  if (strict && toPx(strict) <= 390) return false;
+  return true;
 }
 
 // Horizontal-scroll containers are the standard way to fit a wide table
@@ -997,23 +1030,39 @@ export function clusterPaletteColours(hexCounts, distance = PALETTE_CLUSTER_DIST
 
 function checkPalette(cssTextsAll) {
   const def = STATIC_DEFS["d-palette"];
-  const hexCounts = new Map();
+  // Count every colour notation, not just hex: rgb()/hsl() and named
+  // colours in declaration values (scanning values only, so a class
+  // named .red or content text never counts as a colour).
+  const rgbCounts = new Map();
+  const bump = (rgb) => {
+    if (!rgb) return;
+    const key = rgb.join(",");
+    rgbCounts.set(key, (rgbCounts.get(key) || 0) + 1);
+  };
+  const namedRe = new RegExp(`\\b(${Object.keys(NAMED_COLORS).join("|")})\\b`, "gi");
   for (const css of cssTextsAll) {
-    for (const m of css.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) {
-      let h = m[1].toLowerCase();
-      if (h.length === 3) h = [...h].map((c) => c + c).join("");
-      hexCounts.set(h, (hexCounts.get(h) || 0) + 1);
+    const clean = stripCssComments(css);
+    for (const m of clean.matchAll(/#[0-9a-f]{3,8}\b/gi)) bump(parseColor(m[0]));
+    for (const m of clean.matchAll(/\b(?:rgba?|hsla?)\([^)]*\)/gi)) bump(parseColor(m[0]));
+    for (const decl of clean.matchAll(/:\s*([^;{}]+)/g)) {
+      for (const m of decl[1].matchAll(namedRe)) bump(parseColor(m[1]));
     }
   }
-  if (hexCounts.size === 0) return makeCheck(def, "static", "unknown", ev(
-    "No hex colours found in the CSS we got, so palette discipline cannot be judged statically. Not scored.",
-    "拿到的 CSS 裡找不到色碼，靜態無法判斷配色紀律，不判定好壞。"));
-  const raw = hexCounts.size;
-  const n = clusterPaletteColours(hexCounts);
+  if (rgbCounts.size === 0) return makeCheck(def, "static", "unknown", ev(
+    "No colours found in the CSS we got, so palette discipline cannot be judged statically. Not scored.",
+    "拿到的 CSS 裡找不到顏色，靜態無法判斷配色紀律，不判定好壞。"));
+  const raw = rgbCounts.size;
+  const reps = [];
+  for (const [key] of [...rgbCounts.entries()].sort((a, b) => b[1] - a[1])) {
+    const rgb = key.split(",").map(Number);
+    if (!reps.some((r) => Math.hypot(rgb[0] - r[0], rgb[1] - r[1], rgb[2] - r[2])
+      <= PALETTE_CLUSTER_DISTANCE)) reps.push(rgb);
+  }
+  const n = reps.length;
   const status = n <= 14 ? "pass" : n <= 24 ? "warn" : "fail";
   return makeCheck(def, "static", status, ev(
-    `${n} colours in CSS after merging similar shades (${raw} raw hex values). Thresholds: 14 or fewer is a disciplined palette, 15-24 is drifting, over 24 usually means one-off colours everywhere.`,
-    `合併相近色後 CSS 有 ${n} 種顏色（原始色碼 ${raw} 種）；門檻：≤14 種是配色有紀律、15–24 種開始失控、>24 種多半到處是一次性顏色。`));
+    `${n} colours in CSS after merging similar shades (${raw} raw colour values, hex/rgb/hsl/named). Thresholds: 14 or fewer is a disciplined palette, 15-24 is drifting, over 24 usually means one-off colours everywhere.`,
+    `合併相近色後 CSS 有 ${n} 種顏色（原始顏色值 ${raw} 種，含 hex／rgb／hsl／命名色）；門檻：≤14 種是配色有紀律、15–24 種開始失控、>24 種多半到處是一次性顏色。`));
 }
 
 export function staticDesignSignals(html, cssTexts = []) {
@@ -1069,8 +1118,8 @@ const RENDERED_DEFS = {
       zh: "把小於 14px 的正文和清單字放大到至少 14px、最好 16px，只有註腳可以留小字。",
     },
     verify: {
-      en: "Re-run the deep check at 390px; the under-14px share should drop under 10%.",
-      zh: "在 390px 重跑深度檢查，小於 14px 的比例應該降到 10% 以下。",
+      en: "Re-run the deep check at 390px; the under-14px share should drop to 5% or less.",
+      zh: "在 390px 重跑深度檢查，小於 14px 的比例應該降到 5% 以下。",
     },
   },
   "r-line-height": {
@@ -1179,7 +1228,7 @@ export function analyzeRenderedMetrics(metrics) {
         ` (${shot.en}). Thresholds: 5% or less passes, 5-15% is a lot, over 15% is too much tiny text.`,
         `${mobile.width}px 寬下，${pct}% 的文字元素小於 14px` +
         (isNum(mobile.bodyFontSize) ? `，body 字級 ${mobile.bodyFontSize}px` : "") +
-        `（${shot.zh}）。門檻：≤10% 合格、10–25% 偏多、>25% 太多小字。`);
+        `（${shot.zh}）。門檻：≤5% 合格、5–15% 偏多、>15% 太多小字。`);
       const status = mobile.smallTextRatio > 0.15 ? "fail" : mobile.smallTextRatio > 0.05 ? "warn" : "pass";
       checks.push(makeCheck(def, "rendered", status, evidence));
     }

@@ -445,7 +445,12 @@ function setMode(mode) {
 $("deep-cta-btn").addEventListener("click", async () => {
   if (await shareAndUnlock()) {
     setMode("crawl");
-    if (lastReport?.finalUrl) $("url-input").value = lastReport.finalUrl;
+    // Keep a URL the user just typed; only fall back to the audited
+    // site when the input is empty or still shows it.
+    if (lastReport?.finalUrl
+      && (!$("url-input").value.trim() || $("url-input").value.trim() === lastReport.finalUrl)) {
+      $("url-input").value = lastReport.finalUrl;
+    }
     if ($("url-input").value.trim()) $("audit-form").requestSubmit();
   }
 });
@@ -1511,7 +1516,7 @@ function downloadPkCard(r) {
     a.href = URL.createObjectURL(blob);
     a.download = "site-pk.png";
     a.click();
-    URL.revokeObjectURL(a.href);
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   });
 }
 

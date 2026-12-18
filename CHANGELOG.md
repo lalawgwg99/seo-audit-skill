@@ -1,5 +1,40 @@
 # Changelog
 
+## 1.13.1 — 2026-12-18
+
+NVIDIA large-model code audit fixes (every confirmed item verified
+and reproduced before fixing; see
+docs/nvidia-code-audit-2026-12-18.md). 22 items, each with a
+regression test (175 tests total):
+
+- Repo deep check: README links now go through the same SSRF
+  validation as audit URLs, redirects re-validated per hop (was a
+  blind HEAD to any URL in a README).
+- autofix --pr stages only the files autofix changed — never
+  `git add -A`, so an untracked local .env cannot be pushed.
+  Branch names are timestamped (twice a day works), symlinks are
+  never followed or written through, collection is depth/size
+  capped, and huge diffs no longer build an O(N x M) table.
+- isPrivateIp covers fe80::/10 (fe81::1 slipped through), site-local,
+  multicast, documentation and NAT64-embedded addresses, plus
+  benchmarking/TEST-NET IPv4 (198.18/15 still allowed as a DNS
+  result for fake-IP proxies, refused as a literal URL).
+- Subscribe cap counting pages through KV list() past 1000 keys.
+- Small-text Chinese thresholds now match the judgement (5/15%);
+  Bootstrap 4.0-4.2 judged outdated.
+- Accuracy: unquoted mixed-content attributes, one-line secret
+  .env, tagless wp-config.php.bak, robots mid-pattern wildcards,
+  link attributes containing >, palette counting rgb/hsl/named
+  colours, touch targets for select/textarea, max-width media
+  queries, percentage lengths unknown instead of guessed,
+  streaming capped reads, CJK JSON-LD names, JSON-LD script
+  weight wherever the type attribute sits.
+- Front end: PK card download revokes its blob URL after a delay;
+  the deep-check button no longer overwrites a just-typed URL.
+
+example.com unchanged at SEO 48 / design 75 / security 70;
+self-audit unchanged at 100/94/100.
+
 ## 1.13.0 — 2026-12-18
 
 Design-review fixes (Gemini 4 Neon critique, every item verified

@@ -6,6 +6,30 @@
 // tree (secret names, oversized files, CI/tests/templates) + README
 // link spot-checks with the cap stated.
 
+import { validateUrl } from "./fetch-audit.js";
+
+// README links are attacker-controlled text: every hop goes through the
+// same SSRF validation as a user-supplied audit URL (private/reserved
+// IPs, localhost and credentials blocked, redirects re-validated).
+// A blocked or unreachable link simply reads as not-ok.
+export async function checkExternalLink(rawUrl, fetchImpl = fetch) {
+  try {
+    let url = validateUrl(rawUrl);
+    for (let hop = 0; hop <= 5; hop++) {
+      const r = await fetchImpl(url.toString(), { method: "HEAD",
+        redirect: "manual", signal: AbortSignal.timeout(8000) });
+      const loc = r.headers?.get?.("location");
+      if (r.status >= 300 && r.status < 400 && loc) {
+        if (hop === 5) return { url: rawUrl, ok: false };
+        url = validateUrl(new URL(loc, url).toString());
+        continue;
+      }
+      return { url: rawUrl, ok: r.status < 400 };
+    }
+    return { url: rawUrl, ok: false };
+  } catch { return { url: rawUrl, ok: false }; }
+}
+
 export function parseRepoInput(input) {
   const s = String(input || "").trim();
   const url = s.match(/github\.com[/:]([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:[/?#]|$)/i);
@@ -434,13 +458,7 @@ export async function auditRepo(input, { deep = false, token = null,
     const urls = [...new Set([...(readme || "").matchAll(/https?:\/\/[^\s)"'\]]+/g)]
       .map((m) => m[0].replace(/[.,;]+$/, "")))]
       .filter((u) => !/img\.shields\.io|badge/i.test(u)).slice(0, 10);
-    readmeLinks = await Promise.all(urls.map(async (url) => {
-      try {
-        const r = await fetchImpl(url, { method: "HEAD",
-          signal: AbortSignal.timeout(8000) });
-        return { url, ok: r.status < 400 };
-      } catch { return { url, ok: false }; }
-    }));
+    readmeLinks = await Promise.all(urls.map((url) => checkExternalLink(url, fetchImpl)));
   }
 
   return scoreRepo({ repo, readme, rootFiles, treePaths, treeSizes,
