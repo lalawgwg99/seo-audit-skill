@@ -44,20 +44,19 @@
     <p>This site counts anonymous pageviews with Cloudflare Web Analytics. It does not use cookies and does not track you across sites. A completed audit changes the page URL to a marker (#audit-complete) so we can tell audits apart from visits; the site you audited is never included in that marker.</p>
     <p>The before/after score comparison keeps your last score per URL in your own browser (localStorage); it is never sent to us. The share-unlock flag is also kept only in your browser. If you email us, we use your address only to reply. Affiliate links, when shown, are labelled and may earn a commission; scores are never adjusted for commission.</p>
     <p>On the static mirror site, or if our audit API is unreachable, the page you entered may be fetched through a public CORS proxy (allorigins.win) so the check can still run; that proxy sees the URL you entered. The main site does not use this fallback when its API is available.</p>
-    <p>Email tracking is optional and only works if you subscribe: your email address and the site URL are stored so we can send the weekly re-check, and every email has a one-click unsubscribe that deletes the record. If the feature is not enabled on the server, nothing is stored.</p>
+    <p>There is no email subscription feature on this site, and we do not collect addresses for one.</p>
     <h2>隱私說明</h2>
     <p>你按下檢測時，後端會抓取你貼上的公開網址（加上它的 robots.txt、sitemap 與同源 CSS／JS 檔）來計算分數。網址與報告不會存進資料庫、不會拿去行銷、也不會分享給別人。結果可能短暫快取，讓重複檢測快一點（網站幾分鐘；倉庫檢測結果只含 GitHub 公開資料，最多快取 24 小時，GitHub 免費次數用完時還能顯示上次結果）。</p>
     <p>本站用 Cloudflare Web Analytics 計算匿名瀏覽量，不用 cookie、不跨站追蹤。檢測完成時網址會多一個標記（#audit-complete），讓我們分得出「完成檢測」和一般瀏覽；你檢測的網站不會出現在標記裡。</p>
     <p>前後分數比較會把你上次檢測的分數存在你自己的瀏覽器（localStorage），不會傳給我們；分享解鎖紀錄也只存在你的瀏覽器。你寄信給我們，我們只用你的信箱回覆。分潤連結若有出現會清楚標示，可能讓我們取得佣金；分數絕不因佣金調整。</p>
     <p>在靜態鏡像站、或我們的檢測 API 連不上時，你貼的網址可能會透過公開 CORS proxy（allorigins.win）抓取，讓檢測能繼續；該 proxy 會看到你輸入的網址。主站 API 正常時不使用這個備援。</p>
-    <p>Email 追蹤是選用功能，你主動訂閱才會啟用：你的信箱與網站網址會被儲存，用來寄每週複測信，每封信都有一鍵退訂、退訂即刪除紀錄。伺服器未開通此功能時，不會儲存任何訂閱資料。</p>
+    <p>本站沒有信箱訂閱功能，也不收集訂閱用的信箱。</p>
     <p>Contact · 聯絡：<a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></p>
   </section>
 </main>
 <footer>
   <span>SITE·HEALTH</span>
   <a href="./">Home · 首頁</a>
-  <a href="api">API · 公開 API</a>
   <a href="privacy">Privacy · 隱私</a>
   <a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a>
 </footer>

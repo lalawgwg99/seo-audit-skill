@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.16.0 — 2026-12-18
+
+Removed three features by maintainer decision — focus on the
+core check, no half-open doors:
+
+- Weekly email tracking entry removed from the site (it was
+  never switched on; the form only ever answered 503). The
+  subscribe backend code stays dormant in the repo, unpromoted;
+  the privacy page now states no email addresses are collected.
+- Email health small tool removed entirely: UI, API mode,
+  CLI `--email`, MCP `email_health` tool and the engine file.
+  The separate CLI `--dns-checks` SPF/DMARC signal stays.
+- Webhook / public API promotion removed: site entries, the
+  API docs page and README claims are gone. The audit endpoint
+  and CLI webhook code stay for existing users, unpromoted.
+
+Guard test keeps the removed entries off public surfaces.
+Scores unchanged (example.com 48/75/70).
+
 ## 1.15.1 — 2026-12-18
 
 Mobile declutter: core first, secondary folded (204 tests).

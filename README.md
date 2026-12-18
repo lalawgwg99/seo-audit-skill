@@ -100,9 +100,8 @@ are promised.
   buzzwords/slogans/long sentences with plain fixes, runs in-browser,
   never judges the author), X post signal check + weight simulator
   (official published weights, draft stays in-browser, not an X
-  score), share preview simulator (LINE/Facebook/X),
-  domain email health (SPF/DKIM/DMARC/MX). The badge, public API,
-  webhook, MCP and GitHub Actions template live in a "For developers"
+  score), share preview simulator (LINE/Facebook/X).
+  The badge, MCP and GitHub Actions template live in a "For developers"
   fold inside Small tools. The first screen is just the URL input;
   the impact chart and re-test diff start folded; the unlock panel
   appears after the score. Motion in five places (count-up scores,
@@ -115,21 +114,12 @@ grant (`node bin/gsc.mjs auth`, data stays local), and a scheduled
 audit + score-drop alert GitHub Actions template
 (`examples/github-actions/scheduled-audit.yml`).
 
-## Proactive tracking
+## Scheduled re-checks
 
 - **GitHub Actions**: copy `examples/github-actions/scheduled-audit.yml`
   into your repo — weekly audit (site or repo), opens an issue on
   score drop or new P0.
-- **Webhook**: `node bin/seo-audit.mjs https://example.com --webhook https://hooks.slack.com/...`
-  (or `WEBHOOK_URL`; add `--webhook-previous old.json` for changes).
-  Payload: `{event, kind, target, auditedAt, scores, changes, newP0,
-  p0Count, reportUrl, text, content}`. 10s timeout, two retries on
-  5xx/network errors, keys/tokens never included.
-- **Email tracking** (web, Small tools): double opt-in, one-click
-  unsubscribe, max 5 URLs/email. Needs KV + Resend configured — see
-  `functions/api/subscribe.js`; unconfigured deployments answer 503
-  with setup steps instead of pretending. CLI `--ssl` checks
-  certificate expiry.
+- **SSL expiry**: CLI `--ssl` checks certificate expiry.
 
 ## Optional Google checks (your own free key)
 

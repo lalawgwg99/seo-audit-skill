@@ -27,16 +27,16 @@ test("declutter: matrix and diff folded by default, still reachable", () => {
   assert.match(app, /if \(!compareInfo\?\.summary\) \{ box\.hidden = true; return; \}/);
 });
 
-test("declutter: developer features in one fold, none removed", () => {
+test("declutter: developer features in one fold", () => {
   const dev = html.slice(at('class="fold-block dev-zone"'));
-  for (const needle of ['id="badge-btn"', 'href="api"', "Webhook, MCP, GitHub Actions",
+  for (const needle of ['id="badge-btn"', "MCP, GitHub Actions",
     "templates/github-actions", "bin/mcp-server.mjs"]) {
     assert.ok(dev.includes(needle), `dev zone missing ${needle}`);
   }
   assert.match(app, /devZone: "給開發者"/);
   // general tools stay outside the fold
   assert.ok(at('id="copy-form"') < at('class="fold-block dev-zone"'));
-  assert.ok(at('id="track-form"') < at('class="fold-block dev-zone"'));
+  assert.ok(at('id="share-form"') < at('class="fold-block dev-zone"'));
 });
 
 test("declutter: unlock panel after value, slotted after 3rd P0 item", () => {

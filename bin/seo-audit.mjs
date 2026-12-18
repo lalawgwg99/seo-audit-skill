@@ -14,7 +14,6 @@ import { checkEmailDns } from "../src/dns-checks.js";
 import { buildActionPlan } from "../src/priority.js";
 import { securityScore } from "../src/security.js";
 import { auditRepo, parseRepoInput } from "../src/repo-audit.js";
-import { checkEmailHealth } from "../src/email-health.js";
 import { parseSharePreview } from "../src/share-preview.js";
 import { compareSites } from "../src/compare-sites.js";
 import { fetchPage } from "../src/fetch-audit.js";
@@ -53,7 +52,7 @@ if (args[0] === "--compare") {
   console.log("");
   process.exit(0);
 }
-// Standalone modes: --repo owner/repo | --email domain | --share url | --pk urlA urlB
+// Standalone modes: --repo owner/repo | --share url | --pk urlA urlB
 {
   const langS = args.includes("--zh") || args[args.indexOf("--lang") + 1] === "zh" ? "zh" : "en";
   const jsonS = args.includes("--json");
@@ -96,13 +95,6 @@ if (args[0] === "--compare") {
       await maybeWebhook(r);
       if (jsonS) console.log(JSON.stringify(r, null, 2));
       else { printChecks(r.repo.fullName, r.score, r.checks, r.actionPlan);
-        console.log(r.boundary[langS]); }
-      process.exit(0);
-    }
-    if (args.includes("--email")) {
-      const r = await checkEmailHealth(args[args.indexOf("--email") + 1]);
-      if (jsonS) console.log(JSON.stringify(r, null, 2));
-      else { printChecks(r.domain, r.score, r.checks, null);
         console.log(r.boundary[langS]); }
       process.exit(0);
     }

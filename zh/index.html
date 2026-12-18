@@ -126,29 +126,6 @@
               <button type="submit" data-i18n="toolRun">檢查</button>
             </div></form>
           </div>
-          <div class="tool-item">
-            <p class="tool-name" data-i18n="toolEmailName">信件健康</p>
-            <p class="tool-desc" data-i18n="toolEmailDesc">查防偽設定（SPF／DKIM／DMARC／MX），防冒名與垃圾桶。</p>
-            <form id="email-form" autocomplete="off"><div class="input-row">
-              <input id="email-input" type="text" inputmode="url" placeholder="example.com" required>
-              <button type="submit" data-i18n="toolRun">檢查</button>
-            </div></form>
-          </div>
-          <div class="tool-item">
-            <p class="tool-name" data-i18n="toolTrackName">每週追蹤</p>
-            <p class="tool-desc" data-i18n="toolTrackDesc">每週重測；分數變化、新 P0、標頭消失就寄信。每信箱最多 5 個網址。</p>
-            <form id="track-form" autocomplete="off">
-              <div class="input-row">
-                <input id="track-url" type="text" inputmode="url" placeholder="example.com" required>
-              </div>
-              <div class="input-row">
-                <input id="track-email" type="email" placeholder="you@example.com" required>
-                <button type="submit" data-i18n="toolTrackBtn">開始追蹤</button>
-              </div>
-            </form>
-            <p class="hint" id="track-note" data-i18n="toolTrackPrivacy">只存信箱、網址、上次分數。確認前不寄；退訂全刪。</p>
-            <p class="fix-body" id="track-result"></p>
-          </div>
         </div>
         <details class="fold-block dev-zone">
           <summary data-i18n="devZone">給開發者</summary>
@@ -160,15 +137,9 @@
             <div id="badge-out"></div>
           </div>
           <div class="tool-item">
-            <p class="tool-name" data-i18n="toolApiName">公開 API</p>
-            <p class="tool-desc" data-i18n="toolApiDesc">參數、回應、限流、範例。</p>
-            <p><a href="../api" data-i18n="toolApiLink">看 API 說明</a></p>
-          </div>
-          <div class="tool-item">
-            <p class="tool-name" data-i18n="toolDevName">Webhook、MCP、GitHub Actions</p>
-            <p class="tool-desc" data-i18n="toolDevDesc">Webhook、MCP、每週 CI 重測自動開 issue。都在倉庫裡。</p>
-            <p><a href="../api" data-i18n="toolDevLink">作法看 API 文件</a> ·
-            <a href="https://github.com/lalawgwg99/seo-audit-skill/tree/main/templates/github-actions" rel="noopener">Actions template</a> ·
+            <p class="tool-name" data-i18n="toolDevName">MCP、GitHub Actions</p>
+            <p class="tool-desc" data-i18n="toolDevDesc">MCP、每週 CI 重測自動開 issue。都在倉庫裡。</p>
+            <p><a href="https://github.com/lalawgwg99/seo-audit-skill/tree/main/templates/github-actions" rel="noopener">Actions template</a> ·
             <a href="https://github.com/lalawgwg99/seo-audit-skill/blob/main/bin/mcp-server.mjs" rel="noopener">MCP server</a></p>
           </div>
           </div>
@@ -480,7 +451,6 @@ J02. [P0] H1 heading — evidence: no H1. Fix: Add an H1 that states what the pa
 <footer>
   <span>SITE·HEALTH</span>
   <span data-i18n="footer">開源（MIT）。診斷而已，不保證排名。</span>
-  <a href="../api" data-i18n="devDocs">開發者文件</a>
   <a href="../">English</a>
   <a href="../guide/seo-checklist" data-i18n="guideSeo">SEO 檢查清單：標題、網站地圖、分享圖</a>
   <a href="../guide/security-headers" data-i18n="guideSec">安全標頭白話版</a>

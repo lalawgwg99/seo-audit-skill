@@ -13,13 +13,6 @@
 - [Health check tool](https://seo-audit-skill.pages.dev/): run an audit in the browser.
 - [Privacy](https://seo-audit-skill.pages.dev/privacy): what is collected (public page fetch, anonymous pageviews, nothing stored).
 
-## API
-
-- `GET https://seo-audit-skill.pages.dev/api/audit?url=<url>` returns the full
-  report as JSON: SEO checks, design checks (evidence in English and
-  Traditional Chinese), site type, tracking detection, traffic readiness,
-  monetization plan and the prioritised action plan.
-
 ## Open source
 
 - [GitHub repository](https://github.com/lalawgwg99/seo-audit-skill): the same

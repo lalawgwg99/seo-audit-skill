@@ -31,9 +31,10 @@ test("privacy: no maintainer personal name or private mailbox in repo", () => {
   }
 });
 
-test("privacy: privacy page discloses proxy fallback and email storage", () => {
+test("privacy: privacy page discloses proxy fallback and no email collection", () => {
   const privacy = readFileSync(join(root, "privacy.html"), "utf8");
   assert.ok(privacy.includes("allorigins.win"), "proxy fallback disclosed");
-  assert.ok(privacy.includes("unsubscribe"), "email storage + unsubscribe disclosed");
+  assert.ok(privacy.includes("no email subscription feature"), "no email collection stated");
+  assert.ok(privacy.includes("沒有信箱訂閱功能"), "no email collection stated (zh)");
   assert.ok(privacy.includes("mumu9988@muse.ai"), "public contact present");
 });

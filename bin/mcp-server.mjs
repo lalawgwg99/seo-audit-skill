@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // mcp-server.mjs — zero-dependency MCP server (stdio, JSON-RPC 2.0)
 // so other AI tools can call the health checks. Tools: audit_url,
-// crawl_site, audit_repo, email_health. No keys required; an optional
+// crawl_site, audit_repo. No keys required; an optional
 // GITHUB_TOKEN env raises the GitHub API limit for audit_repo.
 //
 // Client config example (Claude Desktop / Cursor / etc.):
@@ -18,7 +18,6 @@ import { createInterface } from "node:readline";
 import { auditUrl } from "../src/fetch-audit.js";
 import { crawlSite } from "../src/crawl.js";
 import { auditRepo } from "../src/repo-audit.js";
-import { checkEmailHealth } from "../src/email-health.js";
 
 const TOOLS = [
   { name: "audit_url",
@@ -35,10 +34,6 @@ const TOOLS = [
     inputSchema: { type: "object", required: ["repo"],
       properties: { repo: { type: "string", description: "owner/repo or github.com URL" },
         deep: { type: "boolean", description: "Full file tree + README link spot-check" } } } },
-  { name: "email_health",
-    description: "Domain email authentication: SPF/DKIM (common selectors)/DMARC/MX with score and example records.",
-    inputSchema: { type: "object", required: ["domain"],
-      properties: { domain: { type: "string" } } } },
 ];
 
 async function callTool(name, args = {}) {
@@ -49,7 +44,6 @@ async function callTool(name, args = {}) {
     case "audit_repo":
       return auditRepo(args.repo, { deep: !!args.deep,
         token: process.env.GITHUB_TOKEN || null });
-    case "email_health": return checkEmailHealth(args.domain);
     default: throw new Error(`Unknown tool: ${name}`);
   }
 }
@@ -67,7 +61,7 @@ rl.on("line", async (line) => {
       send({ jsonrpc: "2.0", id, result: {
         protocolVersion: params?.protocolVersion || "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "seo-audit-skill", version: "1.15.1" },
+        serverInfo: { name: "seo-audit-skill", version: "1.16.0" },
       } });
     } else if (method === "tools/list") {
       send({ jsonrpc: "2.0", id, result: { tools: TOOLS } });

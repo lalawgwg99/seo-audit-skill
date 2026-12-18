@@ -51,7 +51,6 @@ const I18N = {
     sampleBtn: "Full example report",
     aiPreviewTitle: "One tap to your AI, like this", aiPreviewFold: "See the copied example (tap to open)", chartsFold: "Score charts (tap to open)", dimsFold: "Dimension scores (tap to open)",
     aiPreviewBody: "After the check, tap \u201cCopy for your AI to fix\u201d and paste it to your AI. It works down the list, shows each diff, and reports back by job id.",
-    devDocs: "Developer docs",
     flow1: "Paste a URL", flow1Sub: "Any public page",
     flow2: "We check it", flow2Sub: "SEO, design, site type",
     flow3: "Fix these three first", flow3Sub: "P0/P1/P2, with evidence",
@@ -121,19 +120,11 @@ const I18N = {
     xAct: { copyLink: "Copy link", quote: "Quote", reply: "Reply", dm: "DM share", follow: "Follow author", retweet: "Repost", favorite: "Like", openLink: "Open link" },
     xSimTotal: (t) => `Simulated total contribution: ${t} (your estimates x official weights, per 1,000 viewers). Not X's real score.`,
     toolShareName: "Share preview", toolShareDesc: "See the LINE / Facebook / X share card, and what to fix.",
-    toolEmailName: "Email health", toolEmailDesc: "Check SPF / DKIM / DMARC / MX — spoofing and spam-folder risks.",
     toolBadgeName: "Health badge", toolBadgeDesc: "Embeddable score badge from your last check (dated, static).",
     toolBadgeBtn: "Make badge from last check", toolRun: "Check",
-    toolTrackName: "Weekly tracking",
-    toolTrackDesc: "Weekly re-check; mail on score changes, new P0s, lost headers. Max 5 URLs per email.",
-    toolTrackBtn: "Track weekly",
-    toolTrackPrivacy: "Stores email, URL, last scores only. Nothing sent before you confirm; unsubscribe deletes all.",
-    toolApiName: "Public API", toolApiDesc: "Parameters, responses, rate limits, examples.",
-    toolApiLink: "Read the API docs",
     devZone: "For developers",
-    toolDevName: "Webhook, MCP, GitHub Actions",
-    toolDevDesc: "Webhook, MCP server, weekly CI re-check with auto-issue. All in the repo.",
-    toolDevLink: "See how, in the API docs",
+    toolDevName: "MCP, GitHub Actions",
+    toolDevDesc: "MCP server and weekly CI re-check with auto-issue. All in the repo.",
     unlockAfterBasic: "Run the basic check first; deep check unlocks by sharing after.",
     chartSecurity: "Security", securityTitle: "Security check (public info only)",
     securityBoundary: "Public responses only (headers, HTML, sensitive-path existence). Not a penetration test; clean here ≠ no holes.",
@@ -238,7 +229,6 @@ const I18N = {
     sampleBtn: "完整範例報告",
     aiPreviewTitle: "一鍵給 AI 改碼，長這樣", aiPreviewFold: "看複製出來的範例（點開）", chartsFold: "分數圖表（點開看）", dimsFold: "各維度分數（點開看）",
     aiPreviewBody: "測完按「複製給 AI 照著修」，貼給你的 AI。它照清單逐件修、秀出改了什麼、修完回報編號。",
-    devDocs: "開發者文件",
     flow1: "貼上網址", flow1Sub: "任何公開頁面",
     flow2: "我們檢查", flow2Sub: "SEO、設計、站型",
     flow3: "先改這三件", flow3Sub: "P0/P1/P2，附證據",
@@ -308,19 +298,11 @@ const I18N = {
     xAct: { copyLink: "複製連結", quote: "引用", reply: "回覆", dm: "私訊分享", follow: "追蹤作者", retweet: "轉推", favorite: "讚", openLink: "點開連結" },
     xSimTotal: (t) => `模擬總貢獻：${t}（你的預估 × 官方權重，每 1,000 個看到的人）。不是 X 的實際分數。`,
     toolShareName: "分享預覽", toolShareDesc: "看 LINE／Facebook／X 預覽卡和要修什麼。",
-    toolEmailName: "信件健康", toolEmailDesc: "查防偽設定（SPF／DKIM／DMARC／MX），防冒名與垃圾桶。",
     toolBadgeName: "健檢徽章", toolBadgeDesc: "可嵌入的分數徽章（標日期、靜態）。",
     toolBadgeBtn: "用上次檢測做徽章", toolRun: "檢查",
-    toolTrackName: "每週追蹤",
-    toolTrackDesc: "每週重測；分數變化、新 P0、標頭消失就寄信。每信箱最多 5 個網址。",
-    toolTrackBtn: "開始追蹤",
-    toolTrackPrivacy: "只存信箱、網址、上次分數。確認前不寄；退訂全刪。",
-    toolApiName: "公開 API", toolApiDesc: "參數、回應、限流、範例。",
-    toolApiLink: "看 API 說明",
     devZone: "給開發者",
-    toolDevName: "Webhook、MCP、GitHub Actions",
-    toolDevDesc: "Webhook、MCP、每週 CI 重測自動開 issue。都在倉庫裡。",
-    toolDevLink: "作法看 API 文件",
+    toolDevName: "MCP、GitHub Actions",
+    toolDevDesc: "MCP、每週 CI 重測自動開 issue。都在倉庫裡。",
     unlockAfterBasic: "先做基本檢測，深度檢測之後分享解鎖。",
     chartSecurity: "安全", securityTitle: "安全檢查（只看公開資訊）",
     securityBoundary: "只看公開回應（標頭、內容、敏感檔案在不在）。不是滲透測試；沒查出 ≠ 沒漏洞。",
@@ -1681,48 +1663,6 @@ $("share-form").addEventListener("submit", async (e) => {
       ${r.issues.length ? r.issues.map((i) => `<p class="fix-body"><strong>${esc(i.title[lang])}</strong> — ${esc(i.consequence[lang])} ${esc(i.fix[lang])}</p>`).join("")
         : `<p class="fix-body">${lang === "zh" ? "分享卡沒問題：有圖、有標題、有描述。" : "Share card looks good: image, title and description present."}</p>`}`);
   } catch (err) { showError(err.code, err.message); }
-});
-
-$("email-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const domain = $("email-input").value.trim();
-  if (!domain) return;
-  $("error-panel").hidden = true;
-  try {
-    const r = await apiGet(`email=${encodeURIComponent(domain)}`);
-    extraSection(`<p class="result-mode"><span class="mode-tag">${lang === "zh" ? "網域信件健康" : "Email health"}</span>
-      <span class="audited-url">${esc(r.domain)}</span></p>
-      <div class="trio"><div class="trio-item"><span class="trio-label">${lang === "zh" ? "信件分數" : "Email score"}</span>
-      <span class="trio-num" data-count="${r.score}">${r.score}</span></div></div>
-      ${checkRows(r.checks)}
-      <p class="fix-body">${esc(r.boundary[lang])}</p>`);
-  } catch (err) { showError(err.code, err.message); }
-});
-
-$("track-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const out = $("track-result");
-  out.textContent = I18N[lang].running;
-  try {
-    let lastErr;
-    for (const base of API_ENDPOINTS) {
-      try {
-        const resp = await fetch(base.replace(/\/api\/audit$/, "/api/subscribe"), {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: $("track-email").value.trim(),
-            url: $("track-url").value.trim() }),
-          signal: AbortSignal.timeout(15000),
-        });
-        const data = await resp.json().catch(() => null);
-        out.textContent = (lang === "zh" ? data?.messageZh || data?.errorZh
-          : data?.message || data?.error) || "";
-        return;
-      } catch (err) { lastErr = err; }
-    }
-    throw lastErr;
-  } catch (err) {
-    out.textContent = lang === "zh" ? "送出失敗，等一下再試。" : "Could not submit. Try again later.";
-  }
 });
 
 $("badge-btn").addEventListener("click", () => {

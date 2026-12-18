@@ -1,22 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { scoreEmailHealth } from "../src/email-health.js";
 import { parseSharePreview } from "../src/share-preview.js";
 import { badgeSvg, badgeEmbed } from "../src/badge.js";
 import { compareSites } from "../src/compare-sites.js";
 import { gscOpportunities } from "../src/gsc-opportunities.js";
-
-test("email health scoring + DKIM scope stated", () => {
-  const good = scoreEmailHealth({ domain: "a.example",
-    spf: "v=spf1 -all", dmarc: "v=DMARC1; p=reject",
-    mx: ["10 mail.a.example"], dkim: { found: ["google"], probed: ["google"] } });
-  assert.equal(good.score, 100);
-  const bad = scoreEmailHealth({ domain: "a.example", spf: null,
-    dmarc: "v=DMARC1; p=none", mx: [], dkim: { found: [], probed: ["google", "default"] } });
-  assert.ok(bad.score < 40);
-  assert.match(bad.boundary.zh, /selector/);
-  assert.match(bad.checks.find((c) => c.id === "mail-dkim").evidence.zh, /看不到/);
-});
 
 test("share preview issues", () => {
   const r = parseSharePreview(`<html><head><title>${"長".repeat(70)}</title></head></html>`,

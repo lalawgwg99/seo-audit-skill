@@ -26,7 +26,8 @@ test("gemini-ui: no monetization link, no exaggerated time claim", () => {
   assert.ok(!html.includes("Monetization plan"));
   assert.ok(!html.includes("docs/monetization.md"));
   assert.ok(!app.includes("30 秒"));
-  assert.match(html, /data-i18n="devDocs"/);
+  // v1.16.0: developer-docs (public API) entry removed, not promoted
+  assert.ok(!html.includes('data-i18n="devDocs"'));
 });
 
 test("gemini-ui: categories in top nav, pie folded, AI preview", () => {

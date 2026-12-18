@@ -89,8 +89,8 @@ Google Search Console 提交 sitemap、寫針對搜尋詞的文章、寫一篇
   基本免費、深度分享解鎖。
 - **小工具**——AI 味文案檢查（貼文字標空話/口號/長句、附白話改法、
   瀏覽器內運算不送出、不判斷作者）、X 貼文訊號檢查＋權重試算
-  （官方公開權重、草稿不送出、不是 X 分數）、分享預覽模擬（LINE／Facebook／X）、網域信件健康
-  （SPF／DKIM／DMARC／MX）。徽章、公開 API、Webhook、MCP、
+  （官方公開權重、草稿不送出、不是 X 分數）、分享預覽模擬（LINE／Facebook／X）。
+  徽章、MCP、
   GitHub Actions 範本收在小工具的「給開發者」折疊區。
   首屏只留網址輸入；矩陣圖與上次比較預設收合；解鎖面板在
   看到分數後才出現。動畫五處（分數跳動、圓餅長出、檢測掃描、
@@ -101,18 +101,11 @@ Google Search Console 提交 sitemap、寫針對搜尋詞的文章、寫一篇
 資料只在本機）、定期抽樣＋分數下降提醒的 GitHub Actions 範本
 （`examples/github-actions/scheduled-audit.yml`）。
 
-## 主動追蹤
+## 定期重測
 
 - **GitHub Actions**：把 `examples/github-actions/scheduled-audit.yml`
   複製進你的倉庫——每週自動健檢（網站或倉庫），分數下降或新 P0 自動開 issue。
-- **Webhook**：`node bin/seo-audit.mjs https://example.com --webhook https://hooks.slack.com/...`
-  （或設 `WEBHOOK_URL`；加 `--webhook-previous old.json` 附分數變化）。
-  Payload：`{event, kind, target, auditedAt, scores, changes, newP0,
-  p0Count, reportUrl, text, content}`。10 秒逾時、5xx／網路錯誤重試兩次、
-  絕不含 key/token。
-- **Email 追蹤**（網頁小工具）：確認信啟用、一鍵退訂、每信箱上限 5 個網址。
-  需設定 KV＋Resend（見 `functions/api/subscribe.js`）；未設定時回 503
-  附開通步驟，不假裝能寄。CLI `--ssl` 查憑證到期。
+- **憑證到期**：CLI `--ssl` 查 SSL 憑證到期日。
 
 ## 可選 Google 實測（用你自己的免費 key）
 

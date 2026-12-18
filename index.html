@@ -125,29 +125,6 @@
               <button type="submit" data-i18n="toolRun">Check</button>
             </div></form>
           </div>
-          <div class="tool-item">
-            <p class="tool-name" data-i18n="toolEmailName">Email health</p>
-            <p class="tool-desc" data-i18n="toolEmailDesc">Check SPF / DKIM / DMARC / MX — spoofing and spam-folder risks.</p>
-            <form id="email-form" autocomplete="off"><div class="input-row">
-              <input id="email-input" type="text" inputmode="url" placeholder="example.com" required>
-              <button type="submit" data-i18n="toolRun">Check</button>
-            </div></form>
-          </div>
-          <div class="tool-item">
-            <p class="tool-name" data-i18n="toolTrackName">Weekly tracking</p>
-            <p class="tool-desc" data-i18n="toolTrackDesc">Weekly re-check; mail on score changes, new P0s, lost headers. Max 5 URLs per email.</p>
-            <form id="track-form" autocomplete="off">
-              <div class="input-row">
-                <input id="track-url" type="text" inputmode="url" placeholder="example.com" required>
-              </div>
-              <div class="input-row">
-                <input id="track-email" type="email" placeholder="you@example.com" required>
-                <button type="submit" data-i18n="toolTrackBtn">Track weekly</button>
-              </div>
-            </form>
-            <p class="hint" id="track-note" data-i18n="toolTrackPrivacy">Stores email, URL, last scores only. Nothing sent before you confirm; unsubscribe deletes all.</p>
-            <p class="fix-body" id="track-result"></p>
-          </div>
         </div>
         <details class="fold-block dev-zone">
           <summary data-i18n="devZone">For developers</summary>
@@ -159,15 +136,9 @@
             <div id="badge-out"></div>
           </div>
           <div class="tool-item">
-            <p class="tool-name" data-i18n="toolApiName">Public API</p>
-            <p class="tool-desc" data-i18n="toolApiDesc">Parameters, responses, rate limits, examples.</p>
-            <p><a href="api" data-i18n="toolApiLink">Read the API docs</a></p>
-          </div>
-          <div class="tool-item">
-            <p class="tool-name" data-i18n="toolDevName">Webhook, MCP, GitHub Actions</p>
-            <p class="tool-desc" data-i18n="toolDevDesc">Webhook, MCP server, weekly CI re-check with auto-issue. All in the repo.</p>
-            <p><a href="api" data-i18n="toolDevLink">See how</a> ·
-            <a href="https://github.com/lalawgwg99/seo-audit-skill/tree/main/templates/github-actions" rel="noopener">Actions template</a> ·
+            <p class="tool-name" data-i18n="toolDevName">MCP, GitHub Actions</p>
+            <p class="tool-desc" data-i18n="toolDevDesc">MCP server and weekly CI re-check with auto-issue. All in the repo.</p>
+            <p><a href="https://github.com/lalawgwg99/seo-audit-skill/tree/main/templates/github-actions" rel="noopener">Actions template</a> ·
             <a href="https://github.com/lalawgwg99/seo-audit-skill/blob/main/bin/mcp-server.mjs" rel="noopener">MCP server</a></p>
           </div>
           </div>
@@ -479,7 +450,6 @@ J02. [P0] H1 heading — evidence: no H1. Fix: Add an H1 that states what the pa
 <footer>
   <span>SITE·HEALTH</span>
   <span data-i18n="footer">Open source (MIT). Diagnostic only, no ranking guarantee.</span>
-  <a href="api" data-i18n="devDocs">Developer docs</a>
   <a href="zh/">繁中版</a>
   <a href="guide/seo-checklist" data-i18n="guideSeo">SEO checklist: title, sitemap, share image</a>
   <a href="guide/security-headers" data-i18n="guideSec">Security headers, in plain words</a>
