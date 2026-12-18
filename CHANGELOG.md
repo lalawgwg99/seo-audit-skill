@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.16.1 — 2026-12-18
+
+Positioning copy pass, no engine change. One line everywhere —
+home page (en/zh), README, skill description: paste a URL, see
+what to fix first; plain language, evidence for every item, a
+fix list to copy to your AI. No sign-up, no scare tactics, no
+course to sell. Small-tool descriptions trimmed so they stay
+side doors, not the main line. Scores unchanged.
+
 ## 1.16.0 — 2026-12-18
 
 Removed three features by maintainer decision — focus on the
