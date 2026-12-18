@@ -633,7 +633,7 @@ h1{white-space:pre-line}
 #x-input:focus{border-color:var(--signal);outline:none}
 #x-form button{background:var(--signal);color:#fff;border:0;font-weight:800;font-size:16px;padding:0 22px;min-height:48px;cursor:pointer}
 .x-media{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;font-size:15px}
-.x-media input{width:22px;height:22px;accent-color:var(--signal)}
+.x-media input[type="checkbox"]{width:22px;height:22px;accent-color:var(--signal)}
 .x-weight{font-family:var(--mono);font-size:13px;color:var(--muted);white-space:nowrap}
 .x-sim-name{margin-top:30px}
 .x-sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;max-width:560px}
