@@ -98,7 +98,9 @@ are promised.
   secret filenames (names only). Basic free, deep share-unlock.
 - **Small tools** — AI-flavoured copy check (paste text, marks
   buzzwords/slogans/long sentences with plain fixes, runs in-browser,
-  never judges the author), share preview simulator (LINE/Facebook/X),
+  never judges the author), X post signal check + weight simulator
+  (official published weights, draft stays in-browser, not an X
+  score), share preview simulator (LINE/Facebook/X),
   domain email health (SPF/DKIM/DMARC/MX). The badge, public API,
   webhook, MCP and GitHub Actions template live in a "For developers"
   fold inside Small tools. The first screen is just the URL input;

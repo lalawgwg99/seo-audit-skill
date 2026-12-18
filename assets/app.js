@@ -109,6 +109,16 @@ const I18N = {
     copyClean: "No marks. Plain and direct.",
     copyLevel: (n, level) => `${n} mark(s) — flavour level: ${level}. This counts writing patterns only; it is not a judgement of who wrote it.`,
     copyLevels: { clean: "clean", light: "light", medium: "medium", heavy: "heavy" },
+    toolXName: "X post signal check",
+    toolXDesc: "Paste a draft. Checks the signals X's published ranking weights reward. Runs in your browser; the draft never leaves it. Signal check, not an X score; predicts no reach.",
+    toolXMedia: "This post will include a photo or video",
+    toolXSimName: "Weight simulator",
+    toolXSimDesc: "Per 1,000 people who see it, how many do each action? Your estimates, official weights. A simulation, not X's real score.",
+    toolXSource: "Weights: X's official xai-org/x-algorithm repo, synced 2026-12-17. Weights multiply predicted probability, not counts, and can change server-side.",
+    toolXSourceLink: "Official source",
+    xComplete: (p, n) => `Signals present: ${p} of ${n}. This checks draft signals only — not an X score, no reach prediction.`,
+    xAct: { copyLink: "Copy link", quote: "Quote", reply: "Reply", dm: "DM share", follow: "Follow author", retweet: "Repost", favorite: "Like", openLink: "Open link" },
+    xSimTotal: (t) => `Simulated total contribution: ${t} (your estimates x official weights, per 1,000 viewers). Not X's real score.`,
     toolShareName: "Share preview", toolShareDesc: "See the LINE / Facebook / X share card, and what to fix.",
     toolEmailName: "Email health", toolEmailDesc: "Check SPF / DKIM / DMARC / MX — spoofing and spam-folder risks.",
     toolBadgeName: "Health badge", toolBadgeDesc: "Embeddable score badge from your last check (dated, static).",
@@ -285,6 +295,16 @@ const I18N = {
     copyClean: "沒有標記，直接白話。",
     copyLevel: (n, level) => `共 ${n} 處標記，AI 味濃度：${level}。這只算寫法標記數，不是判斷作者是誰。`,
     copyLevels: { clean: "乾淨", light: "輕", medium: "中", heavy: "重" },
+    toolXName: "X 貼文訊號檢查",
+    toolXDesc: "貼草稿，逐項看 X 官方公開權重獎勵的訊號齊不齊。瀏覽器內算，草稿不送出。這是訊號檢查，不是 X 分數，不預測觸及。",
+    toolXMedia: "這篇會附圖片或影片",
+    toolXSimName: "權重試算",
+    toolXSimDesc: "每 1,000 個看到的人，預估幾人做各動作？機率你自己估，權重用官方的。這是模擬，不是 X 的實際分數。",
+    toolXSource: "權重出處：X 官方 xai-org/x-algorithm 倉庫，同步日 2026-12-17。權重乘的是預測機率、不是互動次數，伺服器端隨時可改。",
+    toolXSourceLink: "官方出處",
+    xComplete: (p, n) => `訊號齊全度：${p} / ${n} 項。這只查草稿訊號，不是 X 分數，不預測觸及。`,
+    xAct: { copyLink: "複製連結", quote: "引用", reply: "回覆", dm: "私訊分享", follow: "追蹤作者", retweet: "轉推", favorite: "讚", openLink: "點開連結" },
+    xSimTotal: (t) => `模擬總貢獻：${t}（你的預估 × 官方權重，每 1,000 個看到的人）。不是 X 的實際分數。`,
     toolShareName: "分享預覽", toolShareDesc: "看 LINE／Facebook／X 預覽卡和要修什麼。",
     toolEmailName: "信件健康", toolEmailDesc: "查防偽設定（SPF／DKIM／DMARC／MX），防冒名與垃圾桶。",
     toolBadgeName: "健檢徽章", toolBadgeDesc: "可嵌入的分數徽章（標日期、靜態）。",
@@ -399,6 +419,7 @@ function applyLang() {
     if (I18N[lang][key]) el.textContent = I18N[lang][key];
   });
   $("lang-toggle").textContent = lang === "zh" ? "EN" : "繁中";
+  if (xSimReady) { renderXSimInputs(); runXSim(); if (lastXDraft) renderXDraft(lastXDraft); }
   if (lastReport) renderAutofix();
   if (lastCrawl) renderCrawl(lastCrawl);
   else if (lastReport) render(lastReport);
@@ -1418,6 +1439,7 @@ function setCategory(cat) {
   $("panel-site").hidden = cat !== "site";
   $("panel-repo").hidden = cat !== "repo";
   $("panel-tools").hidden = cat !== "tools";
+  if (cat === "tools") initXSim();
   const panel = $(`panel-${cat}`);
   panel.classList.remove("panel-enter");
   void panel.offsetWidth; // restart the fade
@@ -1587,6 +1609,49 @@ $("copy-form").addEventListener("submit", async (e) => {
   out.innerHTML = `<p class="fix-body">${esc(I18N[lang].copyLevel(r.count, I18N[lang].copyLevels[r.level]))}</p>` +
     r.marks.map((m) => `<div class="check-row"><span class="st-warn">!</span><span>${esc(m.match)}</span><span class="evidence">${esc(m.suggestion[lang])}</span></div>`).join("");
 });
+// ---- X post signal check + weight simulator (pure frontend) -------
+// Draft text never leaves the browser. Weights are X's published
+// For You weights (see src/x-signals.js for source and sync date).
+let xMod = null, xSimReady = false, lastXDraft = null;
+const X_SIM_DEFAULTS = { copyLink: 2, quote: 1, reply: 8, dm: 3, follow: 2, retweet: 10, favorite: 60, openLink: 15 };
+async function loadX() { if (!xMod) xMod = await import("../src/x-signals.js"); return xMod; }
+function renderXDraft(r) {
+  const icon = { pass: ["✓", "st-pass"], warn: ["!", "st-warn"], missing: ["✗", "st-fail"], na: ["–", "st-unknown"] };
+  $("x-out").innerHTML =
+    `<p class="fix-body"><strong>${esc(I18N[lang].xComplete(r.passed, r.applicable))}</strong></p>` +
+    r.checks.map((c) => `<div class="check-row"><span class="${icon[c.status][1]}">${icon[c.status][0]}</span><span><strong>${esc(c.title[lang])}</strong> <span class="x-weight">${esc(c.weightLabel)}</span><br>${esc(c.note[lang])}</span></div>`).join("");
+}
+$("x-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const { analyzeDraft } = await loadX();
+  lastXDraft = analyzeDraft($("x-input").value, { hasMedia: $("x-media").checked });
+  renderXDraft(lastXDraft);
+});
+function renderXSimInputs() {
+  const grid = $("x-sim-grid");
+  const prev = {};
+  grid.querySelectorAll("input[data-x-act]").forEach((i) => { prev[i.dataset.xAct] = i.value; });
+  grid.innerHTML = xMod.X_SIM_ACTIONS.map((a) =>
+    `<label class="x-sim-row"><span>${esc(I18N[lang].xAct[a])} <span class="x-weight">×${xMod.X_WEIGHTS[a]}</span></span><input type="number" min="0" max="1000" step="1" inputmode="numeric" data-x-act="${a}" value="${esc(prev[a] ?? X_SIM_DEFAULTS[a])}"></label>`).join("");
+  grid.querySelectorAll("input[data-x-act]").forEach((i) => i.addEventListener("input", runXSim));
+}
+function runXSim() {
+  if (!xMod) return;
+  const counts = {};
+  $("x-sim-grid").querySelectorAll("input[data-x-act]").forEach((i) => { counts[i.dataset.xAct] = i.value; });
+  const { rows, total } = xMod.simulateWeights(counts);
+  const max = Math.max(...rows.map((r) => r.contribution), 0.0001);
+  $("x-sim-out").innerHTML = rows.map((r) =>
+    `<div class="x-bar-row"><span class="x-bar-label">${esc(I18N[lang].xAct[r.action])}</span><span class="x-bar"><span style="width:${Math.round((r.contribution / max) * 100)}%"></span></span><span class="x-bar-val">${r.contribution.toFixed(3)} (${Math.round(r.share * 100)}%)</span></div>`).join("") +
+    `<p class="fix-body">${esc(I18N[lang].xSimTotal(total.toFixed(3)))}</p>`;
+}
+async function initXSim() {
+  if (xSimReady) return;
+  await loadX();
+  xSimReady = true;
+  renderXSimInputs();
+  runXSim();
+}
 $("share-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   let url = $("share-input").value.trim();

@@ -101,6 +101,21 @@
             <div id="copy-out"></div>
           </div>
           <div class="tool-item">
+            <p class="tool-name" data-i18n="toolXName">X post signal check</p>
+            <p class="tool-desc" data-i18n="toolXDesc">Paste a draft. Checks the signals X's published ranking weights reward. Runs in your browser; the draft never leaves it. Signal check, not an X score; predicts no reach.</p>
+            <form id="x-form" autocomplete="off">
+              <textarea id="x-input" rows="6" required></textarea>
+              <label class="x-media"><input type="checkbox" id="x-media"> <span data-i18n="toolXMedia">This post will include a photo or video</span></label>
+              <p><button type="submit" data-i18n="toolRun">Check</button></p>
+            </form>
+            <div id="x-out"></div>
+            <p class="tool-name x-sim-name" data-i18n="toolXSimName">Weight simulator</p>
+            <p class="tool-desc" data-i18n="toolXSimDesc">Per 1,000 people who see it, how many do each action? Your estimates, official weights. A simulation, not X's real score.</p>
+            <div class="x-sim-grid" id="x-sim-grid"></div>
+            <div id="x-sim-out"></div>
+            <p class="hint"><span data-i18n="toolXSource">Weights: X's official xai-org/x-algorithm repo, synced 2026-12-17. Weights multiply predicted probability, not counts, and can change server-side.</span> <a href="https://github.com/xai-org/x-algorithm/blob/main/home-mixer/params/param.rs" rel="noopener" data-i18n="toolXSourceLink">Official source</a></p>
+          </div>
+          <div class="tool-item">
             <p class="tool-name" data-i18n="toolShareName">Share preview</p>
             <p class="tool-desc" data-i18n="toolShareDesc">See the LINE / Facebook / X share card, and what to fix.</p>
             <form id="share-form" autocomplete="off"><div class="input-row">

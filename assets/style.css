@@ -625,3 +625,24 @@ body.has-result.retest-open .hero{display:block;padding:14px 0 18px}
 h1{white-space:pre-line}
 .result-mode{display:none}
 @media print{.result-mode{display:block}}
+
+/* X post signal check + weight simulator (2026-12-18): same language
+   as the copy check — one bordered textarea (input, allowed), rows
+   separated by hairlines, bars are plain fills, no animation. */
+#x-input{width:100%;background:transparent;border:1px solid var(--line);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;padding:12px;resize:vertical}
+#x-input:focus{border-color:var(--signal);outline:none}
+#x-form button{background:var(--signal);color:#fff;border:0;font-weight:800;font-size:16px;padding:0 22px;min-height:48px;cursor:pointer}
+.x-media{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;font-size:15px}
+.x-media input{width:22px;height:22px;accent-color:var(--signal)}
+.x-weight{font-family:var(--mono);font-size:13px;color:var(--muted);white-space:nowrap}
+.x-sim-name{margin-top:30px}
+.x-sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;max-width:560px}
+@media(max-width:480px){.x-sim-grid{grid-template-columns:1fr}}
+.x-sim-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid var(--line);font-size:15px}
+.x-sim-row input{width:84px;min-height:44px;background:transparent;border:1px solid var(--line);color:var(--ink);font-family:var(--mono);font-size:16px;padding:0 10px;text-align:right}
+.x-sim-row input:focus{border-color:var(--signal);outline:none}
+#x-sim-out{margin-top:16px;max-width:560px}
+.x-bar-row{display:grid;grid-template-columns:7.5em 1fr 8.5em;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.x-bar{background:var(--line);height:10px;display:block}
+.x-bar span{display:block;height:100%;background:var(--signal)}
+.x-bar-val{font-family:var(--mono);font-size:13px;color:var(--muted);text-align:right}

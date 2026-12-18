@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.15.0 — 2026-12-18
+
+New small tool: X post signal check + weight simulator (199 tests).
+Pure frontend, draft never leaves the browser.
+
+- Draft check: paste a post draft, seven signal rows (invites
+  replies, copy-link worthy, forwardable/quotable, media, link
+  context, first-line hook, weighted length), each with the
+  official weight and a plain-language note. Signal completeness,
+  not an X score; no reach prediction.
+- Weight simulator: estimated actions per 1,000 viewers x official
+  weights, contribution bars. Labelled a simulation; the rates are
+  the user's own estimates.
+- Weights read from X's official xai-org/x-algorithm repo
+  (home-mixer/params/param.rs, synced 2026-12-17): copy-link 20.0,
+  quote 7.0, reply 5.0 (+15 mutual), DM 5.0, follow 4.0, repost 1.0,
+  like 0.708, open-link 0.2, profile click 0.0; negatives to
+  report -234. Copy states the official reading: weights multiply
+  predicted probability, not counts, and can change server-side.
+  No account/post lookup, no scraping.
+
 ## 1.14.0 — 2026-12-18
 
 GEO-era schema checks, worded to Google's official position (no
