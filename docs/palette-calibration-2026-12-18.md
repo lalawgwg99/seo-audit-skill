@@ -34,7 +34,7 @@ engine, same day. Design score is the static estimate.
 | nighttable78.pages.dev | 29 | 15 / 29 | fail → warn | 78 → 83 |
 | jazzhome.pages.dev | 59 | 31 / 59 | fail → fail | 75 → 75 |
 | fungo365.com | 14 | 8 / 14 | pass → pass | 100 → 100 |
-| seo-audit-skill.pages.dev | 38 | 17 / 23 (after neon cleanup) | fail → warn | 88 → measured after deploy |
+| seo-audit-skill.pages.dev | 38 | 17 / 23 (after neon cleanup) | fail → warn | 88 → 94 (production API after deploy) |
 | example.com | 2 | 2 / 2 | pass → pass | 75 → 75 |
 
 ## Reading
