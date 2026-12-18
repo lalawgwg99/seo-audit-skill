@@ -112,3 +112,13 @@ test("share text carries the three scores when a report exists", () => {
   }
   assert.match(read("assets/app.js"), /buildShareData\(lastReport, lang, I18N\[lang\]\.shareText\)/);
 });
+
+test("header has exactly one language switch (toggle, no duplicate link)", () => {
+  for (const html of [index, zh]) {
+    const header = html.match(/<header[\s\S]*?<\/header>/)[0];
+    assert.equal((header.match(/id="lang-toggle"/g) || []).length, 1);
+    assert.ok(!header.includes('>繁中版</a>'), "no duplicate zh link in header");
+    assert.ok(!header.includes('>English</a>'), "no duplicate English link in header");
+  }
+  assert.ok(!zh.includes("網址不存。"), "plain wording");
+});

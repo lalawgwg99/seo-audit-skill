@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.12.1 — 2026-12-18
+
+- Header had two language switches (a link plus the toggle button);
+  removed the link, the toggle stays. Footer language link unchanged.
+- Plain-language fix: 「網址不存」now reads 「網址不會被儲存」.
+
 ## 1.12.0 — 2026-12-18
 
 - Traditional Chinese page at /zh/ (same working tool, opens in

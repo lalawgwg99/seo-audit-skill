@@ -27,7 +27,7 @@
 {"@type":"WebApplication","name":"SITE·HEALTH","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://seo-audit-skill.pages.dev/zh/","inLanguage":"zh-Hant","description":"免費網站健檢：SEO 分數、設計訊號、站型判斷與依優先級排好的修復清單，每件附證據。"},
 {"@type":"FAQPage","inLanguage":"zh-Hant","mainEntity":[
 {"@type":"Question","name":"這工具檢測什麼？","acceptedAnswer":{"@type":"Answer","text":"貼上網址，給 SEO、設計、安全三科分數（各 100 分），再依 P0／P1／P2 排好先修哪件，每件附在你的頁面上實際抓到的證據。"}},
-{"@type":"Question","name":"要註冊嗎？網址會被存下來嗎？","acceptedAnswer":{"@type":"Answer","text":"不用註冊，網址不存，報告當場產生。深度檢測（全站抽樣 20 頁＋安全檢查）分享連結就解鎖。"}},
+{"@type":"Question","name":"要註冊嗎？網址會被存下來嗎？","acceptedAnswer":{"@type":"Answer","text":"不用註冊，網址不會被儲存，報告當場產生。深度檢測（全站抽樣 20 頁＋安全檢查）分享連結就解鎖。"}},
 {"@type":"Question","name":"分數怎麼算的？","acceptedAnswer":{"@type":"Answer","text":"程式規則，不是 AI 感覺：通過滿分、警告半分、不通過零分，五個面向加權。85 分以上算好、95 以上才優秀。網頁版設計分是程式估計，不是真渲染量測。"}},
 {"@type":"Question","name":"能幫我直接修好嗎？","acceptedAnswer":{"@type":"Answer","text":"機械項目（缺的標籤、robots.txt、網站地圖、安全標頭）可用免費 CLI 修，它會開一個修復 PR 給你先看再合併。文字和內容還是你自己決定。"}}
 ]}]}
@@ -39,7 +39,6 @@
 <header class="top">
   <a class="brand" href="./">SITE·HEALTH</a>
   <span class="top-links">
-    <a href="../">English</a>
     <a href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener">GitHub</a>
     <button id="lang-toggle" type="button" aria-label="Switch language">EN</button>
   </span>
@@ -162,7 +161,7 @@
         <li data-step="check"><span data-i18n="stepCheck">逐項檢查</span></li>
         <li data-step="plan"><span data-i18n="stepPlan">整理先改哪幾件</span></li>
       </ol>
-      <p class="hint" data-i18n="hint">網址不存。設計分是程式估計，非實測。</p>
+      <p class="hint" data-i18n="hint">網址不會被儲存。設計分是程式估計，非實測。</p>
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <div id="error-panel" class="error-panel" hidden role="alert">
         <p class="error-title" id="error-title"></p>
@@ -438,7 +437,7 @@
     <details><summary data-i18n="faq1q">這工具檢測什麼？</summary>
       <p data-i18n="faq1a">貼上網址，給 SEO、設計、安全三科分數（各 100 分），再依 P0／P1／P2 排好先修哪件，每件附在你的頁面上實際抓到的證據。</p></details>
     <details><summary data-i18n="faq2q">要註冊嗎？網址會被存下來嗎？</summary>
-      <p data-i18n="faq2a">不用註冊，網址不存，報告當場產生。深度檢測（全站抽樣 20 頁＋安全檢查）分享連結就解鎖。</p></details>
+      <p data-i18n="faq2a">不用註冊，網址不會被儲存，報告當場產生。深度檢測（全站抽樣 20 頁＋安全檢查）分享連結就解鎖。</p></details>
     <details><summary data-i18n="faq3q">分數怎麼算的？</summary>
       <p data-i18n="faq3a">程式規則，不是 AI 感覺：通過滿分、警告半分、不通過零分，五個面向加權。85 分以上算好、95 以上才優秀。網頁版設計分是程式估計，不是真渲染量測。</p></details>
     <details><summary data-i18n="faq4q">能幫我直接修好嗎？</summary>
