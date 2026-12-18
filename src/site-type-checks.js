@@ -107,13 +107,13 @@ export function siteTypeChecks({ type = "other", html = "",
   // AI-search readiness applies to every site, always info-level:
   // these are emerging conventions, not ranking factors we can verify.
   checks.push(C("st-llms-txt", "ai", llmsTxt?.found ? "pass" : "info",
-    { en: "llms.txt (experimental)", zh: "llms.txt（實驗性）" },
+    { en: "llms.txt (optional, info only)", zh: "llms.txt（選配，僅資訊）" },
     llmsTxt?.found
-      ? { en: `Present with ${llmsTxt.linkCount ?? 0} link(s).`, zh: `有放，含 ${llmsTxt.linkCount ?? 0} 個連結。` }
-      : { en: "Absent. No penalty — it is a convention, not a ranking factor.",
-          zh: "沒有放。不扣分——這是新慣例，不是排名因素。" },
-    { en: "Optional: a short llms.txt pointing AI tools at your key pages.",
-      zh: "可選：放一份簡短 llms.txt，指向你的重點頁面。" }));
+      ? { en: `Present with ${llmsTxt.linkCount ?? 0} link(s). Google Search does not use it; other AI tools may.`, zh: `有放，含 ${llmsTxt.linkCount ?? 0} 個連結。Google 搜尋不使用，其他 AI 工具可能讀。` }
+      : { en: "Absent. No penalty — Google states Search does not use llms.txt; other AI tools may read it. Optional.",
+          zh: "沒有放。不扣分——Google 官方表示搜尋不使用 llms.txt，其他 AI 工具可能讀，屬選配。" },
+    { en: "Optional only: a short llms.txt for AI tools that read it. It does not help Google Search.",
+      zh: "純選配：放一份簡短 llms.txt 給會讀的 AI 工具，對 Google 搜尋沒有幫助。" }));
   const aiBots = ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended", "CCBot"];
   const blocked = typeof robotsTxt === "string"
     ? aiBots.filter((bot) => new RegExp(`user-agent:\\s*${bot}[\\s\\S]{0,200}?disallow:\\s*/\\s*(\\n|$)`, "i").test(robotsTxt))
@@ -125,16 +125,16 @@ export function siteTypeChecks({ type = "other", html = "",
           zh: `已擋下：${blocked.join("、")}。這是你的選擇，確認是有意擋的就好。` }
       : { en: "No AI crawler is fully blocked in robots.txt.",
           zh: "robots.txt 沒有全面擋下 AI 爬蟲。" },
-    { en: "Decide deliberately: allowing AI crawlers can earn citations; blocking protects content.",
-      zh: "刻意決定：放行 AI 爬蟲有機會被引用，擋下則保護內容。" }));
+    { en: "Decide deliberately: allowing AI search crawlers lets your content appear in AI answers; blocking protects content. Blocking training crawlers (e.g. Google-Extended) does not affect Search ranking.",
+      zh: "刻意決定：放行 AI 搜尋爬蟲，內容才進得了 AI 答案；擋下則保護內容。擋訓練爬蟲（如 Google-Extended）不影響搜尋排名。" }));
   const citable = has(h, /<h2\b/i) && has(h, /<time\b|datePublished|dateModified/);
   checks.push(C("st-ai-citable", "ai", citable ? "pass" : "info",
-    { en: "Citable structure (clear sections + dates)", zh: "可引用結構（清楚分段＋日期）" },
+    { en: "Clear structure (sections + dates)", zh: "清楚結構（分段＋日期）" },
     citable
-      ? { en: "Section headings and dates help AI answers cite this page accurately.",
-          zh: "有分段小標和日期，AI 回答比較容易正確引用這頁。" }
-      : { en: "Clear H2 sections and visible dates make a page easier for AI to cite.",
-          zh: "清楚的 H2 分段和日期，讓 AI 更容易引用這頁。" },
+      ? { en: "Section headings and dates help readers and machines understand this page.",
+          zh: "有分段小標和日期，讀者和機器都比較容易理解這頁。" }
+      : { en: "Clear H2 sections and visible dates make a page easier to understand.",
+          zh: "清楚的 H2 分段和日期，讓頁面更容易被理解。" },
     { en: "Answer the main question early, in plain text, under a clear heading.",
       zh: "主要問題的答案放前面、用白話寫、放在清楚的小標底下。" }));
 

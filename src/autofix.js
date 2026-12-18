@@ -22,6 +22,10 @@ export const AUTOFIX_CATALOG = [
   { id: "robots-txt", en: "robots.txt with Sitemap line", zh: "robots.txt 加 Sitemap 行" },
   { id: "sitemap", en: "sitemap.xml from the HTML files present", zh: "依現有 HTML 產生 sitemap.xml" },
   { id: "security-headers", en: "Safe security headers in _headers (no CSP auto-added)", zh: "_headers 安全標頭（不自動加 CSP）" },
+  { id: "faq-schema", en: "FAQPage JSON-LD built from visible Q&A (details/summary)", zh: "FAQPage JSON-LD（由頁面可見問答產生）" },
+  { id: "organization-schema", en: "Organization JSON-LD skeleton on the home page (sameAs needs human input)", zh: "Organization JSON-LD 骨架（首頁，sameAs 需人工補）" },
+  { id: "product-schema", en: "Product JSON-LD skeleton when price + buy signals exist (availability needs human input)", zh: "Product JSON-LD 骨架（有金額與購買訊號時，庫存需人工補）" },
+  { id: "review-schema", en: "Review JSON-LD skeleton with TODO placeholders (never invent ratings)", zh: "Review JSON-LD 骨架（TODO 占位，絕不捏造評價）" },
 ];
 
 export const MANUAL_ONLY = [
@@ -125,6 +129,80 @@ function fixHtml(path, html, ctx, fixes, manual) {
     const ld = { "@context": "https://schema.org", "@type": "WebSite", name: title, ...(url ? { url } : {}) };
     head.push(`<script type="application/ld+json">${JSON.stringify(ld)}</script>`);
     add("json-ld", "WebSite skeleton");
+  }
+  // GEO schema skeletons (v1.14.0). Only when the page shows the
+  // matching real signals; placeholders are TODO and listed for human
+  // confirmation. Ratings/stock are never invented.
+  const ldTypes = new Set([...out.matchAll(/"@type"\s*:\s*"([A-Za-z]+)"/g)].map((m) => m[1]));
+  const pushLd = (obj) => head.push(
+    `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`);
+  // FAQ: build from visible details/summary Q&A so markup matches the
+  // page by construction (FAQ markup must mirror visible content).
+  if (!ldTypes.has("FAQPage")) {
+    const pairs = [...out.matchAll(/<details\b[^>]*>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/gi)]
+      .map((m) => ({ q: stripTags(m[1]), a: stripTags(m[2]) }))
+      .filter((x) => x.q && x.a);
+    if (pairs.length >= 2) {
+      pushLd({
+        "@context": "https://schema.org", "@type": "FAQPage",
+        mainEntity: pairs.map((x) => ({
+          "@type": "Question", name: x.q,
+          acceptedAnswer: { "@type": "Answer", text: x.a },
+        })),
+      });
+      add("faq-schema", `${pairs.length} Q&A from visible details/summary`);
+      manual.push({ id: "faq-schema", path, note: {
+        en: "FAQ markup was built from the visible Q&A. Keep them in sync when wording changes; FAQ rich results are restricted since 2023, this only helps machines understand the page.",
+        zh: "FAQ 標記由頁面可見問答產生，改文案時記得同步。FAQ 豐富結果 2023 年起已限縮，這只是幫機器理解頁面。" } });
+    }
+  }
+  // Organization: home page only, name from title.
+  if (path === "index.html" && !ldTypes.has("Organization") && title) {
+    pushLd({
+      "@context": "https://schema.org", "@type": "Organization",
+      name: title, ...(url ? { url } : {}),
+    });
+    add("organization-schema", "Organization skeleton (name + url)");
+    manual.push({ id: "organization-schema", path, note: {
+      en: "Confirm the organization name, then add sameAs with your official profile URLs (and logo) by hand — autofix does not guess them.",
+      zh: "確認組織名稱後，人工補 sameAs（官方社群／簡介頁網址）與 logo——自動修復不猜這些。" } });
+  }
+  // Product: only with a visible price AND a buy signal.
+  if (!ldTypes.has("Product")) {
+    const priceM = stripTags(out).match(/(NT\$|US\$|HK\$|\$|€|£)\s*([\d,]+(?:\.\d+)?)/);
+    const buySignal = /加入購物車|立即購買|add to cart|buy now/i.test(out);
+    if (priceM && buySignal && title) {
+      const currency = { "NT$": "TWD", "US$": "USD", "HK$": "HKD", "$": "USD", "€": "EUR", "£": "GBP" }[priceM[1]];
+      const h1 = stripTags(out.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || "");
+      pushLd({
+        "@context": "https://schema.org", "@type": "Product",
+        name: h1 || title,
+        offers: {
+          "@type": "Offer",
+          price: priceM[2].replace(/,/g, ""),
+          priceCurrency: currency,
+          ...(url ? { url } : {}),
+        },
+      });
+      add("product-schema", `Product skeleton, price ${priceM[1]}${priceM[2]} from visible text`);
+      manual.push({ id: "product-schema", path, note: {
+        en: "Confirm product name, price and currency match the visible page; add offers.availability from real stock, and aggregateRating only with real reviews.",
+        zh: "確認商品名、價格、幣別與頁面顯示一致；offers.availability 依真實庫存人工補，aggregateRating 有真實評價才加。" } });
+    }
+  }
+  // Review: only when rating signals are visible; TODO placeholders.
+  if (!ldTypes.has("Review") && !ldTypes.has("AggregateRating")
+      && /(★|☆|星等|aggregateRating)/.test(out)) {
+    pushLd({
+      "@context": "https://schema.org", "@type": "Review",
+      itemReviewed: { "@type": "Thing", name: title || "TODO: 被評價的項目名稱" },
+      author: { "@type": "Person", name: "TODO: 評價者姓名" },
+      reviewRating: { "@type": "Rating", ratingValue: "TODO: 真實評分（例如 5）" },
+    });
+    add("review-schema", "Review skeleton with TODO placeholders");
+    manual.push({ id: "review-schema", path, note: {
+      en: "Fill every TODO with a real, visible review (author, rating) before deploying, or delete the skeleton. Self-serving reviews do not show stars and fake reviews can trigger a manual action.",
+      zh: "上線前把每個 TODO 換成真實、頁面可見的評價（作者、評分），或刪掉骨架。自家評價標自己不顯示星等，假評價可能被人工處置。" } });
   }
   // favicon link (only when an icon file exists in the repo)
   if (!/<link[^>]+rel\s*=\s*["'][^"']*icon/i.test(out) && ctx.iconPath) {

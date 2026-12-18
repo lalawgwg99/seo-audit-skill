@@ -233,7 +233,7 @@ Beyond the SEO score, every report now includes:
 
 ## What it checks (SEO)
 
-30 scored checks (+2 info-only) in five dimensions, every result
+34 scored checks (+2 info-only) in five dimensions, every result
 with the evidence found:
 
 | Dimension | Weight | Checks |
@@ -241,14 +241,14 @@ with the evidence found:
 | Crawlable & indexable | 30 | HTTPS, HTTP status, redirect chain, canonical, robots meta, robots.txt, XML sitemap |
 | Page structure & content | 25 | title, meta description, H1, heading hierarchy, static content depth, internal links |
 | Performance & mobile | 20 | HTML fetch time, HTML size, mixed content, viewport |
-| Structured data & trust | 15 | JSON-LD validity, html lang, image alt coverage, semantic landmarks |
-| AI search & social readiness | 10 | Open Graph, og:image, Twitter card, AI search crawlers not blocked, JSON-LD matches visible text |
+| Structured data & trust | 15 | JSON-LD validity, schema field completeness (Product/Review/Video), review markup, html lang, image alt coverage, semantic landmarks |
+| AI search & social readiness | 10 | Open Graph, og:image, Twitter card, AI search crawlers not blocked, JSON-LD matches visible text, entity signals (Organization/sameAs/author), FAQ markup matches visible text |
 
 Fatal errors cap the total (HTTP 4xx/5xx or noindex → 30, robots
 blocking Googlebot → 35, no HTTPS → 50, CSR shell → 60); the
 exception is a WAF/bot-wall response (401/403/429), which returns
 no score at all instead of a fake low one. AI training-crawler policy
-plus llms.txt are reported info-only. No meta-keywords, keyword-density
+plus llms.txt are reported info-only (Google states Search does not use llms.txt; other AI tools may read it — optional). Schema checks help machines understand the page and qualify for rich results; they do not promise AI citations. Whole-site mode also reports internal-link structure (orphans, dead ends, hub) as a heuristic, never a topic-weight score. No meta-keywords, keyword-density
 or text-ratio inflation checks.
 
 Performance boundary, stated plainly: the performance dimension

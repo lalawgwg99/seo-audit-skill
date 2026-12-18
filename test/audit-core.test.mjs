@@ -13,7 +13,7 @@ const goodHtml = `<!doctype html><html lang="en"><head>
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <link rel="icon" href="/favicon.svg">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Heading"},{"@type":"WebPage","name":"Heading"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Heading"},{"@type":"WebPage","name":"Heading"},{"@type":"Organization","name":"Heading","sameAs":["https://example.com/about"]}]}</script>
 </head><body><header><nav>${Array.from({length:10},(_,i)=>`<a href="/page-${i}">Guide page ${i}</a>`).join("")}</nav></header>
 <main><h1>Heading</h1><h2>Section one</h2><h2>Section two</h2><p>${"useful original content ".repeat(120)}</p>
 <img src="/x.png" alt="a picture" width="800" height="450"></main><footer>f</footer></body></html>`;
@@ -37,7 +37,7 @@ test("weights sum to 100 and dimension points match weights", () => {
 test("a well-built page scores high", () => {
   const r = analyze(goodHtml, ctx);
   assert.ok(r.score >= 95 && r.score <= 100, `score ${r.score}`);
-  assert.equal(r.unknownCount, 0);
+  assert.equal(r.unknownCount, 3); // schema-fields/review-markup/faq-consistency not applicable
 });
 
 test("an empty page scores low and lists priorities", () => {

@@ -122,8 +122,8 @@ export const CONSEQUENCES = {
     en: "Shares on X get no large card. Small impact; add it if you use X.",
   },
   "ai-search-bots": {
-    zh: "AI 搜尋（ChatGPT、Perplexity 等）抓不到你的頁面，問答裡就不會引用你。",
-    en: "AI search engines cannot fetch the page, so their answers will never cite you.",
+    zh: "AI 搜尋（ChatGPT、Perplexity 等）抓不到你的頁面，答案裡就不會出現你的內容。",
+    en: "AI search engines cannot fetch the page, so your content cannot appear in their answers.",
   },
   "jsonld-visible": {
     zh: "結構化資料和畫面內容對不上，Google 可能忽略這份資料。影響小。",
@@ -134,8 +134,24 @@ export const CONSEQUENCES = {
     en: "Informational: whether AI may train on your content is your choice, not a ranking factor.",
   },
   "llms-txt": {
-    zh: "這是資訊項：llms.txt 是新興慣例，有放可能幫 AI 更快理解你的站，沒放也不扣分。",
-    en: "Informational: llms.txt is an emerging convention; having one may help AI tools, lacking one costs nothing.",
+    zh: "這是資訊項：Google 官方表示搜尋不使用 llms.txt，其他 AI 工具可能讀，屬選配，沒放不扣分。",
+    en: "Informational: Google states Search does not use llms.txt; other AI tools may read it. Optional, lacking one costs nothing.",
+  },
+  "schema-fields": {
+    zh: "標記寫了卻缺核心欄位，機器讀不到金額、庫存或星等，也不符合複合式結果資格，等於白寫。",
+    en: "Schema missing core fields cannot qualify for price, stock or star rich results — the markup is wasted.",
+  },
+  "review-markup": {
+    zh: "有真實評價卻沒標記，搜尋結果看不到星等，少了一個被信任的理由。影響偏小。自家評價標自己不顯示星等，假評價可能被人工處置。",
+    en: "Real reviews without markup show no stars in search, losing a trust signal. Modest impact. Self-serving reviews do not show stars; fake reviews can trigger a manual action.",
+  },
+  "entity-signals": {
+    zh: "讀者和 Google 不知道這站背後是誰、官方帳號在哪，信任感打折。",
+    en: "Readers and Google cannot tell who is behind the site or where the official profiles are, which costs trust.",
+  },
+  "faq-consistency": {
+    zh: "FAQ 標記寫了頁面上看不到的問答，違反 Google 規定，標記可能被忽略，嚴重時影響信任。",
+    en: "FAQ markup with questions not visible on the page breaks Google's rules; the markup may be ignored and trust damaged.",
   },
   // Design — static signals
   "d-heading-scale": {

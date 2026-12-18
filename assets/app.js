@@ -1065,6 +1065,10 @@ function renderSiteAnalysis(r) {
       </div>`).join("")
     : `<p class="fix-body">${lang === "zh" ? "抽樣內無壞連結、孤兒頁、重複標題。" : "No broken links, orphans or duplicate titles in the sample."}</p>`)
     + `<p class="fix-body">${esc(depthLine)}</p>`
+    + (a.linkStructure ? `<p class="fix-body">${esc(lang === "zh"
+      ? `內鏈結構（啟發式）：孤兒頁 ${a.linkStructure.orphanPages} 頁、死路頁 ${a.linkStructure.deadEndPages} 頁、hub 頁${a.linkStructure.hub ? ` ${a.linkStructure.hub.url}（連出 ${a.linkStructure.hub.outlinks} 頁）` : "：抽樣內找不到"}。`
+      : `Link structure (heuristic): ${a.linkStructure.orphanPages} orphan page(s), ${a.linkStructure.deadEndPages} dead end(s), hub${a.linkStructure.hub ? ` ${a.linkStructure.hub.url} (${a.linkStructure.hub.outlinks} outlinks)` : ": none found in sample"}.`)}</p>`
+      + `<p class="fix-body">${esc(a.linkStructure.note[lang])}</p>` : "")
     + `<p class="fix-body">${esc(a.boundary[lang])}</p>`;
 }
 

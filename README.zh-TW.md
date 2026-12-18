@@ -204,20 +204,20 @@ node bin/seo-audit.mjs https://example.com --dns-checks --zh     # SPF/DMARC（�
 
 ## 檢查什麼（SEO）
 
-30 項計分檢查（另 2 項僅供參考），五個維度，每項附查到的證據：
+34 項計分檢查（另 2 項僅供參考），五個維度，每項附查到的證據：
 
 | 維度 | 權重 | 檢查項目 |
 |---|---|---|
 | 可抓取與可索引 | 30 | HTTPS、HTTP 狀態、重導向鏈、canonical、robots meta、robots.txt、XML sitemap |
 | 頁面結構與內容 | 25 | 標題、meta description、H1、標題階層、靜態內容深度、內部連結 |
 | 效能與行動體驗 | 20 | HTML 抓取時間、HTML 大小、混合內容、viewport |
-| 結構化資料與信任 | 15 | JSON-LD 有效性、html lang、圖片 alt 覆蓋、語意地標 |
-| AI 搜尋與社群就緒 | 10 | Open Graph、og:image、Twitter card、AI 搜尋爬蟲未被擋、JSON-LD 與可見文字一致 |
+| 結構化資料與信任 | 15 | JSON-LD 有效性、結構化欄位完整度（商品／評價／影片）、評價標記、html lang、圖片 alt 覆蓋、語意地標 |
+| AI 搜尋與社群就緒 | 10 | Open Graph、og:image、Twitter card、AI 搜尋爬蟲未被擋、JSON-LD 與可見文字一致、實體訊號（Organization/sameAs/作者）、FAQ 標記與可見文字一致 |
 
 致命錯誤封頂總分（HTTP 4xx/5xx 或 noindex → 30、robots 擋
 Googlebot → 35、無 HTTPS → 50、CSR 空殼 → 60）；例外是被
 WAF/機器人防護擋下（401/403/429），那會不給分，而不是給一個
-假的低分。AI 訓練爬蟲政策與 llms.txt 僅供參考。不查 meta
+假的低分。AI 訓練爬蟲政策與 llms.txt 僅供參考（Google 官方表示搜尋不使用 llms.txt，其他 AI 工具可能讀，屬選配）。結構化檢查是幫機器理解頁面、符合複合式結果資格，不保證被 AI 引用。全站模式另報內鏈結構（孤兒頁、死路頁、hub 頁），是啟發式檢查，不是主題權重分數。不查 meta
 keywords、關鍵字密度、文字比例這類灌水項目。
 
 效能邊界講清楚：效能維度看的是 HTML 抓取時間、HTML 大小、

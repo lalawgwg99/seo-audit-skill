@@ -67,7 +67,7 @@ rl.on("line", async (line) => {
       send({ jsonrpc: "2.0", id, result: {
         protocolVersion: params?.protocolVersion || "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "seo-audit-skill", version: "1.13.1" },
+        serverInfo: { name: "seo-audit-skill", version: "1.14.0" },
       } });
     } else if (method === "tools/list") {
       send({ jsonrpc: "2.0", id, result: { tools: TOOLS } });

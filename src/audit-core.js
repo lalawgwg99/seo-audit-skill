@@ -43,16 +43,23 @@ export const CHECK_DEFS = [
   { id: "viewport", dim: "performance", points: 4, scope: "page", severity: "major", evidence: "verified" },
   { id: "img-dimensions", dim: "performance", points: 3, scope: "page", severity: "minor", evidence: "verified" },
   { id: "script-weight", dim: "performance", points: 3, scope: "page", severity: "minor", evidence: "heuristic" },
-  { id: "json-ld", dim: "structured", points: 6, scope: "page", severity: "major", evidence: "verified" },
+  { id: "json-ld", dim: "structured", points: 4, scope: "page", severity: "major", evidence: "verified" },
   { id: "lang", dim: "structured", points: 2, scope: "page", severity: "minor", evidence: "verified" },
-  { id: "img-alt", dim: "structured", points: 3, scope: "page", severity: "minor", evidence: "verified" },
+  { id: "img-alt", dim: "structured", points: 2, scope: "page", severity: "minor", evidence: "verified" },
   { id: "landmarks", dim: "structured", points: 2, scope: "page", severity: "minor", evidence: "heuristic" },
   { id: "favicon", dim: "structured", points: 2, scope: "page", severity: "minor", evidence: "verified" },
-  { id: "og-basic", dim: "ai", points: 3, scope: "page", severity: "minor", evidence: "verified" },
+  { id: "og-basic", dim: "ai", points: 2, scope: "page", severity: "minor", evidence: "verified" },
   { id: "og-image", dim: "ai", points: 2, scope: "page", severity: "minor", evidence: "verified" },
   { id: "twitter-card", dim: "ai", points: 1, scope: "page", severity: "minor", evidence: "verified" },
-  { id: "ai-search-bots", dim: "ai", points: 3, scope: "site", severity: "major", evidence: "verified" },
+  { id: "ai-search-bots", dim: "ai", points: 2, scope: "site", severity: "major", evidence: "verified" },
   { id: "jsonld-visible", dim: "ai", points: 1, scope: "page", severity: "minor", evidence: "heuristic" },
+  // GEO-era schema checks (v1.14.0): scored only when applicable —
+  // a page with no Product/FAQ/video markup gets "unknown" (excluded),
+  // never a penalty for lacking another page type's schema.
+  { id: "schema-fields", dim: "structured", points: 2, scope: "page", severity: "major", evidence: "verified" },
+  { id: "review-markup", dim: "structured", points: 1, scope: "page", severity: "minor", evidence: "verified" },
+  { id: "entity-signals", dim: "ai", points: 1, scope: "page", severity: "minor", evidence: "verified" },
+  { id: "faq-consistency", dim: "ai", points: 1, scope: "page", severity: "major", evidence: "verified" },
   { id: "ai-training-bots", dim: "ai", points: 0, scope: "site", severity: "info", evidence: "experimental" },
   { id: "llms-txt", dim: "ai", points: 0, scope: "site", severity: "info", evidence: "experimental" },
 ];
@@ -179,12 +186,28 @@ const TEXT = {
     zh: ["結構化資料與可見文字一致", "JSON-LD 裡的名稱/標題也應出現在頁面可見文字中；不一致的結構化資料可能被忽略或視為作弊。"],
   },
   "ai-training-bots": {
-    en: ["AI training crawlers (info only)", "GPTBot, ClaudeBot, Google-Extended, Applebot-Extended and CCBot are training/dataset controls, separate from AI search. Blocking them is a policy choice and does not change this score."],
-    zh: ["AI 訓練爬蟲（僅資訊）", "GPTBot、ClaudeBot、Google-Extended、Applebot-Extended、CCBot 是訓練/資料集控制，與 AI 搜尋分開。擋不擋是政策選擇，不影響分數。"],
+    en: ["AI training crawlers (info only)", "GPTBot, ClaudeBot, Google-Extended, Applebot-Extended and CCBot are training/dataset controls, separate from AI search. Blocking Google-Extended does not affect Google Search ranking or AI Overviews; it affects training and Gemini product grounding. Policy choice, no score change."],
+    zh: ["AI 訓練爬蟲（僅資訊）", "GPTBot、ClaudeBot、Google-Extended、Applebot-Extended、CCBot 是訓練/資料集控制，與 AI 搜尋分開。擋 Google-Extended 不影響 Google 搜尋排名與 AI Overviews，影響的是訓練與 Gemini 產品引用。擋不擋是政策選擇，不影響分數。"],
   },
   "llms-txt": {
-    en: ["llms.txt (experimental, info only)", "llms.txt is an emerging convention, not a ranking factor. Missing it costs nothing; if present, keep its links alive."],
-    zh: ["llms.txt（實驗性，僅資訊）", "llms.txt 是新興慣例、不是排名因素。沒有不扣分；有放就保持連結有效。"],
+    en: ["llms.txt (info only, optional)", "Google states Search does not use llms.txt. Other AI tools may read it, so it is optional — missing it costs nothing; if present, keep its links alive."],
+    zh: ["llms.txt（僅資訊，選配）", "Google 官方表示搜尋不使用 llms.txt，其他 AI 工具可能讀，屬選配。沒有不扣分；有放就保持連結有效。"],
+  },
+  "schema-fields": {
+    en: ["Schema field completeness (Product/Review/Video)", "Fill the core fields: Product needs name + offers.price/priceCurrency/availability; Review needs author + reviewRating.ratingValue; VideoObject needs name/thumbnailUrl/uploadDate. Only checked when that schema (or a video embed) is on the page."],
+    zh: ["結構化資料欄位完整度（商品／評價／影片）", "核心欄位要齊：Product 要 name＋offers 的 price/priceCurrency/availability；Review 要 author＋reviewRating.ratingValue；VideoObject 要 name/thumbnailUrl/uploadDate。頁面有這類標記（或影片嵌入）才檢查。"],
+  },
+  "review-markup": {
+    en: ["Review / star-rating markup", "Commerce and local pages with real, visible reviews can mark them up (Review or AggregateRating) to qualify for star rich results. Red line: self-serving reviews (a business rating itself) do not show stars, and fake reviews can trigger a manual action. Only mark up real reviews."],
+    zh: ["評價／星等標記", "電商與在地頁面若有真實、頁面可見的評價，加上 Review 或 AggregateRating 標記，才有資格顯示星等複合式結果。紅線：自家評價標自己不顯示星等，假評價可能被人工處置。只標真實評價。"],
+  },
+  "entity-signals": {
+    en: ["Entity signals (who is behind this site)", "Add Organization/Person JSON-LD with name and sameAs links to your official profiles; articles should name an author. This helps readers and Google confirm who you are — it is not a ranking guarantee."],
+    zh: ["實體訊號（這站是誰做的）", "加上 Organization/Person JSON-LD，寫明名稱並用 sameAs 連到官方社群／簡介頁；文章要署名作者。幫讀者與 Google 確認你是誰，不保證排名。"],
+  },
+  "faq-consistency": {
+    en: ["FAQ markup matches visible text", "Every question and answer in FAQPage JSON-LD must also be visible on the page — Google's rules require it. Note: FAQ rich results have been restricted since 2023 (authoritative government/health sites); the markup only helps machines understand the page."],
+    zh: ["FAQ 標記與頁面內容一致", "FAQPage JSON-LD 裡的每個問答都必須真的出現在頁面可見文字——這是 Google 明文規定。提醒：FAQ 豐富結果 2023 年起已限縮（只給權威政府／健康網站），標記只是幫機器理解頁面。"],
   },
 };
 
@@ -572,6 +595,166 @@ export function analyze(html, ctx = {}) {
       });
       if (missing.length === 0) set("jsonld-visible", "pass", `${names.length} name(s) match visible text`);
       else set("jsonld-visible", "warn", `not in visible text: ${missing[0].slice(0, 60)}`);
+    }
+  }
+
+
+  // --- GEO-era schema checks (v1.14.0) ---
+  // Collect every JSON-LD object with an @type, nested included
+  // (offers, aggregateRating, mainEntity questions, author…).
+  const ldItems = [];
+  const collectLd = (node) => {
+    if (!node || typeof node !== "object") return;
+    if (Array.isArray(node)) { node.forEach(collectLd); return; }
+    if (node["@type"]) ldItems.push(node);
+    for (const v of Object.values(node)) collectLd(v);
+  };
+  for (const b of ldBlocks) {
+    try { collectLd(JSON.parse(b[1].trim())); } catch { /* counted in json-ld */ }
+  }
+  const typesOf = (it) => (Array.isArray(it["@type"]) ? it["@type"] : [it["@type"]]).map(String);
+  const byType = (...names) => ldItems.filter((it) => typesOf(it).some((t) => names.includes(t)));
+  const hasField = (obj, key) => obj != null && obj[key] !== undefined && obj[key] !== null && obj[key] !== "";
+
+  // schema-fields: Product / Review / AggregateRating / VideoObject
+  // core-field completeness. Unknown when none apply.
+  {
+    const products = byType("Product");
+    const reviews = byType("Review");
+    const ratings = byType("AggregateRating");
+    const videos = byType("VideoObject");
+    const videoEmbed = /<video\b/i.test(html)
+      || /<iframe\b[^>]*src\s*=\s*["'][^"']*(youtube\.com\/embed|youtube-nocookie\.com\/embed|player\.vimeo\.com)/i.test(html);
+    if (!products.length && !reviews.length && !ratings.length && !videos.length && !videoEmbed) {
+      set("schema-fields", "unknown", "no Product/Review/VideoObject schema on this page");
+    } else {
+      const notes = [];
+      let worst = "pass";
+      const downgrade = (st) => {
+        if (st === "fail") worst = "fail";
+        else if (st === "warn" && worst === "pass") worst = "warn";
+      };
+      for (const prod of products) {
+        const offers = Array.isArray(prod.offers) ? prod.offers[0] : prod.offers;
+        const present = [], missing = [];
+        (hasField(prod, "name") ? present : missing).push("name");
+        (offers ? present : missing).push("offers");
+        (hasField(offers, "price") || hasField(offers?.priceSpecification, "price") ? present : missing).push("offers.price");
+        (hasField(offers, "priceCurrency") || hasField(offers?.priceSpecification, "priceCurrency") ? present : missing).push("offers.priceCurrency");
+        (hasField(offers, "availability") ? present : missing).push("offers.availability");
+        const ratingNote = hasField(prod, "aggregateRating") ? "aggregateRating present" : "no aggregateRating (optional, only with real reviews)";
+        notes.push(`Product fields present: ${present.join(", ") || "none"}; missing: ${missing.join(", ") || "none"}; ${ratingNote}`);
+        if (!offers || missing.includes("offers.price") || missing.includes("name")) downgrade("fail");
+        else if (missing.length) downgrade("warn");
+      }
+      for (const rev of reviews) {
+        const authorOk = hasField(rev, "author");
+        const ratingOk = hasField(rev.reviewRating, "ratingValue") || hasField(rev, "ratingValue");
+        notes.push(`Review fields present: ${[authorOk && "author", ratingOk && "reviewRating.ratingValue"].filter(Boolean).join(", ") || "none"}; missing: ${[!authorOk && "author", !ratingOk && "reviewRating.ratingValue"].filter(Boolean).join(", ") || "none"}`);
+        if (!authorOk && !ratingOk) downgrade("fail");
+        else if (!authorOk || !ratingOk) downgrade("warn");
+      }
+      for (const agg of ratings) {
+        const valueOk = hasField(agg, "ratingValue");
+        const countOk = hasField(agg, "reviewCount") || hasField(agg, "ratingCount");
+        notes.push(`AggregateRating fields present: ${[valueOk && "ratingValue", countOk && "reviewCount/ratingCount"].filter(Boolean).join(", ") || "none"}; missing: ${[!valueOk && "ratingValue", !countOk && "reviewCount/ratingCount"].filter(Boolean).join(", ") || "none"}`);
+        if (!valueOk && !countOk) downgrade("fail");
+        else if (!valueOk || !countOk) downgrade("warn");
+      }
+      if (videoEmbed && !videos.length) {
+        notes.push("video embed found but no VideoObject schema");
+        downgrade("warn");
+      }
+      for (const vid of videos) {
+        const present = [], missing = [];
+        for (const f of ["name", "thumbnailUrl", "uploadDate"]) {
+          (hasField(vid, f) ? present : missing).push(f);
+        }
+        notes.push(`VideoObject fields present: ${present.join(", ") || "none"}; missing: ${missing.join(", ") || "none"}`);
+        if (missing.includes("name") && missing.includes("thumbnailUrl")) downgrade("fail");
+        else if (missing.length) downgrade("warn");
+      }
+      set("schema-fields", worst, notes.join(" | ").slice(0, 300));
+    }
+  }
+
+  // review-markup: only for commerce/local pages (Product or
+  // LocalBusiness-type schema present); others are not punished.
+  {
+    const localTypes = ldItems.filter((it) => typesOf(it).some((t) =>
+      t === "LocalBusiness" || /Store$|Restaurant|CafeOrCoffeeShop|HealthAndBeautyBusiness|AutomotiveBusiness|ProfessionalService/.test(t)));
+    const applicable = byType("Product").length > 0 || localTypes.length > 0;
+    const hasReview = byType("Review", "AggregateRating").length > 0
+      || ldItems.some((it) => hasField(it, "aggregateRating") || hasField(it, "review"));
+    if (!applicable) set("review-markup", "unknown", "not a commerce/local page (no Product/LocalBusiness schema)");
+    else if (hasReview) set("review-markup", "pass", "Review/AggregateRating markup present");
+    else set("review-markup", "warn", "commerce/local page with no Review/AggregateRating markup — add it only if you have real reviews");
+  }
+
+  // entity-signals: Organization/Person + sameAs, article author.
+  {
+    if (!ldItems.length) {
+      set("entity-signals", "unknown", "no JSON-LD to judge entity signals");
+    } else {
+      const entities = byType("Organization", "Person", "LocalBusiness", "Corporation", "NGO");
+      const articles = byType("Article", "BlogPosting", "NewsArticle", "TechArticle");
+      const articleAuthor = articles.some((a) => hasField(a, "author"));
+      const named = entities.filter((e) => hasField(e, "name"));
+      const withSameAs = named.filter((e) =>
+        Array.isArray(e.sameAs) ? e.sameAs.length > 0 : hasField(e, "sameAs"));
+      if (entities.length && !named.length) {
+        set("entity-signals", "fail", `${typesOf(entities[0])[0]} schema present but no name field`);
+      } else if (withSameAs.length) {
+        set("entity-signals", "pass",
+          `${typesOf(withSameAs[0])[0]} "${String(withSameAs[0].name).slice(0, 40)}" with sameAs${articleAuthor ? " + article author" : ""}`);
+      } else if (named.length || articleAuthor) {
+        set("entity-signals", "warn",
+          named.length
+            ? `${typesOf(named[0])[0]} "${String(named[0].name).slice(0, 40)}" present but no sameAs links to official profiles`
+            : "article author present but no Organization/Person entity with sameAs");
+      } else {
+        set("entity-signals", "warn", "JSON-LD present but no Organization/Person entity or article author");
+      }
+    }
+  }
+
+  // faq-consistency: FAQPage Q&A must be visible on the page.
+  {
+    const faqPages = byType("FAQPage");
+    const questions = [];
+    for (const faq of faqPages) {
+      const main = Array.isArray(faq.mainEntity) ? faq.mainEntity : [faq.mainEntity];
+      for (const q of main) {
+        if (q && typeof q === "object" && (q.name || q.acceptedAnswer)) {
+          questions.push({
+            q: String(q.name || ""),
+            a: String(q.acceptedAnswer?.text || q.acceptedAnswer || ""),
+          });
+        }
+      }
+    }
+    if (!faqPages.length || !questions.length) {
+      set("faq-consistency", "unknown", "no FAQPage markup on this page");
+    } else {
+      const normText = (t) => String(t).toLowerCase()
+        .replace(/<[^>]+>/g, " ").replace(/[^\p{L}\p{N}]+/gu, "");
+      const visibleNorm = normText(text);
+      const visibleIn = (snippet) => {
+        const n = normText(snippet);
+        if (n.length < 4) return true;
+        return visibleNorm.includes(n.slice(0, 60));
+      };
+      const missingQ = questions.filter((x) => x.q && !visibleIn(x.q));
+      const missingA = questions.filter((x) => x.a && !visibleIn(x.a));
+      if (missingQ.length) {
+        set("faq-consistency", "fail",
+          `${missingQ.length}/${questions.length} FAQ question(s) not in visible text, e.g. "${missingQ[0].q.slice(0, 60)}" — FAQ markup must match visible content`);
+      } else if (missingA.length) {
+        set("faq-consistency", "warn",
+          `questions visible, but ${missingA.length}/${questions.length} answer(s) not found in visible text (first 60 chars checked)`);
+      } else {
+        set("faq-consistency", "pass", `${questions.length} FAQ Q&A all match visible text`);
+      }
     }
   }
 

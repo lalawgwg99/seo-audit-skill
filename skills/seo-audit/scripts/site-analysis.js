@@ -124,6 +124,39 @@ export function analyzeSite(pages, { homeUrl = null } = {}) {
     }
   }
 
+  // Internal-link structure (heuristic only): dead ends (linked to,
+  // but link nowhere inside the sample) and whether a hub page exists
+  // (one page linking out to much of the sample, usually home or a
+  // section index). This describes link shape; it is NOT a topic
+  // weight or citation-probability score.
+  const outToSampled = new Map();
+  for (const [from, meta] of metas) {
+    outToSampled.set(from, meta.links.filter((to) => to !== from && sampled.has(to)).length);
+  }
+  const deadEnds = ok.map((p) => norm(p.url))
+    .filter((u) => u !== home && (inbound.get(u) || 0) > 0 && (outToSampled.get(u) || 0) === 0);
+  let hub = null;
+  for (const [url, out] of outToSampled) {
+    if (!hub || out > hub.outlinks) {
+      hub = { url, outlinks: out, inlinks: inbound.get(url) || 0 };
+    }
+  }
+  const hubThreshold = Math.max(5, Math.ceil(ok.length / 2));
+  const hasHub = Boolean(hub && ok.length >= 5 && hub.outlinks >= hubThreshold);
+  const linkStructure = {
+    sampledPages: ok.length,
+    orphanPages: orphans.length,
+    orphanExamples: orphans.slice(0, 5),
+    deadEndPages: deadEnds.length,
+    deadEndExamples: deadEnds.slice(0, 5),
+    hub: hasHub ? hub : null,
+    hubCandidate: hub,
+    note: {
+      en: "Link structure is a heuristic over the sampled pages (orphans, dead ends, hub). It is not a topic-weight score and not a citation probability; unsampled pages can change the picture.",
+      zh: "內鏈結構是抽樣頁面算出的啟發式檢查（孤兒頁、死路頁、hub 頁），不是主題權重分數、也不是被引用機率；沒抽到的頁面可能改變結果。",
+    },
+  };
+
   const findings = [
     F("broken-links", "high",
       { en: "Broken internal links (sampled targets that failed)", zh: "壞掉的內部連結（抽樣中抓不到的目標頁）" },
@@ -165,6 +198,16 @@ export function analyzeSite(pages, { homeUrl = null } = {}) {
       hreflangBroken.length, hreflangBroken,
       { en: "Only judged when both language versions are inside the sample.",
         zh: "只在兩個語言版本都進了抽樣時才判斷。" }),
+    F("dead-end-pages", "low",
+      { en: "Dead-end pages (linked to, but link nowhere in the sample)", zh: "死路頁（有人連進來，但它沒連去抽樣內的任何頁）" },
+      deadEnds.length, deadEnds,
+      { en: "Readers and crawlers arrive and stop. Link dead ends onward to related pages.",
+        zh: "讀者和爬蟲進來就停住了。幫死路頁加上連往相關頁面的連結。" }),
+    F("no-hub-page", "low",
+      { en: "No hub page found in the sample", zh: "抽樣內找不到 hub 頁" },
+      ok.length >= 5 && !hasHub ? 1 : 0, hub ? [hub.url] : [],
+      { en: `No sampled page links out to at least ${hubThreshold} sampled pages. A hub (home or section index) helps crawlers and readers reach everything. Heuristic only.`,
+        zh: `沒有一頁連到至少 ${hubThreshold} 個抽樣頁。hub 頁（首頁或分類索引）能幫爬蟲和讀者到達各處。這只是啟發式判斷。` }),
     F("deep-pages", "low",
       { en: "Pages deeper than 3 clicks from home", zh: "離首頁超過 3 次點擊的頁面" },
       deepPages.length, deepPages,
@@ -175,6 +218,7 @@ export function analyzeSite(pages, { homeUrl = null } = {}) {
   return {
     sampledPages: ok.length,
     findings,
+    linkStructure,
     linkDepth: {
       maxDepth: depths.length ? Math.max(...depths) : 0,
       reachablePages: depth.size,

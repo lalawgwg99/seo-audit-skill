@@ -381,6 +381,13 @@ function printCrawl(r) {
     console.log(L === "zh"
       ? `內鏈深度：最深 ${d.maxDepth} 次點擊，${d.reachablePages} 頁連得到，${d.unreachablePages} 頁抽樣內連不到。`
       : `Link depth: max ${d.maxDepth} clicks, ${d.reachablePages} reachable, ${d.unreachablePages} unreachable in sample.`);
+    const ls = r.siteAnalysis.linkStructure;
+    if (ls) {
+      console.log(L === "zh"
+        ? `內鏈結構（啟發式）：孤兒頁 ${ls.orphanPages} 頁、死路頁 ${ls.deadEndPages} 頁、hub 頁${ls.hub ? ` ${ls.hub.url}（連出 ${ls.hub.outlinks} 頁）` : "：抽樣內找不到"}。`
+        : `Link structure (heuristic): ${ls.orphanPages} orphan(s), ${ls.deadEndPages} dead end(s), hub${ls.hub ? ` ${ls.hub.url} (${ls.hub.outlinks} outlinks)` : ": none in sample"}.`);
+      console.log(ls.note[L]);
+    }
     console.log(r.siteAnalysis.boundary[L]);
   }
   console.log("");

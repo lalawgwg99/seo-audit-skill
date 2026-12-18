@@ -98,17 +98,25 @@ metrics.json + screenshots to merge. If a site's WAF blocks the fetch,
 the report says it cannot audit and gives no score — relay that plainly,
 never as a site failure.
 
-SEO checks (30 scored checks + 2 info-only, dimension weights in
+SEO checks (34 scored checks + 2 info-only, dimension weights in
 parentheses): crawlable & indexable (30) HTTPS, HTTP status, redirect
 chain, canonical, robots meta, robots.txt, XML sitemap · page
 structure & content (25) title, meta description, H1, heading
 hierarchy, content depth, internal links · performance & mobile (20)
 HTML fetch time, HTML size, mixed content, viewport · structured
-data & trust (15) JSON-LD validity, html lang, image alt coverage,
-semantic landmarks · AI search & social readiness (10) Open Graph,
-og:image, Twitter card, AI search crawlers not blocked, JSON-LD
-matches visible text. Info-only, never scored: AI training-crawler
-policy and llms.txt. Fatal errors cap the total (HTTP 4xx/5xx or
+data & trust (15) JSON-LD validity, schema field completeness
+(Product/Review/VideoObject, only when applicable), review markup
+(commerce/local only), html lang, image alt coverage, semantic
+landmarks · AI search & social readiness (10) Open Graph, og:image,
+Twitter card, AI search crawlers not blocked, JSON-LD matches
+visible text, entity signals (Organization/sameAs/author), FAQ
+markup matches visible text. Info-only, never scored: AI
+training-crawler policy and llms.txt (Google states Search does
+not use llms.txt; other AI tools may read it — optional). Schema
+checks help machines understand the page and qualify for rich
+results; never claim they raise AI citation rates. Whole-site mode
+reports internal-link structure (orphans, dead ends, hub) as a
+heuristic, never a topic-weight score. Fatal errors cap the total (HTTP 4xx/5xx or
 noindex → 30, robots blocking Googlebot → 35, no HTTPS → 50, CSR
 shell → 60), except a WAF/bot-wall response (401/403/429), which
 returns no score at all.

@@ -15,7 +15,7 @@ const STATUS_FACTOR = { fail: 1, warn: 0.5 };
 // they exist to rank work, not to quote a client.
 function seoEffortHours(id) {
   if (id === "content-length" || id === "load-time") return 4;
-  if (id === "json-ld" || id === "jsonld-visible") return 2;
+  if (id === "json-ld" || id === "jsonld-visible" || id === "schema-fields" || id === "faq-consistency") return 2;
   if (["sitemap", "robots-txt", "robots-meta", "canonical"].includes(id)) return 1;
   if (
     id === "title" || id === "h1" || id.startsWith("meta-")

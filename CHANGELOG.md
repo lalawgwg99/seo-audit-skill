@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.14.0 — 2026-12-18
+
+GEO-era schema checks, worded to Google's official position (no
+"GEO tricks", no AI-citation-rate claims; see
+docs/geo-google-official-check-2026-12-18.md). 34 scored checks
+(+2 info-only), dimension weights unchanged (points rebalanced
+inside dimensions), 191 tests:
+
+- New: schema field completeness (Product offers/price/availability,
+  Review author/ratingValue, AggregateRating, VideoObject
+  name/thumbnailUrl/uploadDate; video embed without VideoObject
+  warns). Scored only when applicable — other pages get "unknown".
+- New: FAQ markup vs visible text (question missing from the page
+  fails, per Google's structured-data rules; copy notes FAQ rich
+  results have been restricted since 2023).
+- New: entity signals (Organization/Person + sameAs, article
+  author) and review markup for commerce/local pages, with the
+  self-serving/fake-review red line in the copy.
+- Whole-site: internal-link structure — orphans, dead ends, hub
+  page — as a stated heuristic, never a topic-weight score.
+- llms.txt stays info-only with official wording: Google states
+  Search does not use it; other AI tools may read it (optional).
+  Training-crawler copy clarifies Google-Extended does not affect
+  Search ranking or AI Overviews.
+- autofix: FAQPage built from visible details/summary Q&A,
+  Organization skeleton on the home page, Product skeleton when
+  price + buy signals exist, Review skeleton with TODO placeholders.
+  Placeholders are listed for human confirmation; ratings and stock
+  are never invented. Idempotent.
+- This site now declares Organization + sameAs. example.com still
+  scores 48/75/70; self-check unchanged.
+
 ## 1.13.1 — 2026-12-18
 
 NVIDIA large-model code audit fixes (every confirmed item verified
