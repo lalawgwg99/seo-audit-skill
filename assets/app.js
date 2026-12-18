@@ -1472,6 +1472,9 @@ $("repo-form").addEventListener("submit", async (e) => {
       <div class="trio"><div class="trio-item"><span class="trio-label">${lang === "zh" ? "倉庫分數" : "Repo score"}</span>
       <span class="trio-num" data-count="${r.score}">${r.score}</span></div></div>
       <p class="summary-line">${esc(r.repo.description || "")} ★ ${r.repo.stars ?? "—"} · ${esc(r.repo.license || (lang === "zh" ? "無授權" : "no license"))}</p>
+      ${r.cache?.stale ? `<p class="fix-body">${lang === "zh"
+        ? `GitHub 免費次數暫時用完了，先給你上次的結果（${new Date(r.cache.cachedAt).toLocaleString("zh-TW")} 檢測）。等一下再試會更新，或用 CLI 帶你自己的 GITHUB_TOKEN。`
+        : `GitHub's free quota is used up for now, so this is the last result (checked ${new Date(r.cache.cachedAt).toLocaleString("en")}). Try again later for a fresh one, or run the CLI with your own GITHUB_TOKEN.`}</p>` : ""}
       ${checkRows(r.checks)}
       <h2>${lang === "zh" ? "施工單" : "Fix plan"}</h2>${plan}
       <p class="fix-body">${esc(r.boundary[lang])}</p>

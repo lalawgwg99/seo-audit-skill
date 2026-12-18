@@ -315,6 +315,57 @@ export class RepoAuditError extends Error {
   constructor(code, message) { super(message); this.code = code; }
 }
 
+// Result cache for the web API: unauthenticated GitHub quota is shared
+// egress (60/hour), so repeat checks of the same repo within an hour
+// are served from cache instead of spending quota. When quota runs
+// out (or GitHub is unreachable), the last successful result within
+// 24 hours is served instead of an error, clearly marked stale with
+// its timestamp — never silently, never with invented numbers. With
+// no cached result the original plain-language error is rethrown.
+export function createRepoResultCache({ freshMs = 3600_000,
+  staleMs = 24 * 3600_000, maxEntries = 200 } = {}) {
+  const entries = new Map();
+  return {
+    freshMs, staleMs,
+    get(key) { return entries.get(key) || null; },
+    set(key, report, at) {
+      entries.delete(key);
+      entries.set(key, { report, at });
+      while (entries.size > maxEntries) {
+        entries.delete(entries.keys().next().value);
+      }
+    },
+  };
+}
+
+export async function auditRepoWithCache(input, { deep = false,
+  cache, auditFn = auditRepo, now = Date.now } = {}) {
+  const parsed = parseRepoInput(input);
+  if (!parsed || !cache) return auditFn(input, { deep });
+  const key = `${parsed.owner.toLowerCase()}/${parsed.repo.toLowerCase()}`
+    + (deep ? ":deep" : ":basic");
+  const hit = cache.get(key);
+  const at = now();
+  if (hit && at - hit.at < cache.freshMs) {
+    return { ...hit.report, cache: { hit: true, stale: false,
+      cachedAt: new Date(hit.at).toISOString() } };
+  }
+  try {
+    const report = await auditFn(input, { deep });
+    cache.set(key, report, at);
+    return { ...report, cache: { hit: false, stale: false,
+      cachedAt: new Date(at).toISOString() } };
+  } catch (err) {
+    const fallback = err?.code === "repo-rate-limit"
+      || err?.code === "repo-unreachable";
+    if (fallback && hit && at - hit.at < cache.staleMs) {
+      return { ...hit.report, cache: { hit: true, stale: true,
+        reason: err.code, cachedAt: new Date(hit.at).toISOString() } };
+    }
+    throw err;
+  }
+}
+
 async function gh(path, { token, fetchImpl }) {
   const headers = { Accept: "application/vnd.github+json",
     "User-Agent": "seo-audit-skill" };

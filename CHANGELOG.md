@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.11.2 — 2026-12-18
+
+- Repo check no longer dies when GitHub's shared unauthenticated
+  quota (60/hour) runs out: successful results are cached server-side
+  (fresh for 1 hour, so repeat checks spend no quota), and on quota
+  exhaustion or GitHub being unreachable the last result within
+  24 hours is served instead, clearly marked with the time it was
+  checked. With no cached result the plain-language error with next
+  steps (wait, or CLI with your own GITHUB_TOKEN) is unchanged.
+  Privacy page updated for the repo-result cache. Scoring unchanged.
+
 ## 1.11.1 — 2026-12-17
 
 - Performance: the audit engine (~220KB of modules) now loads lazily

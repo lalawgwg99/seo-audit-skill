@@ -7,7 +7,8 @@
 // Errors carry a machine-readable `code` so the web UI can show a
 // plain-language message per failure kind in English or Traditional Chinese.
 import { auditUrl, fetchPage } from "../../src/fetch-audit.js";
-import { auditRepo } from "../../src/repo-audit.js";
+import { auditRepoWithCache, createRepoResultCache }
+  from "../../src/repo-audit.js";
 import { checkEmailHealth } from "../../src/email-health.js";
 import { parseSharePreview } from "../../src/share-preview.js";
 import { compareSites } from "../../src/compare-sites.js";
@@ -16,6 +17,9 @@ import { crawlSite } from "../../src/crawl.js";
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, OPTIONS" };
 const RATE_LIMIT = 30; // audits per IP per minute
 const hits = new Map();
+// Per-isolate repo result cache: fresh 1h (saves shared GitHub
+// quota), stale fallback up to 24h when quota runs out.
+const repoCache = createRepoResultCache();
 
 const STATUS_BY_CODE = {
   "invalid-url": 400,
@@ -71,7 +75,8 @@ export async function onRequestGet({ request }) {
   try {
     let report;
     if (repo) {
-      report = await auditRepo(repo, { deep: params.get("deep") === "1" });
+      report = await auditRepoWithCache(repo,
+        { deep: params.get("deep") === "1", cache: repoCache });
     } else if (email) {
       report = await checkEmailHealth(email);
     } else if (share) {
@@ -88,8 +93,11 @@ export async function onRequestGet({ request }) {
     return Response.json(report, {
       // Repo audits cost 5 unauthenticated GitHub API calls (60/hour
       // shared egress limit), so cache those an hour; pages 5 minutes.
+      // A stale fallback (quota exhausted) is cached only briefly so
+      // a fresh result replaces it once quota returns.
       headers: { ...CORS,
-        "cache-control": `public, max-age=${repo ? 3600 : 300}` },
+        "cache-control": `public, max-age=${
+          repo ? (report.cache?.stale ? 60 : 3600) : 300}` },
     });
   } catch (err) {
     const code = err?.code || "unreachable";
