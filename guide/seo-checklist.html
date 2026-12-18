@@ -52,8 +52,8 @@
     <a class="cta-link" href="../zh/">檢測我的網站</a>
   </div>
 
-  <nav class="guide-toc" aria-label="目錄">
-    <p class="guide-toc-head">共 10 項</p>
+  <details class="guide-toc guide-toc-fold">
+    <summary>目錄：共 10 項（點開跳到該項）</summary>
     <ol>
     <li><a href="#title">標題（title）</a></li>
     <li><a href="#meta-description">搜尋摘要（meta description）</a></li>
@@ -66,7 +66,7 @@
     <li><a href="#structured-data">結構化資料（JSON-LD）</a></li>
     <li><a href="#https-mobile">HTTPS 與手機版</a></li>
     </ol>
-  </nav>
+  </details>
 
   <h2 id="title">1. 標題（title）</h2>
   <p><strong>是什麼：</strong>搜尋結果裡那行大字，也是瀏覽器分頁上的字。寫給客人看，不要只寫公司名或「首頁」。</p>
@@ -142,5 +142,6 @@
   <a href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener">GitHub</a>
   <a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a>
 </footer>
+<script>if (matchMedia("(min-width: 761px)").matches) document.querySelector(".guide-toc-fold")?.setAttribute("open", "");</script>
 </body>
 </html>

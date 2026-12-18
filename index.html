@@ -35,7 +35,7 @@
   <meta name="twitter:title" content="Site Health Check — paste a URL, find what to fix first">
   <meta name="twitter:description" content="Free website health check: paste a URL to find the SEO, design and security issues to fix first, with a P0/P1/P2 fix list and evidence.">
 </head>
-<body>
+<body data-cat="site">
 <header class="top">
   <a class="brand" href="./">SITE·HEALTH</a>
   <nav class="cat-nav" aria-label="Categories">
@@ -95,7 +95,7 @@
             <p class="tool-name" data-i18n="toolCopyName">AI-flavoured copy check</p>
             <p class="tool-desc" data-i18n="toolCopyDesc">Marks buzzwords, slogans, long sentences, with fixes. Runs in your browser; text never leaves it. Does not judge the author.</p>
             <form id="copy-form" autocomplete="off">
-              <textarea id="copy-input" rows="6" required></textarea>
+              <textarea id="copy-input" rows="4" required></textarea>
               <p><button type="submit" data-i18n="toolRun">Check</button></p>
             </form>
             <div id="copy-out"></div>
@@ -104,16 +104,18 @@
             <p class="tool-name" data-i18n="toolXName">X post signal check</p>
             <p class="tool-desc" data-i18n="toolXDesc">Paste a draft. Checks the signals X's published ranking weights reward. Runs in your browser; the draft never leaves it. Signal check, not an X score; predicts no reach.</p>
             <form id="x-form" autocomplete="off">
-              <textarea id="x-input" rows="6" required></textarea>
+              <textarea id="x-input" rows="4" required></textarea>
               <label class="x-media"><input type="checkbox" id="x-media"> <span data-i18n="toolXMedia">This post will include a photo or video</span></label>
               <p><button type="submit" data-i18n="toolRun">Check</button></p>
             </form>
             <div id="x-out"></div>
-            <p class="tool-name x-sim-name" data-i18n="toolXSimName">Weight simulator</p>
             <p class="tool-desc" data-i18n="toolXSimDesc">Per 1,000 people who see it, how many do each action? Your estimates, official weights. A simulation, not X's real score.</p>
-            <div class="x-sim-grid" id="x-sim-grid"></div>
-            <div id="x-sim-out"></div>
-            <p class="hint"><span data-i18n="toolXSource">Weights: X's official xai-org/x-algorithm repo, synced 2026-12-17. Weights multiply predicted probability, not counts, and can change server-side.</span> <a href="https://github.com/xai-org/x-algorithm/blob/main/home-mixer/params/param.rs" rel="noopener" data-i18n="toolXSourceLink">Official source</a></p>
+            <details class="fold-block x-sim-fold">
+              <summary data-i18n="toolXSimFold">Weight simulator (tap to open)</summary>
+              <div class="x-sim-grid" id="x-sim-grid"></div>
+              <div id="x-sim-out"></div>
+              <p class="hint"><span data-i18n="toolXSource">Weights: X's official xai-org/x-algorithm repo, synced 2026-12-17. Weights multiply predicted probability, not counts, and can change server-side.</span> <a href="https://github.com/xai-org/x-algorithm/blob/main/home-mixer/params/param.rs" rel="noopener" data-i18n="toolXSourceLink">Official source</a></p>
+            </details>
           </div>
           <div class="tool-item">
             <p class="tool-name" data-i18n="toolShareName">Share preview</p>
@@ -210,9 +212,12 @@
       <h2 data-i18n="aiPreviewTitle">One tap to your AI, like this</h2>
       <p data-i18n="aiPreviewBody">After the check, tap “Copy for your AI to fix” and paste it to your AI. It works down the list, shows each diff, and reports back by job id.</p>
     </div>
-    <pre class="ai-preview-code">Fix the issues below on https://example.com (stack: unknown/static, site type: other). Work in P0 -&gt; P1 -&gt; P2 order, show the diff for each, and do not change visible copy meaning. After each fix, verify as stated.
+    <details class="fold-block ai-preview-fold">
+      <summary data-i18n="aiPreviewFold">See the copied example (tap to open)</summary>
+      <pre class="ai-preview-code">Fix the issues below on https://example.com (stack: unknown/static, site type: other). Work in P0 -&gt; P1 -&gt; P2 order, show the diff for each, and do not change visible copy meaning. After each fix, verify as stated.
 J01. [P0] Meta description — evidence: missing. Fix: Add a meta description of roughly 70–160 characters that sells the click. Verify: Re-run: "meta-description" should pass. (est. 0.5h) Report back by job id when done.
 J02. [P0] H1 heading — evidence: no H1. Fix: Add an H1 that states what the page is about. Verify: Re-run: "h1" should pass. (est. 0.5h) Report back by job id when done.</pre>
+    </details>
   </section>
 
   <section id="result" hidden>
@@ -271,10 +276,15 @@ J02. [P0] H1 heading — evidence: no H1. Fix: Add an H1 that states what the pa
     <p class="grade" id="grade"></p>
     <p id="compare-line" class="compare-line" hidden></p>
 
-    <h2 data-i18n="dims">Dimension scores</h2>
-    <div id="dimensions"></div>
-    <div id="summary-chart"></div>
-    <div id="plan-chart"></div>
+    <details class="fold-block dims-fold">
+      <summary data-i18n="dimsFold">Dimension scores (tap to open)</summary>
+      <div id="dimensions"></div>
+    </details>
+    <details class="fold-block charts-fold">
+      <summary data-i18n="chartsFold">Score charts (tap to open)</summary>
+      <div id="summary-chart"></div>
+      <div id="plan-chart"></div>
+    </details>
     <div id="verdict-block">
       <h2 data-i18n="verdictTitle">Verdict</h2>
       <p id="verdict-title" class="verdict-title"></p>
@@ -390,14 +400,18 @@ J02. [P0] H1 heading — evidence: no H1. Fix: Add an H1 that states what the pa
     <h2 data-i18n="crawlWorstTitle">Lowest-scoring pages in the sample</h2>
     <p id="crawl-worst-note" class="design-note" hidden data-i18n="worstNote">All sampled pages scored high; these are just the lowest.</p>
     <div id="crawl-worst"></div>
-    <h2 data-i18n="templateTitle">Template groups</h2>
-    <div id="crawl-templates"></div>
+    <details class="fold-block crawl-fold">
+      <summary data-i18n="templateTitle">Template groups</summary>
+      <div id="crawl-templates"></div>
+    </details>
     <h2 data-i18n="siteAnalysisTitle">Whole-site findings</h2>
     <div id="crawl-site-analysis"></div>
     <h2 data-i18n="crawlIssuesTitle">Most common issues</h2>
     <div id="crawl-issues"></div>
-    <h2 data-i18n="crawlPagesTitle">Sampled pages</h2>
-    <div id="crawl-pages"></div>
+    <details class="fold-block crawl-fold">
+      <summary data-i18n="crawlPagesTitle">Sampled pages</summary>
+      <div id="crawl-pages"></div>
+    </details>
   </section>
 
   <section id="extra-result" hidden></section>

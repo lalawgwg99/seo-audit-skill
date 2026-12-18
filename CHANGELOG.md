@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.15.1 — 2026-12-18
+
+Mobile declutter: core first, secondary folded (204 tests).
+Measured at 390px before/after (screens of 844px): home
+3.04 -> 2.60, small tools 5.83 -> 2.55 (after an X check
+6.74 -> 2.85), repo check 3.12 -> 1.00, result page
+7.27 -> 5.53, guides 6.58 -> 6.07 and 5.83 -> 5.42.
+
+- X weight simulator folded behind a plain summary; the
+  simulation disclaimer stays visible outside the fold.
+  X draft results expand only missing signals; passed
+  signals fold into one line.
+- Category pages (repo / small tools) no longer carry the
+  sample card, AI preview, guide links, FAQ and scoring
+  explainer below the tool; result view drops guide/FAQ
+  below the report.
+- AI-fix example code, dimension scores, score charts,
+  crawl template groups and sampled-page list folded.
+- Guide table of contents folded on mobile, open on desktop.
+- Copy/X textareas 6 -> 4 rows. No checks, scores or
+  honesty labels removed; fold summaries are 48px targets.
+
 ## 1.15.0 — 2026-12-18
 
 New small tool: X post signal check + weight simulator (199 tests).

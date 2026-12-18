@@ -646,3 +646,30 @@ h1{white-space:pre-line}
 .x-bar{background:var(--line);height:10px;display:block}
 .x-bar span{display:block;height:100%;background:var(--signal)}
 .x-bar-val{font-family:var(--mono);font-size:13px;color:var(--muted);text-align:right}
+
+/* Mobile declutter folds (2026-12-18): core first, secondary folded.
+   Category pages drop unrelated marketing blocks; result view drops
+   guide/FAQ below the report. Honesty lines stay outside folds. */
+body[data-cat="tools"] .sample-card,body[data-cat="repo"] .sample-card,
+body[data-cat="tools"] .ai-preview,body[data-cat="repo"] .ai-preview,
+body[data-cat="tools"] .guide-links,body[data-cat="repo"] .guide-links,
+body[data-cat="tools"] .faq,body[data-cat="repo"] .faq,
+body[data-cat="tools"] .how-grid,body[data-cat="repo"] .how-grid{display:none}
+body.has-result .guide-links,body.has-result .faq{display:none}
+.x-sim-fold,.x-passed-fold{margin-top:14px}
+.x-sim-fold>summary,.x-passed-fold>summary,.ai-preview-fold>summary,.charts-fold>summary,.crawl-fold>summary{font-size:16px;color:var(--ink)}
+.ai-preview-fold{margin-top:0;border-top:0}
+.charts-fold,.crawl-fold,.dims-fold{margin-top:18px}
+.dims-fold>summary{font-size:17px;color:var(--ink)}
+.guide-toc-fold>summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700;font-size:16px;color:var(--ink);list-style:none}
+.guide-toc-fold>summary::-webkit-details-marker{display:none}
+.guide-toc-fold>summary::after{content:"▸";margin-left:auto;color:var(--signal)}
+.guide-toc-fold[open]>summary::after{transform:rotate(90deg)}
+@media print{
+  details.guide-toc-fold>*,details.charts-fold>*,details.crawl-fold>*,details.dims-fold>*{display:block !important}
+  details.guide-toc-fold>summary,details.charts-fold>summary,details.crawl-fold>summary,details.dims-fold>summary{display:none}
+}
+@media (min-width:1024px){
+  body[data-cat="tools"] .hero,body[data-cat="repo"] .hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "tool"}
+  body[data-cat="tools"] .hero-tool,body[data-cat="repo"] .hero-tool{max-width:860px}
+}

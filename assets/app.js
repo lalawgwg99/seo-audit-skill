@@ -49,7 +49,7 @@ const I18N = {
     sampleFix2: "No main heading (H1): visitors and Google cannot tell what the page is about.",
     sampleNote: "Real check of example.com: 10 P0 items, the two most urgent shown.",
     sampleBtn: "Full example report",
-    aiPreviewTitle: "One tap to your AI, like this",
+    aiPreviewTitle: "One tap to your AI, like this", aiPreviewFold: "See the copied example (tap to open)", chartsFold: "Score charts (tap to open)", dimsFold: "Dimension scores (tap to open)",
     aiPreviewBody: "After the check, tap \u201cCopy for your AI to fix\u201d and paste it to your AI. It works down the list, shows each diff, and reports back by job id.",
     devDocs: "Developer docs",
     flow1: "Paste a URL", flow1Sub: "Any public page",
@@ -112,7 +112,8 @@ const I18N = {
     toolXName: "X post signal check",
     toolXDesc: "Paste a draft. Checks the signals X's published ranking weights reward. Runs in your browser; the draft never leaves it. Signal check, not an X score; predicts no reach.",
     toolXMedia: "This post will include a photo or video",
-    toolXSimName: "Weight simulator",
+    toolXSimName: "Weight simulator", toolXSimFold: "Weight simulator (tap to open)",
+    xPassedFold: (n) => `${n} signal(s) already present (tap to see)`,
     toolXSimDesc: "Per 1,000 people who see it, how many do each action? Your estimates, official weights. A simulation, not X's real score.",
     toolXSource: "Weights: X's official xai-org/x-algorithm repo, synced 2026-12-17. Weights multiply predicted probability, not counts, and can change server-side.",
     toolXSourceLink: "Official source",
@@ -235,7 +236,7 @@ const I18N = {
     sampleFix2: "沒有大標題（H1）：客人與 Google 都看不出這頁在講什麼。",
     sampleNote: "example.com 的真實檢測，共 10 件 P0，先秀最急兩件。",
     sampleBtn: "完整範例報告",
-    aiPreviewTitle: "一鍵給 AI 改碼，長這樣",
+    aiPreviewTitle: "一鍵給 AI 改碼，長這樣", aiPreviewFold: "看複製出來的範例（點開）", chartsFold: "分數圖表（點開看）", dimsFold: "各維度分數（點開看）",
     aiPreviewBody: "測完按「複製給 AI 照著修」，貼給你的 AI。它照清單逐件修、秀出改了什麼、修完回報編號。",
     devDocs: "開發者文件",
     flow1: "貼上網址", flow1Sub: "任何公開頁面",
@@ -298,7 +299,8 @@ const I18N = {
     toolXName: "X 貼文訊號檢查",
     toolXDesc: "貼草稿，逐項看 X 官方公開權重獎勵的訊號齊不齊。瀏覽器內算，草稿不送出。這是訊號檢查，不是 X 分數，不預測觸及。",
     toolXMedia: "這篇會附圖片或影片",
-    toolXSimName: "權重試算",
+    toolXSimName: "權重試算", toolXSimFold: "權重試算（點開試算）",
+    xPassedFold: (n) => `已有的 ${n} 項訊號（點開看）`,
     toolXSimDesc: "每 1,000 個看到的人，預估幾人做各動作？機率你自己估，權重用官方的。這是模擬，不是 X 的實際分數。",
     toolXSource: "權重出處：X 官方 xai-org/x-algorithm 倉庫，同步日 2026-12-17。權重乘的是預測機率、不是互動次數，伺服器端隨時可改。",
     toolXSourceLink: "官方出處",
@@ -1432,6 +1434,7 @@ $("audit-form").addEventListener("submit", async (e) => {
 
 // ---- Categories: website / repo / small tools ---------------------
 function setCategory(cat) {
+  document.body.dataset.cat = cat;
   for (const [id, active] of [["cat-site", cat === "site"], ["cat-repo", cat === "repo"], ["cat-tools", cat === "tools"]]) {
     $(id).classList.toggle("is-active", active);
     $(id).setAttribute("aria-pressed", String(active));
@@ -1617,9 +1620,13 @@ const X_SIM_DEFAULTS = { copyLink: 2, quote: 1, reply: 8, dm: 3, follow: 2, retw
 async function loadX() { if (!xMod) xMod = await import("../src/x-signals.js"); return xMod; }
 function renderXDraft(r) {
   const icon = { pass: ["✓", "st-pass"], warn: ["!", "st-warn"], missing: ["✗", "st-fail"], na: ["–", "st-unknown"] };
+  const row = (c) => `<div class="check-row"><span class="${icon[c.status][1]}">${icon[c.status][0]}</span><span><strong>${esc(c.title[lang])}</strong> <span class="x-weight">${esc(c.weightLabel)}</span><br>${esc(c.note[lang])}</span></div>`;
+  const todo = r.checks.filter((c) => c.status !== "pass");
+  const done = r.checks.filter((c) => c.status === "pass");
   $("x-out").innerHTML =
     `<p class="fix-body"><strong>${esc(I18N[lang].xComplete(r.passed, r.applicable))}</strong></p>` +
-    r.checks.map((c) => `<div class="check-row"><span class="${icon[c.status][1]}">${icon[c.status][0]}</span><span><strong>${esc(c.title[lang])}</strong> <span class="x-weight">${esc(c.weightLabel)}</span><br>${esc(c.note[lang])}</span></div>`).join("");
+    todo.map(row).join("") +
+    (done.length ? `<details class="fold-block x-passed-fold"><summary>${esc(I18N[lang].xPassedFold(done.length))}</summary>${done.map(row).join("")}</details>` : "");
 }
 $("x-form").addEventListener("submit", async (e) => {
   e.preventDefault();

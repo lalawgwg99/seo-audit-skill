@@ -52,8 +52,8 @@
     <a class="cta-link" href="../zh/">檢測我的網站</a>
   </div>
 
-  <nav class="guide-toc" aria-label="目錄">
-    <p class="guide-toc-head">共 8 項</p>
+  <details class="guide-toc guide-toc-fold">
+    <summary>目錄：共 8 項（點開跳到該項）</summary>
     <ol>
     <li><a href="#header-limits">先講清楚：標頭不是全部</a></li>
     <li><a href="#hsts">HSTS：強制用加密連線</a></li>
@@ -64,7 +64,7 @@
     <li><a href="#permissions-policy">Permissions-Policy：相機麥克風預設關閉</a></li>
     <li><a href="#cloudflare-example">一次補齊的範例（Cloudflare Pages）</a></li>
     </ol>
-  </nav>
+  </details>
 
   <h2 id="header-limits">先講清楚：標頭不是全部</h2>
   <p>安全標頭管的是瀏覽器這一端能擋的攻擊。它擋不了弱密碼、沒更新的套件、程式本身的漏洞。標頭補齊是基本功，不是免死金牌。工具的安全分數只看公開回應，不做滲透測試，這一點先講明。</p>
@@ -129,5 +129,6 @@
   <a href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener">GitHub</a>
   <a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a>
 </footer>
+<script>if (matchMedia("(min-width: 761px)").matches) document.querySelector(".guide-toc-fold")?.setAttribute("open", "");</script>
 </body>
 </html>
