@@ -1673,7 +1673,7 @@ $("share-form").addEventListener("submit", async (e) => {
     const p = r.preview;
     const card = (label, note) => `<div class="share-card">
       <p class="sc-host">${label}</p>
-      ${p.image ? `<img src="${esc(p.image)}" alt="">` : ""}
+      ${p.image && /^https?:\/\//i.test(p.image) ? `<img src="${esc(p.image)}" alt="">` : ""}
       <p class="sc-title">${esc(p.title || (lang === "zh" ? "（沒有標題）" : "(no title)"))}</p>
       <p class="sc-desc">${esc(p.description || "")}</p>
       <p class="sc-host">${esc(p.host)}</p>

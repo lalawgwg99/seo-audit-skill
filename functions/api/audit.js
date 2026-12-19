@@ -6,7 +6,7 @@
 // public cache so repeat audits of the same URL do not re-fetch the target.
 // Errors carry a machine-readable `code` so the web UI can show a
 // plain-language message per failure kind in English or Traditional Chinese.
-import { auditUrl, fetchPage } from "../../src/fetch-audit.js";
+import { auditUrl, fetchPage, dohResolveCheck } from "../../src/fetch-audit.js";
 import { auditRepoWithCache, createRepoResultCache }
   from "../../src/repo-audit.js";
 import { parseSharePreview } from "../../src/share-preview.js";
@@ -76,15 +76,15 @@ export async function onRequestGet({ request }) {
       report = await auditRepoWithCache(repo,
         { deep: params.get("deep") === "1", cache: repoCache });
     } else if (share) {
-      const page = await fetchPage(share);
+      const page = await fetchPage(share, { resolveCheck: dohResolveCheck });
       report = parseSharePreview(page.html, page.finalUrl);
     } else if (pk) {
-      const [a, b] = await Promise.all([auditUrl(url), auditUrl(pk)]);
+      const [a, b] = await Promise.all([auditUrl(url, { resolveCheck: dohResolveCheck }), auditUrl(pk, { resolveCheck: dohResolveCheck })]);
       report = { ...compareSites(a, b), aReport: a, bReport: b };
     } else {
       report = crawlPages
-        ? await crawlSite(url, { maxPages: crawlPages, sample: true, concurrency: 5 })
-        : await auditUrl(url);
+        ? await crawlSite(url, { maxPages: crawlPages, sample: true, concurrency: 5, resolveCheck: dohResolveCheck })
+        : await auditUrl(url, { resolveCheck: dohResolveCheck });
     }
     return Response.json(report, {
       // Repo audits cost 5 unauthenticated GitHub API calls (60/hour

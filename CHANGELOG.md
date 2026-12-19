@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.17.3 — 2026-12-19
+
+Model-pool re-audit fixes (XSS / SSRF / security false-judgement
+batches, claims verified one by one; report in
+docs/model-pool-audit-2026-12-19.md). Worker audits now resolve
+hostnames over DNS-over-HTTPS and refuse private answers on every
+hop including redirects; reserved TLDs (.example/.test/.invalid)
+blocked; capped reads cancel the download. Security checks catch
+lowercase .env keys, PK\x07\x08 zip signatures, and mixed content
+via srcset/CSS url()/meta refresh. Share-preview image limited to
+http(s). No scoring loosened.
+
 ## 1.17.2 — 2026-12-19
 
 Republish of 1.17.1, which was reserved by npm staged publishing and

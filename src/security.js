@@ -39,7 +39,7 @@ export function sensitiveSignature(kind, text, contentType = "") {
   const head = text.slice(0, 4096);
   const isHtml = /<!doctype html|<html[\s>]/i.test(head.slice(0, 512))
     || /text\/html/i.test(contentType);
-  if (kind === "zip") return head.startsWith("PK\x03\x04") || head.startsWith("PK\x05\x06");
+  if (kind === "zip") return head.startsWith("PK\x03\x04") || head.startsWith("PK\x05\x06") || head.startsWith("PK\x07\x08");
   if (kind === "ds-store") return head.includes("Bud1") && !isHtml;
   if (isHtml) return false; // SPA fallback / soft-404 page, not a leak
   switch (kind) {
@@ -47,10 +47,12 @@ export function sensitiveSignature(kind, text, contentType = "") {
       // Two or more KEY=value lines, or a single line whose key name
       // alone says secret (a one-line .env with one API key is still
       // a leak; a one-line config flag is not).
-      const lines = head.match(/^[A-Z][A-Z0-9_]{2,}\s*=\s*\S+/gm) || [];
+      // Case-insensitive: lowercase keys (api_key=...) are common in
+      // real .env files and used to slip past as "not exposed".
+      const lines = head.match(/^[A-Za-z][A-Za-z0-9_]{2,}\s*=\s*\S+/gm) || [];
       if (lines.length >= 2) return true;
       return lines.length === 1 &&
-        /(KEY|SECRET|TOKEN|PASSWORD|PASSWD|DATABASE_URL|DSN|PRIVATE|CREDENTIAL)/.test(lines[0]);
+        /(KEY|SECRET|TOKEN|PASSWORD|PASSWD|DATABASE_URL|DSN|PRIVATE|CREDENTIAL)/i.test(lines[0]);
     }
     case "git-head":
       return /^ref:\s*refs\//m.test(head) || /^[0-9a-f]{40}\s*$/m.test(head);
@@ -150,7 +152,15 @@ export function securityChecks({
         "在伺服器／CDN 加上 http → https 的永久轉址（301）。"), 0.5);
   }
 
-  const mixed = [...String(html).matchAll(/<(?:img|script|link|iframe|source|video|audio)\b[^>]*(?:src|href)\s*=\s*(?:["']http:\/\/[^"']+|http:\/\/[^\s>]+)/gi)];
+  const mixed = [
+    ...String(html).matchAll(/<(?:img|script|link|iframe|source|video|audio)\b[^>]*(?:src|href)\s*=\s*(?:["']http:\/\/[^"']+|http:\/\/[^\s>]+)/gi),
+    // srcset candidates, CSS url()/@import and meta refresh load
+    // subresources too — http:// there is the same mixed content.
+    ...String(html).matchAll(/\bsrcset\s*=\s*["'][^"']*http:\/\//gi),
+    ...String(html).matchAll(/url\(\s*["']?http:\/\//gi),
+    ...String(html).matchAll(/@import\s+(?:url\()?\s*["']http:\/\//gi),
+    ...String(html).matchAll(/<meta\b[^>]*http-equiv\s*=\s*["']refresh["'][^>]*content\s*=\s*["'][^"']*http:\/\//gi),
+  ];
   add("sec-mixed-content", mixed.length ? "fail" : "pass", "major",
     bi("No mixed content", "沒有混合內容"),
     mixed.length

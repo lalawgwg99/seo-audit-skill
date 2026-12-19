@@ -91,7 +91,8 @@ export function validateUrl(raw) {
   if (u.protocol !== "http:" && u.protocol !== "https:") throw new AuditError("blocked-url", "Only http/https URLs are allowed");
   if (u.username || u.password) throw new AuditError("blocked-url", "URLs with credentials are not allowed");
   const host = u.hostname.toLowerCase();
-  if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) {
+  if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")
+      || host.endsWith(".example") || host.endsWith(".test") || host.endsWith(".invalid")) {
     throw new AuditError("blocked-url", "Local hostnames are not allowed");
   }
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":")) {
@@ -132,13 +133,52 @@ export async function readCapped(resp, cap = MAX_BYTES) {
     const { done, value } = await reader.read();
     if (done) break;
     total += value.length;
-    if (total > cap) { chunks.push(value.slice(0, value.length - (total - cap))); break; }
+    if (total > cap) {
+      chunks.push(value.slice(0, value.length - (total - cap)));
+      // Stop the download, not just our reading: without cancel() the
+      // platform may keep pulling a multi-GB body in the background.
+      try { await reader.cancel(); } catch { /* already closed */ }
+      break;
+    }
     chunks.push(value);
   }
   const buf = new Uint8Array(chunks.reduce((s, c) => s + c.length, 0));
   let off = 0;
   for (const c of chunks) { buf.set(c, off); off += c.length; }
   return { text: new TextDecoder("utf-8", { fatal: false }).decode(buf), bytes: total };
+}
+
+// Worker-side DNS guard: the CLI resolves via node:dns, but a Worker
+// cannot — so resolve over DNS-over-HTTPS and refuse hostnames whose
+// A/AAAA answers point at private/reserved space. This runs before
+// every fetch (redirect hops included, via the resolveCheck plumbing).
+// Honest limits: DoH answers can differ from the platform fetch's own
+// resolution (rebinding TOCTOU remains possible), and a DoH outage
+// fails open rather than breaking every audit — literal/hostname
+// checks above stay the hard layer. Results cached per isolate.
+const dohCache = new Map();
+export async function dohResolveCheck(hostname) {
+  const host = String(hostname || "").toLowerCase();
+  if (!host || /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":")) return;
+  if (dohCache.has(host)) {
+    if (dohCache.get(host)) throw new AuditError("blocked-url", "Hostname resolves to a private or reserved address");
+    return;
+  }
+  let blocked = false;
+  try {
+    const answers = await Promise.all(["A", "AAAA"].map(async (type) => {
+      const resp = await fetch(
+        `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${type}`,
+        { headers: { accept: "application/dns-json" }, signal: AbortSignal.timeout(4000) });
+      if (!resp.ok) return [];
+      const data = await resp.json();
+      return (data.Answer || []).filter((a) => a.type === 1 || a.type === 28).map((a) => a.data);
+    }));
+    blocked = answers.flat().some((ip) => isPrivateIp(ip, { dnsResolved: true }));
+  } catch { blocked = false; /* DoH unreachable: fail open, see above */ }
+  if (dohCache.size > 500) dohCache.clear();
+  dohCache.set(host, blocked);
+  if (blocked) throw new AuditError("blocked-url", "Hostname resolves to a private or reserved address");
 }
 
 export async function fetchPage(rawUrl, { resolveCheck } = {}) {
@@ -204,7 +244,10 @@ export async function fetchText(url, resolveCheck) {
     if (!resp.ok) return { error: `HTTP ${resp.status}` };
     const { text } = await readCapped(resp, 512_000);
     return { text };
-  } catch (err) { return { error: String(err?.name || err) }; }
+  } catch (err) {
+    if (err?.code === "blocked-url") throw err; // SSRF guard, not "unverifiable"
+    return { error: String(err?.name || err) };
+  }
 }
 
 // Probe well-known sensitive paths once per site: existence + content
