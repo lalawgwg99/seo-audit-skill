@@ -116,8 +116,13 @@ are promised.
   pie slices, checking scan, fix-plan collapse, PK bars), fully
   static under prefers-reduced-motion.
 
-Also: MCP server for other AI tools (`node bin/mcp-server.mjs`,
-zero dependency), Search Console opportunity CLI with your own OAuth
+Also: MCP server for other AI tools (zero dependency), via npm:
+
+```json
+{ "mcpServers": { "seo-audit": { "command": "npx", "args": ["-y", "seo-audit-skill"] } } }
+```
+
+or from a clone (`node bin/mcp-server.mjs`), Search Console opportunity CLI with your own OAuth
 grant (`node bin/gsc.mjs auth`, data stays local), and a scheduled
 audit + score-drop alert GitHub Actions template
 (`examples/github-actions/scheduled-audit.yml`).

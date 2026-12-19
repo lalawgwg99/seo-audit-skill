@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.17.1 — 2026-12-19
+
+Published on npm as `seo-audit-skill`: `npx -y seo-audit-skill` starts
+the MCP server (audit_url / crawl_site / audit_repo). package.json gains
+the MCP bin entries, `mcpName` ownership marker for the MCP Registry, a
+`files` allowlist, repository/homepage metadata and MCP keywords;
+`server.json` added for Registry listing. No checker behaviour change.
+
 ## 1.17.0 — 2026-12-19
 
 Retest closes the fix loop. `autofix --retest` audits the live site

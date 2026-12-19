@@ -1,12 +1,28 @@
 {
   "bin": {
     "seo-audit": "bin/seo-audit.mjs",
-    "autofix": "bin/autofix.mjs"
+    "autofix": "bin/autofix.mjs",
+    "seo-audit-mcp": "bin/mcp-server.mjs",
+    "seo-audit-skill": "bin/mcp-server.mjs"
+  },
+  "bugs": {
+    "url": "https://github.com/lalawgwg99/seo-audit-skill/issues"
   },
   "description": "Zero-dependency website audit and SEO checker: website health check scoring SEO, design and security (meta tags, sitemap, structured data, security headers), with an evidence-backed P0/P1/P2 fix list and auto-fix PR. English and Traditional Chinese.",
   "engines": {
     "node": ">=18"
   },
+  "files": [
+    "bin/",
+    "src/",
+    "skills/",
+    "server.json",
+    "README.md",
+    "README.zh-TW.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "homepage": "https://seo-audit-skill.pages.dev",
   "keywords": [
     "seo",
     "seo-audit",
@@ -20,10 +36,21 @@
     "structured-data",
     "agent-skill",
     "claude-skill",
-    "auto-fix"
+    "auto-fix",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol"
   ],
   "license": "MIT",
+  "mcpName": "io.github.lalawgwg99/seo-audit-skill",
   "name": "seo-audit-skill",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lalawgwg99/seo-audit-skill.git"
+  },
   "scripts": {
     "audit": "node bin/seo-audit.mjs",
     "test": "node --test test/*.test.mjs",
@@ -31,5 +58,5 @@
     "autofix": "node bin/autofix.mjs"
   },
   "type": "module",
-  "version": "1.17.0"
+  "version": "1.17.1"
 }
