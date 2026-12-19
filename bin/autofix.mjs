@@ -3,6 +3,12 @@
 // Usage:
 //   node bin/autofix.mjs [path|owner/repo] [--site-url https://example.com]
 //                        [--apply] [--pr] [--json] [--lang en|zh]
+//                        [--retest] [--retest-url https://preview.example]
+//
+// --retest closes the loop: audit the live site before, then after
+// --apply show the local before/after diff, after --pr say plainly
+// that a live retest must wait for merge + deploy (or audit the
+// --retest-url preview deploy and diff against the live before).
 //
 // Default is a dry run: prints the diff, writes nothing.
 // --apply writes the files. --pr creates a branch, commits, pushes and
@@ -14,12 +20,15 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve, sep } from "node:path";
 import { planFixes, planToPatch, prBody, AUTOFIX_CATALOG } from "../src/autofix.js";
 import { analyze } from "../src/audit-core.js";
+import { diffReports, formatRetest, retestInstructions } from "../src/retest.js";
 
 const args = process.argv.slice(2);
 const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
 const lang = opt("--lang") === "en" ? "en" : "zh";
 const siteUrl = opt("--site-url");
-const target = args.find((a) => !a.startsWith("--") && a !== siteUrl && a !== opt("--lang")) || ".";
+const retestUrl = opt("--retest-url");
+const wantRetest = args.includes("--retest") || !!retestUrl;
+const target = args.find((a) => !a.startsWith("--") && a !== siteUrl && a !== retestUrl && a !== opt("--lang")) || ".";
 const T = lang === "en" ? {
   dry: "Dry run — nothing written. Add --apply to write, or --pr to open a pull request.",
   none: "Nothing to autofix. Mechanical items are already in place.",
@@ -85,10 +94,55 @@ if (homeBefore && siteUrl) {
   scores = { before: analyze(homeBefore, ctx).score, after: analyze(homeAfter, ctx).score };
 }
 
+// Retest: live "before" snapshot, taken before anything is written.
+let liveBefore = null, retestDiff = null, retestNote = null;
+if (wantRetest && siteUrl) {
+  try {
+    const { auditUrl } = await import("../src/fetch-audit.js");
+    liveBefore = await auditUrl(siteUrl);
+  } catch (e) {
+    retestNote = lang === "en"
+      ? `Live before-audit failed (${e.code || e.message}); retest diff unavailable, fix plan unaffected.`
+      : `修前線上檢測失敗（${e.code || e.message}），無法給複測對照，修復計畫不受影響。`;
+  }
+}
+async function runRetest(mode) {
+  if (!wantRetest) return;
+  const lines = [];
+  if (retestNote) lines.push(retestNote);
+  if (retestUrl && liveBefore) {
+    try {
+      const { auditUrl } = await import("../src/fetch-audit.js");
+      const after = await auditUrl(retestUrl);
+      retestDiff = diffReports(liveBefore, after);
+      lines.push(formatRetest(retestDiff, { lang,
+        note: lang === "en" ? `After = preview deploy ${retestUrl}` : `修後 = 預覽部署 ${retestUrl}` }));
+    } catch (e) {
+      lines.push(lang === "en" ? `Preview retest failed (${e.code || e.message}).`
+        : `預覽複測失敗（${e.code || e.message}）。`);
+    }
+  } else if (mode === "apply" && homeBefore) {
+    const ctx = { url: siteUrl, finalUrl: siteUrl, status: 200, robotsTxt: null, sitemap: null };
+    const homeAfter = plan.changes.find((c) => c.path === "index.html")?.after ?? homeBefore;
+    retestDiff = diffReports(analyze(homeBefore, ctx), analyze(homeAfter, ctx));
+    lines.push(formatRetest(retestDiff, { lang,
+      note: lang === "en"
+        ? "Local files only — the live site changes after you commit and deploy."
+        : "這是本機檔案對照；commit 並部署後，線上站才會變。" }));
+    lines.push(...retestInstructions({ siteUrl, lang }));
+  } else {
+    // --pr or dry run: nothing is live yet, do not pretend otherwise.
+    lines.push(...retestInstructions({ siteUrl, lang }));
+  }
+  if (lines.length) console.log("\n" + lines.join("\n"));
+}
+
 if (args.includes("--json")) {
   console.log(JSON.stringify({
     fixes: plan.fixes, manual: plan.manual, scores,
     changedFiles: plan.changes.map((c) => c.path),
+    retest: retestDiff, retestNote,
+    retestInstructions: wantRetest ? retestInstructions({ siteUrl, lang }) : null,
     patch: planToPatch(plan),
   }, null, 2));
   process.exit(0);
@@ -97,6 +151,7 @@ if (args.includes("--json")) {
 if (!plan.changes.length) {
   console.log(T.none);
   for (const m of plan.manual) console.log(`- ${m.path}: ${m.note[lang]}`);
+  await runRetest("none");
   process.exit(0);
 }
 
@@ -162,9 +217,12 @@ if (args.includes("--pr")) {
     writeFileSync(join(root, "autofix-pr-body.md"), body);
     console.log(T.prNoGh);
   }
+  await runRetest("pr");
 } else if (args.includes("--apply")) {
   apply();
   console.log(T.applied(plan.changes.length));
+  await runRetest("apply");
 } else {
   console.log(T.dry);
+  await runRetest("dry");
 }

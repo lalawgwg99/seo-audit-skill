@@ -171,6 +171,10 @@ const I18N = {
     diffTitle: (date) => `Compared with last time (${date}) — stored only on this device`,
     diffFixed: "Fixed since last time", diffNew: "New issues", diffStill: "Still open",
     diffNone: "none",
+    retestBlockTitle: "After fixing, come back and retest",
+    retestBlockBody: "Once the fix list or autofix PR is merged and deployed, open the retest link: this browser shows the before/after diff — score movement, how many got fixed, what still needs a human. Before deploy a retest still shows the old site; that is expected.",
+    retestLinkBtn: "Copy retest link",
+    retestTail: (url) => `After fixing and deploying, retest to prove it: open ${url} (same browser shows the before/after diff), or run: node bin/autofix.mjs . --site-url <site-url> --retest. Report the score movement and anything still open.`,
     ifNotFixed: "If not fixed",
     copyJob: "Copy this job for your AI",
     copyTier: (tier, n) => `Copy ${tier} segment (${n}) for your AI`,
@@ -349,6 +353,10 @@ const I18N = {
     diffTitle: (date) => `和上次比較（${date}）— 只存在這台裝置`,
     diffFixed: "已修好", diffNew: "新出現", diffStill: "仍存在",
     diffNone: "無",
+    retestBlockTitle: "修完回來複測（看修好幾件）",
+    retestBlockBody: "照施工單或自動修復 PR 修完、部署上線後，開複測連結重測一次：同一台裝置會直接顯示修前/修後對照——分數變化、修好幾件、剩幾件要人工。部署前複測看到的還是舊站，屬正常。",
+    retestLinkBtn: "複製複測連結",
+    retestTail: (url) => `修完並部署後，複測證明修好：開 ${url}（同一台裝置顯示修前/修後對照），或跑 node bin/autofix.mjs . --site-url <網站網址> --retest。回報分數變化與仍存在的項目。`,
     ifNotFixed: "不修會怎樣",
     copyJob: "複製這段給 AI",
     copyTier: (tier, n) => `複製 ${tier} 段（${n} 件）給 AI`,
@@ -1157,6 +1165,8 @@ $("crawl-fixprompt-btn").addEventListener("click", async () => {
     `Fix the issues below across ${r.homeUrl} (sampled ${r.auditedPages} of ${r.totalDiscovered} pages). Work in P0 -> P1 -> P2 order, show the diff for each, and do not change visible copy meaning.`,
     ...items.slice(0, 15).map((c, i) =>
       `${c.jobId || i + 1}. [${c.tier}] ${c.title.en} — affects ${c.affectedPages} sampled page(s), e.g. ${c.exampleUrl || ""}. Evidence: ${evText(c, "en")}. Fix: ${c.fix.en} (est. ${c.effortHours}h) Report back by job id when done.`),
+    "",
+    I18N[lang].retestTail(retestLink(r.homeUrl)),
   ];
   await navigator.clipboard.writeText(lines.join("\n"));
   $("crawl-fixprompt-btn").textContent = I18N[lang].copied;
@@ -1183,6 +1193,8 @@ $("fixprompt-btn").addEventListener("click", async () => {
     `Fix the issues below on ${r.finalUrl} (stack: ${r.stack}, site type: ${r.siteType?.type || "other"}). Work in P0 -> P1 -> P2 order, show the diff for each, and do not change visible copy meaning. After each fix, verify as stated.`,
     ...items.slice(0, 15).map((c, i) =>
       `${c.jobId || i + 1}. [${c.tier}] ${c.title.en} — evidence: ${evText(c, "en")}. Fix: ${c.fix.en} Verify: ${c.verify.en} (est. ${c.effortHours}h) Report back by job id when done.`),
+    "",
+    I18N[lang].retestTail(retestLink(r.finalUrl)),
     ...(r.growth ? [
       "",
       `Manual growth tasks (human work, not code fixes — do not auto-implement; flag for the site owner): ${r.growth.note.en}`,
@@ -1272,6 +1284,15 @@ $("sample-btn")?.addEventListener("click", () => {
   setMode("single");
   $("url-input").value = "example.com";
   $("audit-form").requestSubmit();
+});
+
+const retestLink = (url) =>
+  `${location.origin}${location.pathname}?url=${encodeURIComponent(url)}&retest=1`;
+$("retest-link-btn")?.addEventListener("click", async () => {
+  if (!lastReport) return;
+  await navigator.clipboard.writeText(retestLink(lastReport.finalUrl));
+  $("retest-link-btn").textContent = I18N[lang].copied;
+  setTimeout(() => { $("retest-link-btn").textContent = I18N[lang].retestLinkBtn; }, 2000);
 });
 
 $("share-btn").addEventListener("click", async () => {

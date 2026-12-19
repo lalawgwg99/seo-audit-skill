@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.17.0 — 2026-12-19
+
+Retest closes the fix loop. `autofix --retest` audits the live site
+first, then prints the before/after diff (score movement, fixed
+count, what still needs a human, what newly appeared). After `--pr`
+it says plainly to retest once merged and deployed instead of
+pretending the fix is live; `--retest-url` diffs a preview deploy
+against the live site now. Web report gains a "come back and
+retest" fold with a copyable retest link, and the fix spec pack
+ends with retest instructions. Fixture loop measured: SEO 42 -> 76,
+8 fixed, 8 still manual, 1 newly surfaced (entity-signals warn
+from the Organization skeleton, shown honestly). Tests 217/217.
+
 ## 1.16.3 — 2026-12-19
 
 Palette consolidation, dogfooding our own check: the site's design

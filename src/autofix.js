@@ -367,7 +367,7 @@ export function prBody(plan, { siteUrl = null, lang = "zh", scores = null } = {}
       intro: "這支 PR 只補缺的標籤與設定檔，沒改任何可見文案、標題或內容。每一項都可以單獨 revert。",
       changed: "改了什麼", manual: "需要人工確認", none: "無",
       score: (b, a) => `首頁 SEO 分數（本機估算）：${b} → ${a}`,
-      verify: "複測方式：合併部署後重跑健檢，或在本機跑 `node bin/autofix.mjs . --site-url <你的網址>`，應該顯示沒有可自動修的項目（冪等）。",
+      verify: "複測方式：合併部署後跑 `node bin/autofix.mjs . --site-url <你的網址> --retest`，會給修前/修後對照（分數、修好幾件、剩幾件要人工）；或開網頁複測連結（同一台裝置顯示對照）。合併部署前複測看到的還是舊站，屬正常。",
       notDone: "沒自動做的：標題/內容文案、分享圖、CSP——這些需要判斷，工具只給建議。",
     },
     en: {
@@ -375,7 +375,7 @@ export function prBody(plan, { siteUrl = null, lang = "zh", scores = null } = {}
       intro: "This PR only adds missing tags and config files. No visible copy, titles or content were changed. Each item can be reverted on its own.",
       changed: "What changed", manual: "Needs human confirmation", none: "None",
       score: (b, a) => `Home page SEO score (local estimate): ${b} -> ${a}`,
-      verify: "Verify: after deploy, re-run the audit, or locally run `node bin/autofix.mjs . --site-url <your-url>` — it should report nothing left to autofix (idempotent).",
+      verify: "Verify: after merge + deploy run `node bin/autofix.mjs . --site-url <your-url> --retest` for the before/after diff (scores, fixed count, what still needs a human), or open the web retest link (same browser shows the diff). Before deploy a live retest still shows the old site — expected.",
       notDone: "Not automated: title/content copy, share image, CSP — those need judgement; the tool only suggests.",
     },
   }[L];

@@ -15,6 +15,12 @@ node bin/autofix.mjs . --site-url https://your-site.example --apply
 # 開分支＋推送＋開 PR（需要 gh 已登入；絕不推 main）
 node bin/autofix.mjs . --site-url https://your-site.example --pr
 
+# 修完複測：修前/修後對照（分數、修好幾件、剩幾件要人工）
+node bin/autofix.mjs . --site-url https://your-site.example --apply --retest
+
+# 有預覽部署：直接跟線上站對照，不用等合併
+node bin/autofix.mjs . --site-url https://your-site.example --retest-url https://preview.example
+
 # 直接對 GitHub repo（clone 到暫存目錄；--pr 需要你有推送權限）
 node bin/autofix.mjs owner/repo --site-url https://your-site.example --pr
 ```
@@ -48,6 +54,14 @@ node bin/autofix.mjs owner/repo --site-url https://your-site.example --pr
   什麼、哪些要人工確認、怎麼複測。
 - 冪等：修過的檔案重跑顯示「沒有可自動修的項目」。
 - 不改任何可見文案、標題或內容；每一項可單獨 revert。
+
+## 複測（修完證明修好）
+
+`--retest` 先抓線上站當修前基準。`--apply` 後印本機檔案對照；
+`--pr` 後明說合併部署後再複測——部署前複測看到的還是舊站，
+工具不會假裝已修好。有預覽部署網址用 `--retest-url` 直接對照。
+網頁報告有「修完回來複測」折疊與可複製複測連結（同一台裝置
+顯示修前/修後對照），施工單尾端附複測指令。
 
 ## 實測（2026-12-17）
 

@@ -67,10 +67,17 @@ robots.txt、sitemap.xml 與安全的 `_headers`。文案和標題不自動
 ```bash
 node bin/autofix.mjs . --site-url https://your-site.example        # 預覽 diff
 node bin/autofix.mjs . --site-url https://your-site.example --pr   # 開分支＋PR
+node bin/autofix.mjs . --site-url https://your-site.example --retest  # 修前/修後對照
 ```
 
 細節見 [docs/autofix.md](docs/autofix.md)。Fixture 實測：SEO
 本機估算 42 → 74，重跑冪等。
+
+**複測補上閉環。** `--retest` 先測線上站；`--apply` 後印本機
+修前/修後對照（分數、修好幾件、剩幾件要人工），`--pr` 後明說
+合併部署後再複測——或用 `--retest-url` 指預覽部署，馬上跟線上
+站對照。網頁報告也有同一環：「修完回來複測」折疊＋可複製的
+複測連結，施工單尾端附複測指令。
 
 每份報告最後還有「成長清單」：工具代做不了的三件人工事項——到
 Google Search Console 提交 sitemap、寫針對搜尋詞的文章、寫一篇

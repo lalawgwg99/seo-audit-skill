@@ -72,10 +72,19 @@ written or a PR is opened (never to main).
 ```bash
 node bin/autofix.mjs . --site-url https://your-site.example        # preview diff
 node bin/autofix.mjs . --site-url https://your-site.example --pr   # branch + PR
+node bin/autofix.mjs . --site-url https://your-site.example --retest  # before/after proof
 ```
 
 Details: [docs/autofix.md](docs/autofix.md). Fixture test: SEO
 42 -> 74 locally, idempotent on re-run.
+
+**Retest closes the loop.** `--retest` audits the live site first;
+after `--apply` it prints the local before/after diff (scores, fixed
+count, what still needs a human), and after `--pr` it says plainly
+to retest once merged and deployed — or point `--retest-url` at a
+preview deploy to diff it against the live site now. The web report
+has the same loop: a "come back and retest" fold with a copyable
+retest link, and the fix spec pack ends with retest instructions.
 
 Every report also ends with a growth checklist: the three manual jobs
 a checker cannot do — submit the sitemap in Google Search Console,

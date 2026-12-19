@@ -205,6 +205,11 @@ J02. [P0] H1 heading — evidence: no H1. Fix: Add an H1 that states what the pa
       <summary id="diff-summary"></summary>
       <div id="diff-body"></div>
     </details>
+    <details id="retest-block" class="fold-block">
+      <summary data-i18n="retestBlockTitle">After fixing, come back and retest</summary>
+      <p class="fix-body" data-i18n="retestBlockBody">Once the fix list or autofix PR is merged and deployed, open the retest link: this browser shows the before/after diff — score movement, how many got fixed, what still needs a human. Before deploy a retest still shows the old site; that is expected.</p>
+      <p><button id="retest-link-btn" type="button" data-i18n="retestLinkBtn">Copy retest link</button></p>
+    </details>
     <p id="scope-tags" class="scope-tags"></p>
     <div id="p0-block">
       <h2 data-i18n="p0Title">Fix list</h2>
