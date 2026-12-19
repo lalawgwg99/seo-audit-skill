@@ -205,6 +205,28 @@ try {
   writeFileSync(join(outDir, "metrics.json"), JSON.stringify(metrics, null, 2));
   console.log(`\nRendered design score: ${metrics.designScore ?? "n/a"}/100 (style-only items excluded)`);
   for (const c of checks) console.log(`  ${c.status.padEnd(7)} ${c.title.en} — ${typeof c.evidence === "string" ? c.evidence : c.evidence.en}`);
+
+  // Annotated screenshots (v1.19.0): real captures with issue pins.
+  // Pins are placed by issue type (top/middle/bottom bands) — honest
+  // approximation, labelled as such; the list below carries evidence.
+  const escH = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const issues = checks.filter((c) => c.status === "fail" || c.status === "warn");
+  const band = (id) => /contrast|touch|text|font/.test(id) ? 45 : /overflow|viewport|first/.test(id) ? 12 : 75;
+  const annotated = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>標註截圖 — ${escH(target)}</title>
+<style>body{font-family:system-ui,sans-serif;margin:16px}.shot{position:relative;display:inline-block;max-width:100%}
+.shot img{max-width:100%;display:block}.pin{position:absolute;width:28px;height:28px;border-radius:50%;
+background:#C84319;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;
+transform:translate(-50%,-50%);border:2px solid #fff}</style></head><body>
+<h1>標註截圖</h1><p>真截圖，圖釘位置依問題類型約略標示（上／中／下區），證據看下方清單。</p>
+${viewports.map((v) => `<h2>${escH(v.label)}</h2><div class="shot"><img src="${escH(v.screenshot)}" alt="">
+${issues.map((c, i) => `<span class="pin" style="left:${12 + (i % 6) * 14}%;top:${band(c.id)}%" title="${escH(c.title.zh || c.title.en)}">${i + 1}</span>`).join("")}
+</div>`).join("")}
+<ol>${issues.map((c) => `<li><strong>${escH(c.title.zh || c.title.en)}</strong> — ${escH(typeof c.evidence === "string" ? c.evidence : (c.evidence.zh || c.evidence.en))}</li>`).join("")}</ol>
+</body></html>`;
+  writeFileSync(join(outDir, "annotated.html"), annotated);
+  console.log(`Wrote ${join(outDir, "annotated.html")} — real screenshots with issue pins.`);
   console.log(`\nWrote ${join(outDir, "metrics.json")} — import it in the web checker to merge with the SEO report.`);
 } catch (err) {
   console.error(`Deep render failed: ${err?.message || err}`);

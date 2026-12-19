@@ -49,6 +49,13 @@ const I18N = {
     sampleFix2: "No main heading (H1): visitors and Google cannot tell what the page is about.",
     sampleNote: "Real check of example.com: 10 P0 items, the two most urgent shown.",
     sampleBtn: "Full example report",
+    subjectsTitle: "AI readiness + lead check", layoutTitle: "Where issues live (schematic)",
+    aiSubject: "AI readiness", leadSubject: "Lead check (lost orders)",
+    sampleDemoFold: "What the report looks like (tap to open)",
+    sampleDemoBody: "Real check of example.com: SEO 48, design 75, security 70. A fix-first list of 10 P0 items, each with evidence; one tap copies the work order to your AI, then retest to see what got fixed. That is what you get — all free, no sign-up.",
+    toolGenName: "Fix-file generator", toolGenDesc: "Enter a site URL, get sitemap.xml, robots.txt and llms.txt to copy or download. Only URLs you supply — no invented pages.", toolGenBtn: "Generate",
+    genDone: (n, skipped) => `${n} URL(s) included${skipped ? `, ${skipped} skipped (other domain or invalid)` : ""}. Put these files at your site root.`,
+    genCopy: "Copy", genDownload: "Download",
     aiPreviewTitle: "One tap to your AI, like this", aiPreviewFold: "See the copied example (tap to open)", chartsFold: "Score charts (tap to open)", dimsFold: "Dimension scores (tap to open)",
     aiPreviewBody: "After the check, copy the fix list to your AI. It works down the list and reports back by job id.",
     flow1: "Paste a URL", flow1Sub: "Any public page",
@@ -168,7 +175,7 @@ const I18N = {
     siteTypeChecksTitle: "Site-type checks",
     templatePages: (n) => `${n} pages, one fix repairs all`,
     printBtn: "Print / PDF", printTitle: "Website health report",
-    printMeta: (url, date) => `${url} · ${date} · Free check: seo-audit-skill.pages.dev`,
+    printMeta: (url, date) => `${url} · ${date} · Free check: audit.taicalc.com`,
     diffTitle: (date) => `Compared with last time (${date}) — stored only on this device`,
     diffFixed: "Fixed since last time", diffNew: "New issues", diffStill: "Still open",
     diffNone: "none",
@@ -193,7 +200,7 @@ const I18N = {
     guideTitle: "Guides (Traditional Chinese)",
     guideSeo: "SEO checklist: title, sitemap, share image",
     guideSeoSub: "The items search engines check first, what each one is, how to check and fix it.",
-    guideSec: "Security headers, in plain words",
+    guideGeo: "SEO, AEO, GEO in plain words", guideGeoSub: "Three acronyms, one job — with Google official positions, no fear-selling.", guideSec: "Security headers, in plain words",
     guideSecSub: "HSTS, CSP, X-Frame-Options: what they stop, how to check, how to add them.",
     faqTitle: "Common questions",
     faq1q: "What does this check?",
@@ -232,6 +239,13 @@ const I18N = {
     sampleFix2: "沒有大標題（H1）：客人與 Google 都看不出這頁在講什麼。",
     sampleNote: "example.com 的真實檢測，共 10 件 P0，先秀最急兩件。",
     sampleBtn: "完整範例報告",
+    subjectsTitle: "AI 就緒度＋漏單檢查", layoutTitle: "問題在哪個區塊（示意圖）",
+    aiSubject: "AI 就緒度", leadSubject: "漏單檢查",
+    sampleDemoFold: "示範報告長這樣（點開）",
+    sampleDemoBody: "example.com 真實檢測：SEO 48、設計 75、安全 70。先修清單 10 件 P0，每件附證據；施工單一鍵複製給 AI，修完回來複測看修好幾件。這就是你測完拿到的東西，全部免費、不用註冊。",
+    toolGenName: "修復檔案產生器", toolGenDesc: "輸入網址，產生 sitemap.xml、robots.txt、llms.txt，可複製下載。只放你給的網址，不捏造頁面。", toolGenBtn: "產生檔案",
+    genDone: (n, skipped) => `共 ${n} 個網址${skipped ? `，跳過 ${skipped} 個（別的網域或格式錯誤）` : ""}。把檔案放到網站根目錄。`,
+    genCopy: "複製", genDownload: "下載",
     aiPreviewTitle: "一鍵給 AI 改碼，長這樣", aiPreviewFold: "看複製出來的範例（點開）", chartsFold: "分數圖表（點開看）", dimsFold: "各維度分數（點開看）",
     aiPreviewBody: "測完複製施工單給你的 AI，它照清單逐件修、回報編號。",
     flow1: "貼上網址", flow1Sub: "任何公開頁面",
@@ -351,7 +365,7 @@ const I18N = {
     siteTypeChecksTitle: "站型專屬檢查",
     templatePages: (n) => `${n} 頁共用，改一處修好`,
     printBtn: "列印 / PDF", printTitle: "網站健檢報告",
-    printMeta: (url, date) => `${url} · ${date} · 免費健檢：seo-audit-skill.pages.dev`,
+    printMeta: (url, date) => `${url} · ${date} · 免費健檢：audit.taicalc.com`,
     diffTitle: (date) => `和上次比較（${date}）— 只存在這台裝置`,
     diffFixed: "已修好", diffNew: "新出現", diffStill: "仍存在",
     diffNone: "無",
@@ -376,7 +390,7 @@ const I18N = {
     guideTitle: "指南",
     guideSeo: "SEO 檢查清單：標題、網站地圖、分享圖",
     guideSeoSub: "搜尋引擎先看的幾項，每項講是什麼、怎麼查、怎麼修。",
-    guideSec: "安全標頭白話版",
+    guideGeo: "SEO、AEO、GEO 白話講懂", guideGeoSub: "三個縮寫一件事，附 Google 官方說法，不賣焦慮。", guideSec: "安全標頭白話版",
     guideSecSub: "HSTS、CSP、X-Frame-Options 各擋什麼、怎麼查、怎麼加。",
     faqTitle: "常見問題",
     faq1q: "這工具檢測什麼？",
@@ -525,7 +539,7 @@ $("import-file").addEventListener("change", async (e) => {
 // Backend endpoints in order: same origin (Cloudflare Pages deploy), then
 // the project's public Pages backend (lets the GitHub Pages static copy run
 // real audits too), then the CORS-proxy fallback below.
-const API_ENDPOINTS = ["/api/audit", "https://seo-audit-skill.pages.dev/api/audit"];
+const API_ENDPOINTS = ["/api/audit", "https://audit.taicalc.com/api/audit"];
 
 async function auditViaApi(url, crawlPages = 0) {
   let lastErr;
@@ -1032,6 +1046,37 @@ async function render(report) {
       <span class="evidence">${esc(evText(c))}</span>
     </div>`).join("");
 
+
+  // Independent subjects: AI readiness + lead check (v1.19.0).
+  // Shown beside the three scores; never folded into the SEO total.
+  const subjRow = (c) => `<div class="check-row"><span class="st-${c.status}">${icon[c.status] || "i"}</span><span>${esc(c.title[lang])}</span><span class="evidence">${esc(evText(c))}</span></div>`;
+  const ai = report.aiReadiness, lead = report.lead;
+  $("subjects-body").innerHTML =
+    (ai ? `<p class="fix-head">${esc(I18N[lang].aiSubject)} ${ai.score ?? "—"}/100</p>
+      <p class="fix-body">${esc(ai.note[lang])}</p>${ai.items.map(subjRow).join("")}` : "") +
+    (lead ? `<p class="fix-head">${esc(I18N[lang].leadSubject)} ${lead.score ?? "—"}/100</p>
+      <p class="fix-body">${esc(lead.note[lang])}</p>${lead.checks.map(subjRow).join("")}` : "");
+  // Schematic layout map with issue pins (not a screenshot).
+  const lm = report.layoutMap;
+  if (lm) {
+    const regionLabel = { header: lang === "zh" ? "頁首" : "Header", nav: lang === "zh" ? "導覽" : "Nav",
+      main: lang === "zh" ? "主內容" : "Main", form: lang === "zh" ? "表單" : "Form",
+      footer: lang === "zh" ? "頁尾" : "Footer", page: lang === "zh" ? "整頁設定" : "Page settings" };
+    const box = (id) => {
+      const r = lm.regions.find((x) => x.id === id);
+      const pins = lm.pins.filter((pin) => pin.region === id);
+      return `<div class="layout-region${r && !r.present ? " is-absent" : ""}">
+        <span class="layout-region-name">${esc(regionLabel[id])}${r && !r.present ? (lang === "zh" ? "（缺）" : " (missing)") : ""}</span>
+        ${pins.map((pin) => `<span class="layout-pin st-${pin.status}" title="${esc(pin.title[lang])}">${pin.status === "fail" ? "✗" : "!"}</span>`).join("")}
+      </div>`;
+    };
+    const pagePins = lm.pins.filter((pin) => pin.region === "page");
+    $("layout-body").innerHTML = `<p class="fix-body">${esc(lm.note[lang])}</p>
+      <div class="layout-map">${box("header")}${box("nav")}${box("main")}${box("form")}${box("footer")}</div>
+      ${pagePins.length ? `<p class="fix-body">${esc(regionLabel.page)}：${pagePins.map((pin) => esc(pin.title[lang])).join("、")}</p>` : ""}
+      ${lm.pins.length ? lm.pins.map((pin) => `<div class="check-row"><span class="st-${pin.status}">${icon[pin.status] || "i"}</span><span>${esc(pin.title[lang])}</span><span class="evidence">${esc(regionLabel[pin.region])}</span></div>`).join("") : ""}`;
+  }
+
   const money = report.monetization;
   $("monetization").innerHTML = money ? `
     <p class="gate-line ${money.gate.pass ? "gate-pass" : "gate-fail"}"><span class="gate-icon" aria-hidden="true">${money.gate.pass ? "✓" : "✗"}</span> ${money.gate.pass ? I18N[lang].gatePass : I18N[lang].gateFail}</p>
@@ -1369,7 +1414,7 @@ function reportMarkdown(r) {
     `## ${I18N[lang].allChecks}`,
     ...r.checks.map((c) => `- ${icon[c.status]} ${c.title[lang]} — ${evText(c)}`),
     "",
-    "Generated by https://seo-audit-skill.pages.dev (single-page check).",
+    "Generated by https://audit.taicalc.com (single-page check).",
   ];
   return lines.join("\n");
 }
@@ -1579,7 +1624,7 @@ function downloadPkCard(r) {
   ctx.fillText(String(r.a.total), 900, 260);
   ctx.fillText(String(r.b.total), 900, 490);
   ctx.fillStyle = "#aaa"; ctx.font = "400 26px sans-serif";
-  ctx.fillText("seo-audit-skill.pages.dev", 60, 580);
+  ctx.fillText("audit.taicalc.com", 60, 580);
   canvas.toBlob((blob) => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -1721,6 +1766,30 @@ $("share-form").addEventListener("submit", async (e) => {
       ${r.issues.length ? r.issues.map((i) => `<p class="fix-body"><strong>${esc(i.title[lang])}</strong> — ${esc(i.consequence[lang])} ${esc(i.fix[lang])}</p>`).join("")
         : `<p class="fix-body">${lang === "zh" ? "分享卡沒問題：有圖、有標題、有描述。" : "Share card looks good: image, title and description present."}</p>`}`);
   } catch (err) { showError(err.code, err.message); }
+});
+
+
+$("gen-form")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const { generateFiles } = await import("../src/file-generator.js");
+  const urls = $("gen-urls").value.split(/\r?\n/);
+  const r = generateFiles({ siteUrl: $("gen-url").value, urls });
+  const out = $("gen-out");
+  if (r.error) { out.innerHTML = `<p class="fix-body">${esc(I18N[lang].errInvalid)}</p>`; return; }
+  const fileBlock = (name, content) => `<p class="fix-head">${name}
+    <button type="button" class="gen-copy" data-gen="${name}">${esc(I18N[lang].genCopy)}</button>
+    <button type="button" class="gen-dl" data-gen="${name}">${esc(I18N[lang].genDownload)}</button></p>
+    <textarea readonly rows="5" style="width:100%" id="gen-file-${name}">${esc(content)}</textarea>`;
+  out.innerHTML = `<p class="fix-body">${esc(I18N[lang].genDone(r.urlCount, r.skipped))}</p>`
+    + fileBlock("sitemap.xml", r.sitemap) + fileBlock("robots.txt", r.robots) + fileBlock("llms.txt", r.llms);
+  out.querySelectorAll(".gen-copy").forEach((b) => b.addEventListener("click", () =>
+    navigator.clipboard?.writeText($(`gen-file-${b.dataset.gen}`).value)));
+  out.querySelectorAll(".gen-dl").forEach((b) => b.addEventListener("click", () => {
+    const blob = new Blob([$(`gen-file-${b.dataset.gen}`).value], { type: "text/plain" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = b.dataset.gen; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }));
 });
 
 $("badge-btn").addEventListener("click", () => {

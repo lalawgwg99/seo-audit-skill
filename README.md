@@ -17,7 +17,7 @@ its reasoning — not presented as measured fact.
 70, traffic readiness 10) — the same numbers the live checker returns.
 Scoring is strict: 85+ is good, 95+ is excellent.*
 
-🌐 Web checker: https://seo-audit-skill.pages.dev · 繁中版：https://seo-audit-skill.pages.dev/zh/ ·
+🌐 Web checker: https://audit.taicalc.com · 繁中版：https://audit.taicalc.com/zh/ ·
 mirror: https://lalawgwg99.github.io/seo-audit-skill/
 
 繁體中文完整版：[README.zh-TW.md](README.zh-TW.md)（摘要也在下方）。

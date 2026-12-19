@@ -22,7 +22,7 @@
     "LICENSE",
     "CHANGELOG.md"
   ],
-  "homepage": "https://seo-audit-skill.pages.dev",
+  "homepage": "https://audit.taicalc.com",
   "keywords": [
     "seo",
     "seo-audit",
@@ -58,5 +58,5 @@
     "autofix": "node bin/autofix.mjs"
   },
   "type": "module",
-  "version": "1.18.0"
+  "version": "1.19.0"
 }

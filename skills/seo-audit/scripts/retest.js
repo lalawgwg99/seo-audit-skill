@@ -84,7 +84,7 @@ export function formatRetest(diff, { lang = "zh", note = null } = {}) {
 export function retestInstructions({ siteUrl = null, lang = "zh" } = {}) {
   const L = lang === "en" ? "en" : "zh";
   const url = siteUrl || "<your-url>";
-  const web = `https://seo-audit-skill.pages.dev/${L === "zh" ? "zh/" : ""}?url=${encodeURIComponent(url)}&retest=1`;
+  const web = `https://audit.taicalc.com/${L === "zh" ? "zh/" : ""}?url=${encodeURIComponent(url)}&retest=1`;
   return L === "en" ? [
     "Retest after the fix is live (PR merged + deployed). Until then a live retest still shows the old site — that is expected, not a failed fix.",
     `CLI: node bin/autofix.mjs . --site-url ${url} --retest`,

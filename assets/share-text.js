@@ -9,7 +9,7 @@ export function buildShareData(report, lang, fallbackText) {
   const finalUrl = report?.finalUrl;
   const hasScores = [seo, design, security].every((n) => Number.isFinite(n));
   if (!hasScores || !finalUrl) {
-    return { title: "Site Health Check", text: fallbackText, url: "https://seo-audit-skill.pages.dev/" };
+    return { title: "Site Health Check", text: fallbackText, url: "https://audit.taicalc.com/" };
   }
   const text = lang === "zh"
     ? `我的網站 SEO ${seo}、設計 ${design}、安全 ${security}，你的幾分？`
@@ -17,6 +17,6 @@ export function buildShareData(report, lang, fallbackText) {
   return {
     title: "Site Health Check",
     text,
-    url: `https://seo-audit-skill.pages.dev/?url=${encodeURIComponent(finalUrl)}`,
+    url: `https://audit.taicalc.com/?url=${encodeURIComponent(finalUrl)}`,
   };
 }

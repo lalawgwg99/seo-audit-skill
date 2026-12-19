@@ -681,3 +681,15 @@ body.has-result .guide-links,body.has-result .faq{display:none}
 .intent-banner{font-size:14px;line-height:1.6;color:var(--muted);border-left:3px solid var(--signal);padding:8px 12px;margin:10px 0}
 .intent-switch{margin-top:-6px}
 .st-skipped{color:var(--muted)}
+
+/* Schematic layout map (v1.19.0): honest diagram, not a screenshot.
+   Less-box: regions separated by spacing + 1px line, no card frames. */
+.layout-map { display: grid; gap: 8px; margin: 12px 0; }
+.layout-region { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 12px; border-top: 1px solid var(--line, #ddd); min-height: 44px; }
+.layout-region-name { font-weight: 600; min-width: 5em; }
+.layout-region.is-absent { opacity: .55; }
+.layout-pin { display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 50%; font-weight: 700; font-size: 14px;
+  border: 1.5px solid currentColor; }
+.sample-demo-fold { margin-top: 10px; }

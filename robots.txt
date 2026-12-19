@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://seo-audit-skill.pages.dev/sitemap.xml
+Sitemap: https://audit.taicalc.com/sitemap.xml

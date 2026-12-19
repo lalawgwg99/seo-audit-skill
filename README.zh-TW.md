@@ -15,7 +15,7 @@ skill、零依賴 CLI、網頁檢測器。站型與變現是依頁面訊號的
 流量承接 10），和線上檢測器回傳的數字相同。評分已收緊：
 85 以上算好、95 以上才優秀。*
 
-🌐 網頁檢測器：https://seo-audit-skill.pages.dev · 繁中版：https://seo-audit-skill.pages.dev/zh/ · 指南：[SEO 檢查清單](https://seo-audit-skill.pages.dev/guide/seo-checklist)、[安全標頭白話版](https://seo-audit-skill.pages.dev/guide/security-headers) ·
+🌐 網頁檢測器：https://audit.taicalc.com · 繁中版：https://audit.taicalc.com/zh/ · 指南：[SEO 檢查清單](https://audit.taicalc.com/guide/seo-checklist)、[安全標頭白話版](https://audit.taicalc.com/guide/security-headers) ·
 鏡像：https://lalawgwg99.github.io/seo-audit-skill/
 
 English version: [README.md](README.md)

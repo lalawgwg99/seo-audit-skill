@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>安全標頭白話版：HSTS、CSP 各擋什麼、怎麼加</title>
 <meta name="description" content="安全標頭白話說明：HSTS、CSP、X-Frame-Options、X-Content-Type-Options、Referrer-Policy、Permissions-Policy，每個講擋什麼、怎麼查、怎麼加。">
-<link rel="canonical" href="https://seo-audit-skill.pages.dev/guide/security-headers">
+<link rel="canonical" href="https://audit.taicalc.com/guide/security-headers">
 <meta property="og:title" content="安全標頭白話版：HSTS、CSP 各擋什麼、怎麼加">
 <meta property="og:description" content="每個安全標頭講擋什麼、怎麼查、怎麼加。加完貼回工具複測。">
 <meta property="og:type" content="article">
-<meta property="og:url" content="https://seo-audit-skill.pages.dev/guide/security-headers">
-<meta property="og:image" content="https://seo-audit-skill.pages.dev/assets/og.png">
+<meta property="og:url" content="https://audit.taicalc.com/guide/security-headers">
+<meta property="og:image" content="https://audit.taicalc.com/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="安全標頭白話版：HSTS、CSP 各擋什麼、怎麼加">
 <meta name="twitter:description" content="每個安全標頭講擋什麼、怎麼查、怎麼加。加完貼回工具複測。">
-<meta name="twitter:image" content="https://seo-audit-skill.pages.dev/assets/og.png">
+<meta name="twitter:image" content="https://audit.taicalc.com/assets/og.png">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/style.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"Article","headline":"安全標頭白話版：HSTS、CSP 各擋什麼、怎麼加","inLanguage":"zh-Hant","mainEntityOfPage":"https://seo-audit-skill.pages.dev/guide/security-headers"},
+{"@type":"Article","headline":"安全標頭白話版：HSTS、CSP 各擋什麼、怎麼加","inLanguage":"zh-Hant","mainEntityOfPage":"https://audit.taicalc.com/guide/security-headers"},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"安全標頭加了會不會把網站弄壞？","acceptedAnswer":{"@type":"Answer","text":"多數不會。HSTS、X-Content-Type-Options、Referrer-Policy、Permissions-Policy 加了通常沒副作用。CSP 要小心，寫太嚴會擋掉自己的圖片和程式，先用寬鬆版或 report-only 模式試。"}},
 {"@type":"Question","name":"安全分數滿分就代表網站不會被駭嗎？","acceptedAnswer":{"@type":"Answer","text":"不代表。安全標頭只是公開看得到的設定，滿分表示這層沒漏。程式漏洞、弱密碼、沒更新的套件，標頭看不出來。"}},

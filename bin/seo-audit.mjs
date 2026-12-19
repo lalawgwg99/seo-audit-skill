@@ -176,7 +176,7 @@ const maybeWebhookMain = async (r) => {
     ? args[args.indexOf("--webhook-previous") + 1] : null;
   const previous = prevPath ? JSON.parse(readFileSync(prevPath, "utf8")) : null;
   const result = await sendWebhook(hook, buildWebhookPayload(r, { previous,
-    reportUrl: `https://seo-audit-skill.pages.dev/?url=${encodeURIComponent(r.finalUrl || r.homeUrl || target)}` }));
+    reportUrl: `https://audit.taicalc.com/?url=${encodeURIComponent(r.finalUrl || r.homeUrl || target)}` }));
   console.error(result.ok
     ? `Webhook delivered (HTTP ${result.status}, attempt ${result.attempts}).`
     : `Webhook failed after ${result.attempts} attempts: ${result.error}`);

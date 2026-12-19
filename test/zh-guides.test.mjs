@@ -11,13 +11,13 @@ const read = (p) => readFileSync(new URL(p, root), "utf8");
 const index = read("index.html");
 const zh = read("zh/index.html");
 const sitemap = read("sitemap.xml");
-const guides = ["guide/seo-checklist.html", "guide/security-headers.html"];
+const guides = ["guide/seo-checklist.html", "guide/security-headers.html", "guide/seo-aeo-geo.html"];
 
 test("zh page exists, is Traditional Chinese, defaults to zh", () => {
   assert.ok(existsSync(new URL("zh/index.html", root)));
   assert.match(zh, /<html lang="zh-Hant" data-default-lang="zh">/);
   assert.match(zh, /<title>[^<]*網站健檢[^<]*<\/title>/);
-  assert.match(zh, /rel="canonical" href="https:\/\/seo-audit-skill\.pages\.dev\/zh\/"/);
+  assert.match(zh, /rel="canonical" href="https:\/\/audit\.taicalc\.com\/zh\/"/);
   assert.match(zh, /<h1[^>]*>[\s\S]*?[\u4e00-\u9fff][\s\S]*?<\/h1>/);
   // same working tool, relative assets so the GitHub Pages mirror works
   assert.match(zh, /src="\.\.\/assets\/app\.js"/);
@@ -28,8 +28,8 @@ test("zh page exists, is Traditional Chinese, defaults to zh", () => {
 
 test("hreflang pairs home and zh page", () => {
   for (const html of [index, zh]) {
-    assert.match(html, /hreflang="en" href="https:\/\/seo-audit-skill\.pages\.dev\/"/);
-    assert.match(html, /hreflang="zh-Hant" href="https:\/\/seo-audit-skill\.pages\.dev\/zh\/"/);
+    assert.match(html, /hreflang="en" href="https:\/\/audit\.taicalc\.com\/"/);
+    assert.match(html, /hreflang="zh-Hant" href="https:\/\/audit\.taicalc\.com\/zh\/"/);
     assert.match(html, /hreflang="x-default"/);
   }
 });
@@ -56,13 +56,13 @@ test("guide pages exist, in sitemap, link back to the tool", () => {
     assert.ok(existsSync(new URL(g, root)), g);
     const html = read(g);
     assert.match(html, /<html lang="zh-Hant">/);
-    assert.match(html, /rel="canonical" href="https:\/\/seo-audit-skill\.pages\.dev\/guide\//);
+    assert.match(html, /rel="canonical" href="https:\/\/audit\.taicalc\.com\/guide\//);
     assert.match(html, /href="\.\.\/zh\/"/);
     assert.match(html, /href="\.\.\/assets\/style\.css"/);
     const slug = g.replace(".html", "");
-    assert.ok(sitemap.includes(`https://seo-audit-skill.pages.dev/${slug}`), slug);
+    assert.ok(sitemap.includes(`https://audit.taicalc.com/${slug}`), slug);
   }
-  assert.ok(sitemap.includes("https://seo-audit-skill.pages.dev/zh/"));
+  assert.ok(sitemap.includes("https://audit.taicalc.com/zh/"));
 });
 
 test("home and zh link to both guides and each other (real internal links)", () => {
@@ -110,14 +110,14 @@ test("share text carries the three scores when a report exists", () => {
   const report = { score: 94, design: { score: 88 }, security: { score: 100 }, finalUrl: "https://example.com/" };
   const zhShare = buildShareData(report, "zh", "fallback");
   assert.equal(zhShare.text, "我的網站 SEO 94、設計 88、安全 100，你的幾分？");
-  assert.equal(zhShare.url, "https://seo-audit-skill.pages.dev/?url=https%3A%2F%2Fexample.com%2F");
+  assert.equal(zhShare.url, "https://audit.taicalc.com/?url=https%3A%2F%2Fexample.com%2F");
   const enShare = buildShareData(report, "en", "fallback");
   assert.match(enShare.text, /SEO 94, design 88, security 100/);
   // no report / partial scores -> plain invitation, home page
   for (const bad of [null, {}, { score: 90, finalUrl: "https://x.example/" }]) {
     const d = buildShareData(bad, "zh", "fallback-text");
     assert.equal(d.text, "fallback-text");
-    assert.equal(d.url, "https://seo-audit-skill.pages.dev/");
+    assert.equal(d.url, "https://audit.taicalc.com/");
   }
   assert.match(read("assets/app.js"), /buildShareData\(lastReport, lang, I18N\[lang\]\.shareText\)/);
 });

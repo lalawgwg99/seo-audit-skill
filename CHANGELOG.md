@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.19.0 — 2026-12-20
+
+Competitor-gap release + new home at audit.taicalc.com (old
+pages.dev address 301-redirects). Five additions: (1) AI readiness
+subject — can AI search find and read you, built from verified
+checks only, no citation promises, no fake visibility score;
+(2) homepage demo report + fix-file generator (sitemap.xml /
+robots.txt / llms.txt from URLs you supply, nothing invented);
+(3) lead check — analytics/pixel installed, form has somewhere to
+go, tappable contact channel; heuristic, never submits forms,
+cannot prove receipt; runs in private mode too; (4) plain-language
+SEO/AEO/GEO guide with Google's official positions; (5) schematic
+layout map with issue pins on the web (labelled not-a-screenshot)
+and annotated real screenshots from the local design-deep CLI.
+AI readiness and lead check are independent subjects beside the
+three scores and never feed the SEO total (no double-counting):
+example.com stays SEO 48 (AI 33, lead 30), self-audit stays
+100/100/100 (AI 100, lead 81 — our own JS forms have no action).
+
 ## 1.18.0 — 2026-12-20
 
 Page-intent detection + private/internal mode, and design-direction

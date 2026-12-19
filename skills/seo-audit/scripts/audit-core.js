@@ -9,6 +9,8 @@
 // ctx.intent: "public" | "private" | undefined (auto-detect, see
 // src/intent.js). Private mode skips search/share checks entirely.
 import { detectIntent, intentNote, PRIVATE_SKIPPED_CHECKS, detectDesignDirection } from "./intent.js";
+import { aiReadiness, leadCheck } from "./subjects.js";
+import { buildLayoutMap } from "./layout-map.js";
 
 export const DIMENSIONS = [
   { id: "crawl", weight: 30, en: "Crawlable & indexable", zh: "可抓取與可索引" },
@@ -828,6 +830,7 @@ export function analyze(html, ctx = {}) {
     .map((c) => ({ ...c, lost: c.points - c.earned }))
     .sort((a, b) => b.lost - a.lost);
 
+  const lead = leadCheck(html, { finalUrl });
   return {
     url: ctx.url || finalUrl, finalUrl, score, grade, dimensions, checks, priorities,
     unknownCount: checks.filter((c) => c.status === "unknown").length,
@@ -839,6 +842,12 @@ export function analyze(html, ctx = {}) {
       note: intentNote(intentMode, intentSource),
     },
     designDirection,
+    // Independent subjects (v1.19.0): shown beside the three scores,
+    // never folded into the SEO total (no double-counting). Lead
+    // check runs in private mode too — lost orders matter there.
+    aiReadiness: privateMode ? null : aiReadiness(checks),
+    lead,
+    layoutMap: buildLayoutMap(html, [...checks, ...lead.checks]),
     viaProxy: Boolean(ctx.viaProxy),
     auditedAt: new Date().toISOString(),
   };

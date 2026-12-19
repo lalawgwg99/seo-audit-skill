@@ -14,7 +14,7 @@ labels: bug
 (and why — a screenshot or the page source helps)
 
 **Surface / 入口**
-- [ ] Web checker (seo-audit-skill.pages.dev)
+- [ ] Web checker (audit.taicalc.com)
 - [ ] CLI (`node bin/seo-audit.mjs`)
 - [ ] Agent skill (which agent?)
 

@@ -5,26 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Site Health Check — paste a URL, find what to fix first</title>
 <meta name="description" content="Free website health check: paste a URL for SEO, design and security scores and a fix list with evidence for every item — copy it to your AI to fix. No sign-up.">
-<link rel="canonical" href="https://seo-audit-skill.pages.dev/">
-<link rel="alternate" hreflang="en" href="https://seo-audit-skill.pages.dev/">
-<link rel="alternate" hreflang="zh-Hant" href="https://seo-audit-skill.pages.dev/zh/">
-<link rel="alternate" hreflang="x-default" href="https://seo-audit-skill.pages.dev/">
+<link rel="canonical" href="https://audit.taicalc.com/">
+<link rel="alternate" hreflang="en" href="https://audit.taicalc.com/">
+<link rel="alternate" hreflang="zh-Hant" href="https://audit.taicalc.com/zh/">
+<link rel="alternate" hreflang="x-default" href="https://audit.taicalc.com/">
 <meta property="og:title" content="Site Health Check — what to fix first">
 <meta property="og:description" content="Paste a URL, see what to fix first. Scores with evidence, a fix list for your AI. No sign-up, no scare tactics.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://seo-audit-skill.pages.dev/">
-<meta property="og:image" content="https://seo-audit-skill.pages.dev/assets/og.png">
+<meta property="og:url" content="https://audit.taicalc.com/">
+<meta property="og:image" content="https://audit.taicalc.com/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://seo-audit-skill.pages.dev/assets/og.png">
+<meta name="twitter:image" content="https://audit.taicalc.com/assets/og.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"WebSite","name":"Site Health Check","url":"https://seo-audit-skill.pages.dev/","inLanguage":["en","zh-Hant"]},
-{"@type":"WebApplication","name":"Site Health Check","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://seo-audit-skill.pages.dev/","description":"Paste a URL, see what to fix first: SEO, design and security scores, every issue with evidence, and a fix list to copy to your AI."},
-{"@type":"Organization","name":"Site Health Check","url":"https://seo-audit-skill.pages.dev/","sameAs":["https://github.com/lalawgwg99/seo-audit-skill"]},
+{"@type":"WebSite","name":"Site Health Check","url":"https://audit.taicalc.com/","inLanguage":["en","zh-Hant"]},
+{"@type":"WebApplication","name":"Site Health Check","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://audit.taicalc.com/","description":"Paste a URL, see what to fix first: SEO, design and security scores, every issue with evidence, and a fix list to copy to your AI."},
+{"@type":"Organization","name":"Site Health Check","url":"https://audit.taicalc.com/","sameAs":["https://github.com/lalawgwg99/seo-audit-skill"]},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"What does this check?","acceptedAnswer":{"@type":"Answer","text":"Paste a URL and it scores SEO, design and security out of 100, then lists what to fix first (P0/P1/P2) with the evidence it found on your page."}},
 {"@type":"Question","name":"Do I need to sign up? Is my URL stored?","acceptedAnswer":{"@type":"Answer","text":"No sign-up. URLs are not stored; the report is made on the spot. The deep check (20-page sample plus security) unlocks by sharing the link."}},
@@ -123,6 +123,16 @@
             </details>
           </div>
           <div class="tool-item">
+            <p class="tool-name" data-i18n="toolGenName">修復檔案產生器</p>
+            <p class="tool-desc" data-i18n="toolGenDesc">輸入網址，產生 sitemap.xml、robots.txt、llms.txt，可複製下載。只放你給的網址，不捏造頁面。</p>
+            <form id="gen-form" autocomplete="off">
+              <div class="input-row"><input id="gen-url" type="text" inputmode="url" placeholder="example.com" required>
+              <button type="submit" data-i18n="toolGenBtn">產生檔案</button></div>
+              <textarea id="gen-urls" rows="3" placeholder="/about&#10;/products"></textarea>
+            </form>
+            <div id="gen-out"></div>
+          </div>
+          <div class="tool-item">
             <p class="tool-name" data-i18n="toolShareName">Share preview</p>
             <p class="tool-desc" data-i18n="toolShareDesc">See the LINE / Facebook / X share card, and what to fix.</p>
             <form id="share-form" autocomplete="off"><div class="input-row">
@@ -179,6 +189,10 @@
         <li><strong>P0</strong> <span data-i18n="sampleFix2">No main heading (H1): visitors and Google cannot tell what the page is about.</span></li>
       </ol>
       <p class="sample-note" data-i18n="sampleNote">Real check of example.com: 10 P0 items, the two most urgent shown.</p>
+      <details class="fold-block sample-demo-fold">
+        <summary data-i18n="sampleDemoFold">示範報告長這樣（點開）</summary>
+        <p class="fix-body" data-i18n="sampleDemoBody">example.com 真實檢測：SEO 48、設計 75、安全 70。先修清單 10 件 P0，每件附證據；施工單一鍵複製給 AI，修完回來複測看修好幾件。這就是你測完拿到的東西，全部免費、不用註冊。</p>
+      </details>
       <p class="sample-more"><button id="sample-btn" type="button" data-i18n="sampleBtn">Full example report</button></p>
     </aside>
   </section>
@@ -292,6 +306,15 @@ J02. [P0] H1 heading — evidence: no H1. Fix: Add an H1 that states what the pa
     <details class="fold-block result-fold"><summary data-i18n="securityTitle">Security check (public info only)</summary>
     <p class="design-note" data-i18n="securityShort">Public responses only. Not a penetration test.</p>
     <div id="security-checks"></div>
+    </details>
+
+
+    <details class="fold-block result-fold" id="subjects-fold"><summary data-i18n="subjectsTitle">AI 就緒度＋漏單檢查</summary>
+    <div id="subjects-body"></div>
+    </details>
+
+    <details class="fold-block result-fold" id="layout-fold"><summary data-i18n="layoutTitle">問題在哪個區塊（示意圖）</summary>
+    <div id="layout-body"></div>
     </details>
 
     <details class="fold-block result-fold" id="money-fold"><summary data-i18n="moneyTitle">Ways to earn</summary>
@@ -440,6 +463,8 @@ J02. [P0] H1 heading — evidence: no H1. Fix: Add an H1 that states what the pa
     <ul class="guide-list">
       <li><a href="guide/seo-checklist" data-i18n="guideSeo">SEO checklist: title, sitemap, share image</a>
         <p data-i18n="guideSeoSub">The items search engines check first, what each one is, how to check and fix it.</p></li>
+      <li><a href="guide/seo-aeo-geo" data-i18n="guideGeo">SEO、AEO、GEO 白話講懂</a>
+        <p data-i18n="guideGeoSub">三個縮寫一件事，附 Google 官方說法，不賣焦慮。</p></li>
       <li><a href="guide/security-headers" data-i18n="guideSec">Security headers, in plain words</a>
         <p data-i18n="guideSecSub">HSTS, CSP, X-Frame-Options: what they stop, how to check, how to add them.</p></li>
     </ul>

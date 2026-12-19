@@ -5,27 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>免費網站健檢 — 貼網址，看 SEO、設計、安全先改哪裡</title>
 <meta name="description" content="免費網站健檢：貼上網址，看 SEO、設計、安全三科分數與先修清單，每件附實際抓到的證據，施工單可複製給 AI 修。不用註冊。">
-<link rel="canonical" href="https://seo-audit-skill.pages.dev/zh/">
-<link rel="alternate" hreflang="en" href="https://seo-audit-skill.pages.dev/">
-<link rel="alternate" hreflang="zh-Hant" href="https://seo-audit-skill.pages.dev/zh/">
-<link rel="alternate" hreflang="x-default" href="https://seo-audit-skill.pages.dev/">
+<link rel="canonical" href="https://audit.taicalc.com/zh/">
+<link rel="alternate" hreflang="en" href="https://audit.taicalc.com/">
+<link rel="alternate" hreflang="zh-Hant" href="https://audit.taicalc.com/zh/">
+<link rel="alternate" hreflang="x-default" href="https://audit.taicalc.com/">
 <meta property="og:title" content="免費網站健檢 — 貼網址，看先改哪裡">
 <meta property="og:description" content="貼上網址，看懂哪裡該先修。三科分數附證據，施工單複製給 AI 修。不用註冊、不嚇人。">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://seo-audit-skill.pages.dev/zh/">
+<meta property="og:url" content="https://audit.taicalc.com/zh/">
 <meta property="og:locale" content="zh_TW">
-<meta property="og:image" content="https://seo-audit-skill.pages.dev/assets/og.png">
+<meta property="og:image" content="https://audit.taicalc.com/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://seo-audit-skill.pages.dev/assets/og.png">
+<meta name="twitter:image" content="https://audit.taicalc.com/assets/og.png">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/style.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"WebSite","name":"SITE·HEALTH","url":"https://seo-audit-skill.pages.dev/zh/","inLanguage":"zh-Hant"},
-{"@type":"WebApplication","name":"SITE·HEALTH","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://seo-audit-skill.pages.dev/zh/","inLanguage":"zh-Hant","description":"貼上網址，看懂你的站哪裡該先修：SEO、設計、安全三科分數，每件附證據，施工單一鍵複製給 AI 修。"},
-{"@type":"Organization","name":"SITE·HEALTH","url":"https://seo-audit-skill.pages.dev/","sameAs":["https://github.com/lalawgwg99/seo-audit-skill"]},
+{"@type":"WebSite","name":"SITE·HEALTH","url":"https://audit.taicalc.com/zh/","inLanguage":"zh-Hant"},
+{"@type":"WebApplication","name":"SITE·HEALTH","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://audit.taicalc.com/zh/","inLanguage":"zh-Hant","description":"貼上網址，看懂你的站哪裡該先修：SEO、設計、安全三科分數，每件附證據，施工單一鍵複製給 AI 修。"},
+{"@type":"Organization","name":"SITE·HEALTH","url":"https://audit.taicalc.com/","sameAs":["https://github.com/lalawgwg99/seo-audit-skill"]},
 {"@type":"FAQPage","inLanguage":"zh-Hant","mainEntity":[
 {"@type":"Question","name":"這工具檢測什麼？","acceptedAnswer":{"@type":"Answer","text":"貼上網址，給 SEO、設計、安全三科分數（各 100 分），再依 P0／P1／P2 排好先修哪件，每件附在你的頁面上實際抓到的證據。"}},
 {"@type":"Question","name":"要註冊嗎？網址會被存下來嗎？","acceptedAnswer":{"@type":"Answer","text":"不用註冊，網址不會被儲存，報告當場產生。深度檢測（全站抽樣 20 頁＋安全檢查）分享連結就解鎖。"}},
@@ -124,6 +124,16 @@
             </details>
           </div>
           <div class="tool-item">
+            <p class="tool-name" data-i18n="toolGenName">修復檔案產生器</p>
+            <p class="tool-desc" data-i18n="toolGenDesc">輸入網址，產生 sitemap.xml、robots.txt、llms.txt，可複製下載。只放你給的網址，不捏造頁面。</p>
+            <form id="gen-form" autocomplete="off">
+              <div class="input-row"><input id="gen-url" type="text" inputmode="url" placeholder="example.com" required>
+              <button type="submit" data-i18n="toolGenBtn">產生檔案</button></div>
+              <textarea id="gen-urls" rows="3" placeholder="/about&#10;/products"></textarea>
+            </form>
+            <div id="gen-out"></div>
+          </div>
+          <div class="tool-item">
             <p class="tool-name" data-i18n="toolShareName">分享預覽</p>
             <p class="tool-desc" data-i18n="toolShareDesc">看 LINE／Facebook／X 預覽卡和要修什麼。</p>
             <form id="share-form" autocomplete="off"><div class="input-row">
@@ -180,6 +190,10 @@
         <li><strong>P0</strong> <span data-i18n="sampleFix2">沒有大標題（H1）：客人與 Google 都看不出這頁在講什麼。</span></li>
       </ol>
       <p class="sample-note" data-i18n="sampleNote">example.com 的真實檢測，共 10 件 P0，先秀最急兩件。</p>
+      <details class="fold-block sample-demo-fold">
+        <summary data-i18n="sampleDemoFold">示範報告長這樣（點開）</summary>
+        <p class="fix-body" data-i18n="sampleDemoBody">example.com 真實檢測：SEO 48、設計 75、安全 70。先修清單 10 件 P0，每件附證據；施工單一鍵複製給 AI，修完回來複測看修好幾件。這就是你測完拿到的東西，全部免費、不用註冊。</p>
+      </details>
       <p class="sample-more"><button id="sample-btn" type="button" data-i18n="sampleBtn">完整範例報告</button></p>
     </aside>
   </section>
@@ -293,6 +307,15 @@ J02. [P0] H1 heading — evidence: no H1. Fix: Add an H1 that states what the pa
     <details class="fold-block result-fold"><summary data-i18n="securityTitle">安全檢查（只看公開資訊）</summary>
     <p class="design-note" data-i18n="securityShort">只看公開回應。不是滲透測試。</p>
     <div id="security-checks"></div>
+    </details>
+
+
+    <details class="fold-block result-fold" id="subjects-fold"><summary data-i18n="subjectsTitle">AI 就緒度＋漏單檢查</summary>
+    <div id="subjects-body"></div>
+    </details>
+
+    <details class="fold-block result-fold" id="layout-fold"><summary data-i18n="layoutTitle">問題在哪個區塊（示意圖）</summary>
+    <div id="layout-body"></div>
     </details>
 
     <details class="fold-block result-fold" id="money-fold"><summary data-i18n="moneyTitle">怎麼賺錢</summary>
@@ -441,6 +464,8 @@ J02. [P0] H1 heading — evidence: no H1. Fix: Add an H1 that states what the pa
     <ul class="guide-list">
       <li><a href="../guide/seo-checklist" data-i18n="guideSeo">SEO 檢查清單：標題、網站地圖、分享圖</a>
         <p data-i18n="guideSeoSub">搜尋引擎先看的幾項，每項講是什麼、怎麼查、怎麼修。</p></li>
+      <li><a href="../guide/seo-aeo-geo" data-i18n="guideGeo">SEO、AEO、GEO 白話講懂</a>
+        <p data-i18n="guideGeoSub">三個縮寫一件事，附 Google 官方說法，不賣焦慮。</p></li>
       <li><a href="../guide/security-headers" data-i18n="guideSec">安全標頭白話版</a>
         <p data-i18n="guideSecSub">HSTS、CSP、X-Frame-Options 各擋什麼、怎麼查、怎麼加。</p></li>
     </ul>

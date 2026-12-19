@@ -10,8 +10,9 @@
 
 ## Pages
 
-- [Health check tool](https://seo-audit-skill.pages.dev/): run an audit in the browser.
-- [Privacy](https://seo-audit-skill.pages.dev/privacy): what is collected (public page fetch, anonymous pageviews, nothing stored).
+- [Health check tool](https://audit.taicalc.com/): run an audit in the browser.
+- [SEO/AEO/GEO guide](https://audit.taicalc.com/guide/seo-aeo-geo): plain-language explainer with Google official positions.
+- [Privacy](https://audit.taicalc.com/privacy): what is collected (public page fetch, anonymous pageviews, nothing stored).
 
 ## Open source
 

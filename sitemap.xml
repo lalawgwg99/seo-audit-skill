@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://seo-audit-skill.pages.dev/</loc></url>
-  <url><loc>https://seo-audit-skill.pages.dev/zh/</loc></url>
-  <url><loc>https://seo-audit-skill.pages.dev/guide/seo-checklist</loc></url>
-  <url><loc>https://seo-audit-skill.pages.dev/guide/security-headers</loc></url>
-  <url><loc>https://seo-audit-skill.pages.dev/privacy</loc></url>
+  <url><loc>https://audit.taicalc.com/</loc></url>
+  <url><loc>https://audit.taicalc.com/zh/</loc></url>
+  <url><loc>https://audit.taicalc.com/guide/seo-checklist</loc></url>
+  <url><loc>https://audit.taicalc.com/guide/security-headers</loc></url>
+  <url><loc>https://audit.taicalc.com/guide/seo-aeo-geo</loc></url>
+  <url><loc>https://audit.taicalc.com/privacy</loc></url>
 </urlset>

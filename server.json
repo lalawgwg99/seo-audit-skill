@@ -2,13 +2,13 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.lalawgwg99/seo-audit-skill",
   "description": "Website health check: SEO, design and passive security scores with evidence and a fix plan.",
-  "version": "1.18.0",
+  "version": "1.19.0",
   "repository": { "url": "https://github.com/lalawgwg99/seo-audit-skill", "source": "github" },
   "packages": [
     {
       "registryType": "npm",
       "identifier": "seo-audit-skill",
-      "version": "1.18.0",
+      "version": "1.19.0",
       "transport": { "type": "stdio" }
     }
   ]
