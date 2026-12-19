@@ -1028,7 +1028,7 @@ export function clusterPaletteColours(hexCounts, distance = PALETTE_CLUSTER_DIST
   return reps.length;
 }
 
-function checkPalette(cssTextsAll) {
+function checkPalette(cssTextsAll, { dualTheme = false } = {}) {
   const def = STATIC_DEFS["d-palette"];
   // Count every colour notation, not just hex: rgb()/hsl() and named
   // colours in declaration values (scanning values only, so a class
@@ -1059,13 +1059,22 @@ function checkPalette(cssTextsAll) {
       <= PALETTE_CLUSTER_DISTANCE)) reps.push(rgb);
   }
   const n = reps.length;
-  const status = n <= 14 ? "pass" : n <= 24 ? "warn" : "fail";
+  // Dual-theme sites carry two palettes on purpose (light + dark):
+  // the limit doubles and the evidence says so. Not a free pass —
+  // a genuinely scattered dual palette still fails.
+  const passMax = dualTheme ? 28 : 14;
+  const warnMax = dualTheme ? 48 : 24;
+  const status = n <= passMax ? "pass" : n <= warnMax ? "warn" : "fail";
+  const dualNote = dualTheme
+    ? [" Dual theme detected, so the limit is doubled (two deliberate palettes, not drift).",
+       "偵測到雙主題，門檻加倍（兩套故意設計的色票，不是失控）。"]
+    : ["", ""];
   return makeCheck(def, "static", status, ev(
-    `${n} colours in CSS after merging similar shades (${raw} raw colour values, hex/rgb/hsl/named). Thresholds: 14 or fewer is a disciplined palette, 15-24 is drifting, over 24 usually means one-off colours everywhere.`,
-    `合併相近色後 CSS 有 ${n} 種顏色（原始顏色值 ${raw} 種，含 hex／rgb／hsl／命名色）；門檻：≤14 種是配色有紀律、15–24 種開始失控、>24 種多半到處是一次性顏色。`));
+    `${n} colours in CSS after merging similar shades (${raw} raw colour values, hex/rgb/hsl/named). Thresholds: ${passMax} or fewer is a disciplined palette, ${passMax + 1}-${warnMax} is drifting, over ${warnMax} usually means one-off colours everywhere.${dualNote[0]}`,
+    `合併相近色後 CSS 有 ${n} 種顏色（原始顏色值 ${raw} 種，含 hex／rgb／hsl／命名色）；門檻：≤${passMax} 種是配色有紀律、${passMax + 1}–${warnMax} 種開始失控、>${warnMax} 種多半到處是一次性顏色。${dualNote[1]}`));
 }
 
-export function staticDesignSignals(html, cssTexts = []) {
+export function staticDesignSignals(html, cssTexts = [], opts = {}) {
   const safeHtml = String(html || "");
   const external = (Array.isArray(cssTexts) ? cssTexts : [cssTexts])
     .filter((c) => typeof c === "string" && c.trim());
@@ -1089,7 +1098,7 @@ export function staticDesignSignals(html, cssTexts = []) {
     checkContrastStatic(rules),
     checkFirstScreen(safeHtml),
     checkHeadingScale(rules),
-    checkPalette(cssTextsAll),
+    checkPalette(cssTextsAll, { dualTheme: Boolean(opts.dualTheme) }),
     checkBoxNesting(safeHtml),
     checkAiTemplate(safeHtml, rules, cssTextsAll),
   ];

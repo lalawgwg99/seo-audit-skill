@@ -99,6 +99,7 @@ const I18N = {
     errRate: "Too many audits from this address. Wait a minute and try again.",
     errUnreachable: "Could not reach that site — the address may be wrong or the site may be down. Check it opens in your browser, then try again.",
     modeSingle: "Single page", modeCrawl: "Whole-site sample (20 pages)", modePk: "Two-site PK",
+    intentAuto: "Auto-detect", intentPublic: "Public site", intentPrivate: "Internal / private",
     catSite: "Website check", catRepo: "Repo check", catTools: "Small tools", catGuide: "Guides",
     pkHint: "Two sites, side by side: who wins where, what to fix to catch up.",
     repoLede: "Paste a GitHub repo. README, license, CI/tests, fix list.",
@@ -281,6 +282,7 @@ const I18N = {
     errRate: "這個位址檢測太頻繁了，等一分鐘再試。",
     errUnreachable: "連不到這個網站——網址可能打錯，或網站目前掛了。先確認瀏覽器打得開，再試一次。",
     modeSingle: "單頁檢測", modeCrawl: "全站抽樣（20 頁）", modePk: "雙站 PK",
+    intentAuto: "自動判斷", intentPublic: "公開站", intentPrivate: "內部／隱私頁",
     catSite: "網站健檢", catRepo: "倉庫健檢", catTools: "小工具", catGuide: "指南",
     pkHint: "兩站並排比：誰贏在哪、先補哪件追上。",
     repoLede: "貼 GitHub 倉庫。看 README、授權、自動測試（CI），附施工單。",
@@ -401,6 +403,7 @@ let lang = document.documentElement.dataset.defaultLang === "zh" ? "zh"
 let lastReport = null;
 let lastCrawl = null;
 let auditMode = "single"; // "single" | "crawl"
+let intentChoice = "auto"; // "auto" | "public" | "private"
 let compareInfo = null; // { prev, date } from localStorage, set once per audit
 const $ = (id) => document.getElementById(id);
 
@@ -468,6 +471,25 @@ $("deep-cta-btn").addEventListener("click", async () => {
   }
 });
 $("mode-single").addEventListener("click", () => { setMode("single"); $("pk-row").hidden = true; $("pk-hint").hidden = true; });
+function setIntent(choice) {
+  intentChoice = choice;
+  for (const [id, active] of [["intent-auto", choice === "auto"], ["intent-public", choice === "public"], ["intent-private", choice === "private"]]) {
+    const el = $(id); if (!el) continue;
+    el.classList.toggle("is-active", active);
+    el.setAttribute("aria-pressed", String(active));
+  }
+}
+for (const choice of ["auto", "public", "private"]) {
+  $(`intent-${choice}`)?.addEventListener("click", () => {
+    setIntent(choice);
+    // Re-run in place when a result is on screen: the override must be
+    // one tap, not a fresh hunt for the URL.
+    if (lastReport?.finalUrl && auditMode === "single") {
+      $("url-input").value = lastReport.finalUrl;
+      $("audit-form").requestSubmit();
+    }
+  });
+}
 $("mode-pk").addEventListener("click", () => { setMode("pk"); $("pk-row").hidden = false; $("pk-hint").hidden = false; $("url-input-b").focus(); });
 $("mode-crawl").addEventListener("click", () => {
   if (isUnlocked()) { setMode("crawl"); $("pk-row").hidden = true; $("pk-hint").hidden = true; return; }
@@ -509,7 +531,7 @@ async function auditViaApi(url, crawlPages = 0) {
   let lastErr;
   for (const base of API_ENDPOINTS) {
     try {
-      const resp = await fetch(`${base}?url=${encodeURIComponent(url)}${crawlPages ? `&crawl=${crawlPages}` : ""}`, { signal: AbortSignal.timeout(crawlPages ? 60000 : 30000) });
+      const resp = await fetch(`${base}?url=${encodeURIComponent(url)}${crawlPages ? `&crawl=${crawlPages}` : ""}${intentChoice !== "auto" ? `&intent=${intentChoice}` : ""}`, { signal: AbortSignal.timeout(crawlPages ? 60000 : 30000) });
       const data = await resp.json().catch(() => null);
       if (!resp.ok || data?.error) {
         const err = new Error(data?.error || `api ${resp.status}`);
@@ -567,11 +589,12 @@ async function auditViaProxy(url) {
   const base = analyze(page.html, {
     url, finalUrl: page.finalUrl, status: page.status ?? undefined,
     robotsTxt, sitemap, llmsTxt, viaProxy: true,
+    intent: intentChoice === "auto" ? undefined : intentChoice,
   });
   return { report: enrichReport(base, page.html), viaProxy: true };
 }
 
-const icon = { pass: "✓", warn: "!", fail: "✗", unknown: "?" };
+const icon = { pass: "✓", warn: "!", fail: "✗", unknown: "?", skipped: "–" };
 // Evidence may be a plain string (SEO checks) or { en, zh } (design and
 // traffic checks). Pick the current language; fall back to the string.
 const evText = (c, l = lang) => {
@@ -930,7 +953,7 @@ async function render(report) {
   $("summary-chart").innerHTML =
     barRow(I18N[lang].chartDesign, report.design?.score, "fill-design") +
     barRow(I18N[lang].chartSecurity, isUnlocked() ? report.security?.score : null, "fill-security") +
-    barRow(I18N[lang].chartTraffic, report.trafficReadiness?.score, "fill-traffic");
+    (report.intent?.mode === "private" ? "" : barRow(I18N[lang].chartTraffic, report.trafficReadiness?.score, "fill-traffic"));
   animateCounts($("summary-chart"));
   $("security-checks").innerHTML = !isUnlocked()
     ? `<p class="fix-body">${I18N[lang].securityLocked}</p>
@@ -972,6 +995,20 @@ async function render(report) {
   $("summary-line").textContent = report.blockedByWaf
     ? $("grade").textContent
     : I18N[lang].summarySingle(p0Items.length);
+  const intentBanner = $("intent-banner");
+  if (intentBanner) {
+    const intent = report.intent;
+    intentBanner.hidden = !intent;
+    intentBanner.textContent = intent
+      ? intent.note[lang] + (intent.signals?.length
+        ? " " + intent.signals.map((sig) => sig[lang]).join("；") : "")
+        + (report.designDirection?.summary ? " " + report.designDirection.summary[lang] : "")
+      : "";
+  }
+  const privateMode = report.intent?.mode === "private";
+  for (const id of ["money-fold", "traffic-fold", "growth-fold"]) {
+    const el = $(id); if (el) el.hidden = privateMode;
+  }
   const unlockPanel = $("unlock-panel");
   const shown = renderPlanTabs($("plan-tabs"), $("p0-list"), plan?.tiers || {}, null,
     (tier, listEl) => {
@@ -1315,7 +1352,7 @@ function reportMarkdown(r) {
   const lines = [
     `# Site Health Check — ${r.finalUrl}`,
     "",
-    `SEO score: ${r.score ?? "—"}/100 (${r.grade}) · Design: ${r.design?.score ?? "—"}/100 · Traffic readiness: ${r.trafficReadiness?.score ?? "—"}/100`,
+    `SEO score: ${r.score ?? "—"}/100 (${r.grade}) · Design: ${r.design?.score ?? "—"}/100${r.intent?.mode === "private" ? " · Private/internal mode" : ` · Traffic readiness: ${r.trafficReadiness?.score ?? "—"}/100`}`,
     "",
     "## Dimension scores",
     ...r.dimensions.map((d) => `- ${d[lang]}: ${d.score ?? "—"}/100`),

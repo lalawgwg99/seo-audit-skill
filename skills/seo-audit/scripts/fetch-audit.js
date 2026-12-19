@@ -323,6 +323,7 @@ export async function auditFetchedPage(page, opts = {}) {
       redirectCount: page.redirectCount, loadMs: page.loadMs, htmlBytes: page.htmlBytes,
       robotsTxt: opts.siteContext.robotsTxt, sitemap: opts.siteContext.sitemap,
       llmsTxt: opts.siteContext.llmsTxt || { found: false },
+      intent: opts.intent, headers: page.headers || {},
     });
     // Shared stylesheet cache: lean pages reuse CSS fetched once per
     // distinct same-origin sheet, so design signals are not penalised
@@ -427,7 +428,7 @@ export async function auditFetchedPage(page, opts = {}) {
   const report = analyze(page.html, {
     url: rawUrl, finalUrl: page.finalUrl, status: page.status,
     redirectCount: page.redirectCount, loadMs: page.loadMs, htmlBytes: page.htmlBytes,
-    robotsTxt, sitemap, llmsTxt,
+    robotsTxt, sitemap, llmsTxt, intent: opts.intent, headers: page.headers || {},
   });
   const doProbe = opts.securityProbe !== false;
   const [sensitive, httpsRedirect] = doProbe

@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.18.0 — 2026-12-20
+
+Page-intent detection + private/internal mode, and design-direction
+recognition. A page that deliberately says noindex and carries
+personal data (delivery routes, rosters, admin) is no longer scored
+as a public site: search/share checks (canonical, sitemap, OG,
+JSON-LD, growth, monetization, traffic) are skipped, and the fix
+list only covers security headers, personal-data exposure
+(heuristic counts, values never copied), performance and basic
+usability. Auto-detection states its evidence; web toggle and CLI
+--public/--private override. Design direction is inferred with a
+stated confidence: dual-theme sites get a doubled palette limit,
+ritual/single-tool pages are not punished for being short or
+link-light; weak signals change nothing, and forcing public mode
+turns adjustments off. Public-site scoring unchanged
+(example.com 48/75/70, self-audit 100/100/100).
+
 ## 1.17.3 — 2026-12-19
 
 Model-pool re-audit fixes (XSS / SSRF / security false-judgement

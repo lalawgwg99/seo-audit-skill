@@ -153,7 +153,7 @@ const maxPages = args.includes("--max-pages")
   : 500;
 
 if (!url) {
-  console.error("Usage: seo-audit <url> [--lang en|zh] [--json] [--md] [--fix-plan] [--crawl [--max-pages N]] [--rendered metrics.json] [--pagespeed] [--crux] [--safe-browsing] [--dns-checks] [--psi-key KEY]");
+  console.error("Usage: seo-audit <url> [--lang en|zh] [--json] [--md] [--fix-plan] [--crawl [--max-pages N]] [--rendered metrics.json] [--pagespeed] [--crux] [--safe-browsing] [--dns-checks] [--psi-key KEY] [--private|--public]");
   console.error("       seo-audit --compare old-report.json new-report.json [--lang en|zh] [--json]");
   process.exit(2);
 }
@@ -195,7 +195,9 @@ try {
     printCrawl(report);
     process.exit(0);
   }
-  report = await auditUrl(target, { resolveCheck });
+  const intent = args.includes("--private") ? "private"
+    : args.includes("--public") ? "public" : undefined;
+  report = await auditUrl(target, { resolveCheck, intent });
   if (asPageSpeed) {
     try {
       report.pageSpeed = await fetchPageSpeed(report.finalUrl || target,
@@ -403,6 +405,11 @@ function pageSpeedLines(L) {
 
 function healthLines(L) {
   const lines = [];
+  if (report.intent) {
+    lines.push(report.intent.note[L]);
+    for (const sig of report.intent.signals) lines.push(`  - ${sig[L]}`);
+  }
+  if (report.designDirection?.summary) lines.push(report.designDirection.summary[L]);
   lines.push(`${L === "zh" ? "體質判定" : "Verdict"}: ${report.actionPlan.verdict.title[L]} — ${report.actionPlan.verdict.reason[L]}`);
   lines.push(`${L === "zh" ? "站型" : "Site type"}: ${report.siteType.label[L]} (${report.siteType.confidence}) · ${L === "zh" ? "設計分數" : "Design score"}: ${report.design.score ?? "—"}/100 (${report.design.mode})`);
   if (report.scope?.note) lines.push(report.scope.note[L]);
@@ -430,18 +437,20 @@ function healthLines(L) {
     lines.push(`SPF: ${d.spf.found ? d.spf.record : (L === "zh" ? "查不到" : "not found")} — ${d.spf.note[L]}`);
     lines.push(`DMARC: ${d.dmarc.found ? d.dmarc.record : (L === "zh" ? "查不到" : "not found")} — ${d.dmarc.note[L]}`);
   }
-  lines.push(`${L === "zh" ? "流量承接體質" : "Traffic readiness"}: ${report.trafficReadiness.score}/100`);
+  if (report.trafficReadiness) lines.push(`${L === "zh" ? "流量承接體質" : "Traffic readiness"}: ${report.trafficReadiness.score}/100`);
   if (report.security) {
     lines.push(`${L === "zh" ? "安全分" : "Security score"}: ${report.security.score}/100 — ${report.security.boundary[L]}`);
     for (const c of report.security.checks.filter((x) => x.status !== "pass")) {
       lines.push(`- ${c.title[L]}: ${evText(c, L)}`);
     }
   }
+  if (report.monetization) {
   lines.push(report.monetization.gate.pass
     ? (L === "zh" ? "變現閘門：通過" : "Monetization gate: passed")
     : (L === "zh" ? "變現閘門：還沒過，先補基礎再掛廣告/分潤" : "Monetization gate: not yet — fix basics before ads/affiliate"));
   for (const r of report.monetization.gate.reasons) lines.push(`- ${r[L]}`);
   for (const path of report.monetization.paths) lines.push(`- ${path.title[L]}: ${path.placement[L]} (${path.warning[L]})`);
+  }
   if (report.growth) {
     lines.push(`${report.growth.title[L]}: ${report.growth.note[L]}`);
     report.growth.items.forEach((it, i) =>

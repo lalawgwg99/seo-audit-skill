@@ -678,3 +678,6 @@ body.has-result .guide-links,body.has-result .faq{display:none}
   body[data-cat="tools"] .hero,body[data-cat="repo"] .hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "tool"}
   body[data-cat="tools"] .hero-tool,body[data-cat="repo"] .hero-tool{max-width:860px}
 }
+.intent-banner{font-size:14px;line-height:1.6;color:var(--muted);border-left:3px solid var(--signal);padding:8px 12px;margin:10px 0}
+.intent-switch{margin-top:-6px}
+.st-skipped{color:var(--muted)}

@@ -79,6 +79,11 @@
         <button id="mode-crawl" type="button" class="mode-btn" aria-pressed="false" data-i18n="modeCrawl">全站抽樣（20 頁）</button>
         <button id="mode-pk" type="button" class="mode-btn" aria-pressed="false" data-i18n="modePk">雙站 PK</button>
       </div>
+      <div class="mode-switch intent-switch" role="group" aria-label="Page intent">
+        <button id="intent-auto" type="button" class="mode-btn is-active" aria-pressed="true" data-i18n="intentAuto">自動判斷</button>
+        <button id="intent-public" type="button" class="mode-btn" aria-pressed="false" data-i18n="intentPublic">公開站</button>
+        <button id="intent-private" type="button" class="mode-btn" aria-pressed="false" data-i18n="intentPrivate">內部／隱私頁</button>
+      </div>
       </div>
       <div id="panel-repo" hidden>
         <p class="lede" data-i18n="repoLede">貼 GitHub 倉庫。看 README、授權、自動測試（CI），附施工單。</p>
@@ -201,6 +206,7 @@ J02. [P0] H1 heading — evidence: no H1. Fix: Add an H1 that states what the pa
       <div class="trio-item"><span class="trio-label" data-i18n="scoreSecurity">安全</span><span class="trio-num" id="trio-security">–</span></div>
     </div>
     <p id="summary-line" class="summary-line"></p>
+    <p id="intent-banner" class="intent-banner" hidden></p>
     <p class="primary-action"><button id="fixprompt-btn" type="button" data-i18n="fixPrompt">複製給 AI 照著修</button></p>
     <details id="diff-block" class="fold-block" hidden>
       <summary id="diff-summary"></summary>
@@ -289,17 +295,17 @@ J02. [P0] H1 heading — evidence: no H1. Fix: Add an H1 that states what the pa
     <div id="security-checks"></div>
     </details>
 
-    <details class="fold-block result-fold"><summary data-i18n="moneyTitle">怎麼賺錢</summary>
+    <details class="fold-block result-fold" id="money-fold"><summary data-i18n="moneyTitle">怎麼賺錢</summary>
     <p class="design-note" data-i18n="moneyDisclosure">本報告無我們的推廣連結。建議看你的頁面給，附理由。分數不因佣金改變。</p>
     <div id="monetization"></div>
     </details>
 
-    <details class="fold-block result-fold"><summary data-i18n="trafficTitle">客人來了接得住嗎</summary>
+    <details class="fold-block result-fold" id="traffic-fold"><summary data-i18n="trafficTitle">客人來了接得住嗎</summary>
     <p class="design-note" data-i18n="trafficNote">沒授權 GA／Search Console，不猜流量。只查接不接得住、量不量得到。</p>
     <div id="traffic-readiness"></div>
     </details>
 
-    <details class="fold-block result-fold"><summary data-i18n="growthTitle">成長清單（要自己做的事）</summary>
+    <details class="fold-block result-fold" id="growth-fold"><summary data-i18n="growthTitle">成長清單（要自己做的事）</summary>
     <p class="design-note" id="growth-note"></p>
     <ol id="growth-checklist" class="growth-list"></ol>
     </details>

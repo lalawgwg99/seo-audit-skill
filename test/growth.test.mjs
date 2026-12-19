@@ -50,7 +50,7 @@ test("growth checklist: unknown type falls back to other, no traffic promise", (
 
 test("growth checklist is wired into report, page, spec pack and CLI", () => {
   const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
-  assert.match(read("src/health.js"), /growth: growthChecklist\(siteType\.type\)/);
+  assert.match(read("src/health.js"), /growth: privateMode \? null : growthChecklist\(siteType\.type\)/);
   assert.match(read("index.html"), /id="growth-checklist"/);
   const app = read("assets/app.js");
   assert.match(app, /report\.growth/);

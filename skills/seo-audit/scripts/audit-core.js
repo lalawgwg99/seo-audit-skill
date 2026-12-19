@@ -6,6 +6,9 @@
 // A check is pass | warn | fail | unknown. Unknown checks are excluded
 // from the denominator so a limited fetch path never inflates or deflates
 // the score silently; the report states how many checks were unknown.
+// ctx.intent: "public" | "private" | undefined (auto-detect, see
+// src/intent.js). Private mode skips search/share checks entirely.
+import { detectIntent, intentNote, PRIVATE_SKIPPED_CHECKS, detectDesignDirection } from "./intent.js";
 
 export const DIMENSIONS = [
   { id: "crawl", weight: 30, en: "Crawlable & indexable", zh: "可抓取與可索引" },
@@ -297,6 +300,17 @@ export function detectStack(html) {
 
 export function analyze(html, ctx = {}) {
   const finalUrl = ctx.finalUrl || ctx.url || "";
+  const detected = detectIntent(html, { headers: ctx.headers || {}, sitemap: ctx.sitemap ?? null });
+  const intentMode = ctx.intent === "private" || ctx.intent === "public"
+    ? ctx.intent : detected.suggested;
+  const intentSource = ctx.intent === "private" || ctx.intent === "public" ? "user" : "auto";
+  const privateMode = intentMode === "private";
+  const designDirection = detectDesignDirection(html, ctx.cssTexts || []);
+  // Forcing public mode turns design adjustments off (user override).
+  const designAdjust = ctx.intent !== "public" && designDirection.confidence === "strong";
+  const designSkipped = designAdjust
+    && designDirection.adjustments.some((a) => a.id === "short-page")
+    ? new Set(["content-length", "internal-links"]) : new Set();
   let host = "";
   try { host = new URL(finalUrl).hostname; } catch { /* keep empty */ }
   const results = {};
@@ -761,8 +775,13 @@ export function analyze(html, ctx = {}) {
   // scoring
   const factor = { pass: 1, warn: 0.5, fail: 0 };
   const checks = CHECK_DEFS.map((def) => {
-    const r = results[def.id] || { status: "unknown", evidence: "" };
-    const earned = (r.status === "unknown" || r.status === "info") ? null : def.points * factor[r.status];
+    let r = results[def.id] || { status: "unknown", evidence: "" };
+    if (privateMode && PRIVATE_SKIPPED_CHECKS.has(def.id)) {
+      r = { status: "skipped", evidence: "skipped in private/internal mode (page does not want to be found)" };
+    } else if (designSkipped.has(def.id)) {
+      r = { status: "skipped", evidence: "skipped: deliberate design direction (ritual/single-tool page is short and link-light on purpose)" };
+    }
+    const earned = (r.status === "unknown" || r.status === "info" || r.status === "skipped") ? null : def.points * factor[r.status];
     return {
       id: def.id, dimension: def.dim, points: def.points, earned,
       scope: def.scope, severity: def.severity, evidenceLevel: def.evidence,
@@ -792,8 +811,8 @@ export function analyze(html, ctx = {}) {
   const caps = [];
   const cap = (limit, reason) => { if (score > limit) { caps.push({ limit, reason }); score = limit; } };
   if (typeof ctx.status === "number" && ctx.status >= 400) cap(30, `HTTP ${ctx.status}`);
-  if (robotsMeta.includes("noindex")) cap(30, "noindex");
-  if (robotsGroups && robotsBlocked(robotsGroups, "Googlebot", pagePath)) cap(35, "robots.txt blocks Googlebot");
+  if (!privateMode && robotsMeta.includes("noindex")) cap(30, "noindex");
+  if (!privateMode && robotsGroups && robotsBlocked(robotsGroups, "Googlebot", pagePath)) cap(35, "robots.txt blocks Googlebot");
   if (finalUrl.startsWith("http://")) cap(50, "no HTTPS");
   const scriptCount = (html.match(/<script\b/gi) || []).length;
   if (words < 40 && scriptCount >= 3) cap(60, "near-empty static HTML (CSR shell?)");
@@ -813,6 +832,13 @@ export function analyze(html, ctx = {}) {
     url: ctx.url || finalUrl, finalUrl, score, grade, dimensions, checks, priorities,
     unknownCount: checks.filter((c) => c.status === "unknown").length,
     caps, blockedByWaf, stack: detectStack(html),
+    intent: {
+      mode: intentMode, source: intentSource, suggested: detected.suggested,
+      signals: detected.signals, pii: detected.pii,
+      skippedChecks: privateMode ? [...PRIVATE_SKIPPED_CHECKS] : [],
+      note: intentNote(intentMode, intentSource),
+    },
+    designDirection,
     viaProxy: Boolean(ctx.viaProxy),
     auditedAt: new Date().toISOString(),
   };

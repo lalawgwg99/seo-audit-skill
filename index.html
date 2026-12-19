@@ -78,6 +78,11 @@
         <button id="mode-crawl" type="button" class="mode-btn" aria-pressed="false" data-i18n="modeCrawl">Whole-site sample (20 pages)</button>
         <button id="mode-pk" type="button" class="mode-btn" aria-pressed="false" data-i18n="modePk">Two-site PK</button>
       </div>
+      <div class="mode-switch intent-switch" role="group" aria-label="Page intent">
+        <button id="intent-auto" type="button" class="mode-btn is-active" aria-pressed="true" data-i18n="intentAuto">Auto-detect</button>
+        <button id="intent-public" type="button" class="mode-btn" aria-pressed="false" data-i18n="intentPublic">Public site</button>
+        <button id="intent-private" type="button" class="mode-btn" aria-pressed="false" data-i18n="intentPrivate">Internal / private</button>
+      </div>
       </div>
       <div id="panel-repo" hidden>
         <p class="lede" data-i18n="repoLede">Paste a GitHub repo. README, license, CI/tests, fix list.</p>
@@ -200,6 +205,7 @@ J02. [P0] H1 heading — evidence: no H1. Fix: Add an H1 that states what the pa
       <div class="trio-item"><span class="trio-label" data-i18n="scoreSecurity">Security</span><span class="trio-num" id="trio-security">–</span></div>
     </div>
     <p id="summary-line" class="summary-line"></p>
+    <p id="intent-banner" class="intent-banner" hidden></p>
     <p class="primary-action"><button id="fixprompt-btn" type="button" data-i18n="fixPrompt">Copy for your AI to fix</button></p>
     <details id="diff-block" class="fold-block" hidden>
       <summary id="diff-summary"></summary>
@@ -288,17 +294,17 @@ J02. [P0] H1 heading — evidence: no H1. Fix: Add an H1 that states what the pa
     <div id="security-checks"></div>
     </details>
 
-    <details class="fold-block result-fold"><summary data-i18n="moneyTitle">Ways to earn</summary>
+    <details class="fold-block result-fold" id="money-fold"><summary data-i18n="moneyTitle">Ways to earn</summary>
     <p class="design-note" data-i18n="moneyDisclosure">No affiliate links of ours here. Ideas come from your page, with reasons. Scores never change for commission.</p>
     <div id="monetization"></div>
     </details>
 
-    <details class="fold-block result-fold"><summary data-i18n="trafficTitle">Can it handle visitors?</summary>
+    <details class="fold-block result-fold" id="traffic-fold"><summary data-i18n="trafficTitle">Can it handle visitors?</summary>
     <p class="design-note" data-i18n="trafficNote">No GA/Search Console access, so no traffic guesses. Only: can it receive and measure visitors?</p>
     <div id="traffic-readiness"></div>
     </details>
 
-    <details class="fold-block result-fold"><summary data-i18n="growthTitle">Growth checklist (manual work)</summary>
+    <details class="fold-block result-fold" id="growth-fold"><summary data-i18n="growthTitle">Growth checklist (manual work)</summary>
     <p class="design-note" id="growth-note"></p>
     <ol id="growth-checklist" class="growth-list"></ol>
     </details>

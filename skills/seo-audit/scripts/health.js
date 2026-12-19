@@ -20,19 +20,55 @@ import { buildActionPlan } from "./priority.js";
 import { securityChecks, securityScore, SECURITY_BOUNDARY } from "./security.js";
 import { siteTypeChecks } from "./site-type-checks.js";
 import { growthChecklist } from "./growth.js";
+import { detectDesignDirection } from "./intent.js";
 
 export function enrichReport(report, html, { cssTexts = [], scriptTexts = [], renderedMetrics = null, headers = {}, sensitive = null, httpsRedirect = null, robotsTxt = null, llmsTxt = null } = {}) {
-  const staticChecks = staticDesignSignals(html, cssTexts);
+  const designDirection = detectDesignDirection(html, cssTexts);
+  const designAdjust = report.intent?.source !== "user"
+    || report.intent?.mode !== "public";
+  const staticChecks = staticDesignSignals(html, cssTexts, {
+    dualTheme: designAdjust && designDirection.dualTheme
+      && designDirection.confidence === "strong",
+  });
   const renderedChecks = renderedMetrics ? analyzeRenderedMetrics(renderedMetrics) : [];
   const designChecks = [...renderedChecks, ...staticChecks];
   const siteType = classifySite(html, report.finalUrl || report.url || "");
   const tracking = detectTracking(html, scriptTexts);
-  const readiness = trafficReadiness(report, tracking);
-  const monetization = monetizationPlan({ report, siteType, tracking, designChecks });
+  const privateMode = report.intent?.mode === "private";
+  // Private/internal pages: no traffic, monetization or growth advice —
+  // pushing visitors at a page with personal data is the opposite of
+  // what it is for.
+  const readiness = privateMode ? null : trafficReadiness(report, tracking);
+  const monetization = privateMode ? null
+    : monetizationPlan({ report, siteType, tracking, designChecks });
   const secChecks = securityChecks({
     headers, html, finalUrl: report.finalUrl || report.url || "",
     httpsRedirect, sensitive,
   });
+  if (privateMode) {
+    const pii = report.intent.pii || { phones: 0, addresses: 0 };
+    const hits = pii.phones + pii.addresses;
+    secChecks.push({
+      id: "pii-exposure", source: "security",
+      status: hits > 0 ? "warn" : "pass", severity: "critical",
+      title: { en: "Personal data on a reachable page", zh: "可連到的頁面上有個資" },
+      evidence: {
+        en: hits > 0
+          ? `Heuristic count: ${pii.phones} phone-like, ${pii.addresses} address-like pattern(s). Anyone with the link can read them; noindex only keeps search engines out. Values are not copied into this report.`
+          : "No phone/address shapes detected (heuristic).",
+        zh: hits > 0
+          ? `啟發式計數：電話型 ${pii.phones} 處、地址型 ${pii.addresses} 處。拿到連結的人都看得到，noindex 只擋搜尋引擎。本報告不複製內容。`
+          : "未偵測到電話／地址型態（啟發式）。",
+      },
+      evidenceText: hits > 0 ? `電話型 ${pii.phones} 處、地址型 ${pii.addresses} 處` : "未偵測到個資型態",
+      fix: {
+        en: "Keep noindex. Put the page behind login or an unguessable link, and clear old data on a schedule. Do not add sitemap/OG/structured data to this page.",
+        zh: "保持 noindex。頁面加登入或不可猜的連結，舊資料定期清掉。不要給這頁加 sitemap／OG／結構化資料。",
+      },
+      verify: { en: "Re-run in private mode; exposure warning should be gone or accepted.", zh: "用隱私模式重測；外露提醒消失或已確認接受。" },
+      effortHours: 1,
+    });
+  }
   const actionPlan = buildActionPlan({ report, designChecks, securityChecks: secChecks });
 
   return {
@@ -67,7 +103,7 @@ export function enrichReport(report, html, { cssTexts = [], scriptTexts = [], re
         : null,
     },
     siteType,
-    siteTypeChecks: siteTypeChecks({ type: siteType.type, html, robotsTxt, llmsTxt }),
+    siteTypeChecks: privateMode ? null : siteTypeChecks({ type: siteType.type, html, robotsTxt, llmsTxt }),
     tracking,
     trafficReadiness: readiness,
     security: {
@@ -76,7 +112,8 @@ export function enrichReport(report, html, { cssTexts = [], scriptTexts = [], re
       boundary: SECURITY_BOUNDARY,
     },
     monetization,
-    growth: growthChecklist(siteType.type),
+    growth: privateMode ? null : growthChecklist(siteType.type),
+    designDirection,
     actionPlan,
   };
 }
