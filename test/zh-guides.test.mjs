@@ -97,6 +97,15 @@ test("palette clustering merges similar shades, keeps distinct hues apart", () =
   assert.match(check.evidence.zh, /合併相近色後 .* 3 種顏色（原始顏色值 4 種/);
 });
 
+test("own stylesheet passes the palette check (dogfooding guard)", () => {
+  // v1.16.3: print greys and chart colours consolidated into tokens;
+  // the site must pass its own d-palette rule, not just preach it.
+  const css = read("assets/style.css");
+  const check = staticDesignSignals("<html><body>x</body></html>", [css])
+    .find((c) => c.id === "d-palette");
+  assert.equal(check.status, "pass", check.evidence.en);
+});
+
 test("share text carries the three scores when a report exists", () => {
   const report = { score: 94, design: { score: 88 }, security: { score: 100 }, finalUrl: "https://example.com/" };
   const zhShare = buildShareData(report, "zh", "fallback");

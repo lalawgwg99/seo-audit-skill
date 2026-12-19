@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.16.3 — 2026-12-19
+
+Palette consolidation, dogfooding our own check: the site's design
+score was 94 because d-palette counted 17 colours (23 raw). Print
+greys now reuse the ink/muted/line tokens, chart colours are named
+--dim-* tokens, and the unknown grey merges into muted. Result:
+13 colours (14 raw), palette check passes, design score 100.
+No threshold change; text contrast improves everywhere it moved.
+
 ## 1.16.2 — 2026-12-18
 
 gradeLabel guard: a missing score (null/undefined/NaN) now reads
