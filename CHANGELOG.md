@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.17.2 — 2026-12-19
+
+Republish of 1.17.1, which was reserved by npm staged publishing and
+never went live. Same package contents; version bumped so the npm
+release can publish directly. No checker behaviour change.
+
 ## 1.17.1 — 2026-12-19
 
 Published on npm as `seo-audit-skill`: `npx -y seo-audit-skill` starts
