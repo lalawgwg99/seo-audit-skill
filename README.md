@@ -1,4 +1,4 @@
-# Site Health Check — SEO Audit Skill + Checker
+# AuditGo — SEO Audit Skill + Checker
 
 **Paste a URL, see what to fix first.** A free website checker and
 SEO audit tool: SEO, design and security scores, every issue with
@@ -9,7 +9,7 @@ AI agent skill, a zero-dependency CLI, and the web page. Site-type
 and monetization advice is judgement from page signals, shown with
 its reasoning — not presented as measured fact.
 
-![Site Health Check home page on desktop: paste a URL, see what to fix first](evidence/cut-1440-home.png)
+![AuditGo home page on desktop: paste a URL, see what to fix first](evidence/cut-1440-home.png)
 
 ![Example report card: example.com scored 48/100 with dimension bars](assets/share-report-example.png)
 

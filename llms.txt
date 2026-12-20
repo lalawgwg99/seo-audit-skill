@@ -1,4 +1,4 @@
-# Site Health Check
+# AuditGo
 
 > Free single-page website health check. Paste a URL and get an SEO score
 > (26 scored checks + 2 info-only), design signals from HTML/CSS, a site-type

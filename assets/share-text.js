@@ -9,13 +9,13 @@ export function buildShareData(report, lang, fallbackText) {
   const finalUrl = report?.finalUrl;
   const hasScores = [seo, design, security].every((n) => Number.isFinite(n));
   if (!hasScores || !finalUrl) {
-    return { title: "Site Health Check", text: fallbackText, url: "https://audit.taicalc.com/" };
+    return { title: "AuditGo", text: fallbackText, url: "https://audit.taicalc.com/" };
   }
   const text = lang === "zh"
     ? `我的網站 SEO ${seo}、設計 ${design}、安全 ${security}，你的幾分？`
     : `My site scored SEO ${seo}, design ${design}, security ${security}. What does yours score?`;
   return {
-    title: "Site Health Check",
+    title: "AuditGo",
     text,
     url: `https://audit.taicalc.com/?url=${encodeURIComponent(finalUrl)}`,
   };
