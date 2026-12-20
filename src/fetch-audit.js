@@ -250,6 +250,109 @@ export async function fetchText(url, resolveCheck) {
   }
 }
 
+// --- Favicon file probe (v1.19.1) ---
+// Browsers and Bing read /favicon.ico directly, iOS reads
+// apple-touch-icon, Android/install reads manifest icons — declaring
+// an SVG alone leaves those showing a default or stale icon. Missing
+// files must be distinguished from SPA fallbacks (200 + index.html is
+// NOT an icon) and from unverifiable (403/429/5xx/timeout -> null,
+// never scored as missing). Existence + signature only.
+async function fetchIconFile(url, resolveCheck) {
+  try {
+    let u = validateUrl(url);
+    let resp;
+    for (let hop = 0; ; hop++) {
+      if (resolveCheck) await resolveCheck(u.hostname);
+      resp = await fetch(u.toString(), {
+        redirect: "manual",
+        headers: { "user-agent": UA, accept: "image/*,*/*;q=0.8" },
+        signal: AbortSignal.timeout(8000),
+      });
+      const loc = resp.headers.get("location");
+      if (resp.status < 300 || resp.status >= 400 || !loc) break;
+      if (hop >= MAX_REDIRECTS) return null;
+      u = validateUrl(new URL(loc, u).toString());
+    }
+    if (resp.status === 404 || resp.status === 410) return false;
+    if (!resp.ok) return null; // WAF/rate-limit: unverifiable
+    const ct = (resp.headers.get("content-type") || "").toLowerCase();
+    if (ct.startsWith("text/html")) return false; // SPA fallback page
+    // Read only the head bytes for the magic signature.
+    let head = new Uint8Array(0);
+    const reader = resp.body?.getReader?.();
+    if (reader) {
+      const { value } = await reader.read();
+      head = value ? value.slice(0, 512) : head;
+      try { await reader.cancel(); } catch { /* done */ }
+    } else {
+      const buf = new Uint8Array(await resp.arrayBuffer());
+      head = buf.slice(0, 512);
+    }
+    if (head.length === 0) return false;
+    const isIco = head[0] === 0x00 && head[1] === 0x00 && (head[2] === 0x01 || head[2] === 0x02) && head[3] === 0x00;
+    const isPng = head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47;
+    const isJpeg = head[0] === 0xff && head[1] === 0xd8;
+    const isGif = head[0] === 0x47 && head[1] === 0x49 && head[2] === 0x46;
+    const isWebp = head.length > 12 && head[0] === 0x52 && head[1] === 0x49 && head[8] === 0x57 && head[9] === 0x45;
+    const headText = new TextDecoder("utf-8", { fatal: false }).decode(head).trimStart().toLowerCase();
+    const isSvg = headText.startsWith("<svg") || (headText.startsWith("<?xml") && headText.includes("<svg"));
+    if (isIco || isPng || isJpeg || isGif || isWebp || isSvg) return true;
+    // Unknown bytes: trust an image content-type, distrust the rest
+    // (a JSON/text error body with HTTP 200 is not an icon).
+    return ct.startsWith("image/") ? true : false;
+  } catch (err) {
+    if (err?.code === "blocked-url") return null; // SSRF guard refused: unverifiable, not missing
+    return null;
+  }
+}
+
+function declaredHref(html, relName) {
+  const tags = html.match(/<link\b[^>]*>/gi) || [];
+  for (const tag of tags) {
+    const rel = (tag.match(/rel\s*=\s*(?:"([^"]*)"|'([^']*)'|(\S+))/i) || []).slice(1).find(Boolean) || "";
+    if (rel.toLowerCase().split(/\s+/).includes(relName)) {
+      return (tag.match(/href\s*=\s*(?:"([^"]*)"|'([^']*)'|(\S+))/i) || []).slice(1).find(Boolean) || null;
+    }
+  }
+  return null;
+}
+
+// probeFaviconFiles(origin, html, finalUrl, resolveCheck) ->
+// { ico: true|false|null, appleTouch: true|false|null,
+//   manifest: { found, sizes[] } | null }
+export async function probeFaviconFiles(origin, html, finalUrl, resolveCheck) {
+  const appleHref = declaredHref(html, "apple-touch-icon");
+  const manifestHref = declaredHref(html, "manifest");
+  const resolve = (href, fallback) => {
+    try { return new URL(href || fallback, finalUrl).toString(); }
+    catch { return fallback; }
+  };
+  const [ico, appleTouch, manifest] = await Promise.all([
+    fetchIconFile(`${origin}/favicon.ico`, resolveCheck),
+    fetchIconFile(resolve(appleHref, `${origin}/apple-touch-icon.png`), resolveCheck),
+    (async () => {
+      if (!manifestHref) return { found: false, sizes: [] };
+      const res = await fetchText(resolve(manifestHref, `${origin}/site.webmanifest`), resolveCheck)
+        .catch(() => ({ error: "blocked" }));
+      if (res.error) return null; // unverifiable
+      if (res.absent || !res.text || /<html[\s>]/i.test(res.text.slice(0, 256))) {
+        return { found: false, sizes: [] };
+      }
+      try {
+        const data = JSON.parse(res.text);
+        const sizes = (Array.isArray(data.icons) ? data.icons : [])
+          .flatMap((icon) => String(icon?.sizes || "").split(/\s+/))
+          .map((s) => parseInt(s, 10))
+          .filter((n) => Number.isFinite(n) && n > 0);
+        return { found: true, sizes };
+      } catch {
+        return { found: true, sizes: [] }; // declared but invalid JSON
+      }
+    })(),
+  ]);
+  return { ico, appleTouch, manifest };
+}
+
 // Probe well-known sensitive paths once per site: existence + content
 // signature only, content itself is never returned. SPA fallbacks that
 // answer 200 + index.html for every path do not match any signature.
@@ -318,11 +421,17 @@ export async function auditFetchedPage(page, opts = {}) {
   }
   const origin = new URL(page.finalUrl).origin;
   if (opts.lean && opts.siteContext) {
+    // Favicon files are site-level: probe once, reuse for every page.
+    if (!opts.siteContext.faviconFiles) {
+      opts.siteContext.faviconFiles = await probeFaviconFiles(
+        origin, page.html, page.finalUrl, opts.resolveCheck);
+    }
     const report = analyze(page.html, {
       url: rawUrl, finalUrl: page.finalUrl, status: page.status,
       redirectCount: page.redirectCount, loadMs: page.loadMs, htmlBytes: page.htmlBytes,
       robotsTxt: opts.siteContext.robotsTxt, sitemap: opts.siteContext.sitemap,
       llmsTxt: opts.siteContext.llmsTxt || { found: false },
+      faviconFiles: opts.siteContext.faviconFiles,
       intent: opts.intent, headers: page.headers || {},
     });
     // Shared stylesheet cache: lean pages reuse CSS fetched once per
@@ -425,10 +534,12 @@ export async function auditFetchedPage(page, opts = {}) {
     }
   }
 
+  const faviconFiles = await probeFaviconFiles(origin, page.html, page.finalUrl, opts.resolveCheck);
   const report = analyze(page.html, {
     url: rawUrl, finalUrl: page.finalUrl, status: page.status,
     redirectCount: page.redirectCount, loadMs: page.loadMs, htmlBytes: page.htmlBytes,
-    robotsTxt, sitemap, llmsTxt, intent: opts.intent, headers: page.headers || {},
+    robotsTxt, sitemap, llmsTxt, faviconFiles,
+    intent: opts.intent, headers: page.headers || {},
   });
   const doProbe = opts.securityProbe !== false;
   const [sensitive, httpsRedirect] = doProbe

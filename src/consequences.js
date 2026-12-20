@@ -71,8 +71,8 @@ export const CONSEQUENCES = {
     en: "Too many heavy scripts make phones wait; visitors leave before the page works.",
   },
   favicon: {
-    zh: "分頁和搜尋結果沒有小圖示，看起來像沒做完的網站，信任感打折。",
-    en: "No favicon in tabs or search results looks unfinished and costs trust.",
+    zh: "分頁和搜尋結果沒有小圖示（或只有宣告、缺實檔，Bing 會顯示舊圖標），看起來像沒做完的網站，信任感打折。",
+    en: "No favicon in tabs or search results (or declared but the files are missing, so Bing shows a stale icon) looks unfinished and costs trust.",
   },
   // SEO — performance & mobile
   "load-time": {

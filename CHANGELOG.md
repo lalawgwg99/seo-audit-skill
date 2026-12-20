@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.19.1 — 2026-12-20
+
+Favicon files, checked and shipped. The favicon check no longer
+trusts the declaration alone: the fetcher probes /favicon.ico,
+apple-touch-icon and the declared web manifest (content-type +
+magic bytes — an SPA fallback answering 200 + index.html is not an
+icon, and a WAF-blocked probe is unverifiable, never penalised).
+Declared + .ico + apple-touch-icon + manifest 192/512 icons = pass;
+verified gaps = warn naming each missing file (SVG-only sites were
+showing a default or stale icon in Bing); nothing at all = fail.
+An empty data-URI declaration (example.com's "no favicon" idiom)
+does not count as an icon. Private mode still skips the check.
+Calibration: example.com unchanged at SEO 48 / design 75 / security
+70; our own site scored 99 under the new check before this release
+and is back to 100 now that the files ship: favicon.ico (16/32/48),
+apple-touch-icon 180, icon-192/512 PNG and site.webmanifest on
+every page, same S/ mark as the existing SVG.
+
 ## 1.19.0 — 2026-12-20
 
 Competitor-gap release + new home at audit.taicalc.com (old

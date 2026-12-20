@@ -2,6 +2,8 @@
 // analyze(html, ctx) -> { score, grade, dimensions[], checks[], priorities[] }
 // ctx: { url, finalUrl, status, redirectCount, loadMs, htmlBytes,
 //        robotsTxt: {found, text} | null, sitemap: {found, url} | null,
+//        faviconFiles: { ico, appleTouch, manifest } | null (probed
+//        icon files; per-part null = unverifiable, never penalised),
 //        viaProxy: boolean }
 // A check is pass | warn | fail | unknown. Unknown checks are excluded
 // from the denominator so a limited fetch path never inflates or deflates
@@ -135,8 +137,8 @@ const TEXT = {
     zh: ["Script 重量", "每支外部 script 在手機上都要下載加解析。打包、延遲載入，或拿掉這頁用不到的 script。"],
   },
   favicon: {
-    en: ["Favicon", "Add a favicon (rel=\"icon\"); it shows in tabs, bookmarks and search results and signals a maintained site."],
-    zh: ["網站小圖示 favicon", "加上 favicon（rel=\"icon\"），分頁、書籤和搜尋結果都會顯示，也是網站有在維護的訊號。"],
+    en: ["Favicon (declared + files)", "Declare rel=\"icon\" AND ship the files: /favicon.ico (16/32/48), apple-touch-icon 180×180, and a web manifest with 192×192 + 512×512 icons. An SVG-only declaration leaves Bing and older browsers showing a default or stale icon."],
+    zh: ["網站小圖示 favicon（宣告＋實檔）", "除了宣告 rel=\"icon\"，實檔也要齊：/favicon.ico（16/32/48）、apple-touch-icon 180×180、manifest 含 192×192 與 512×512。只宣告 SVG，Bing 和舊瀏覽器會顯示預設或舊圖標。"],
   },
   "og-basic": {
     en: ["Open Graph title/description", "Add og:title and og:description so shared links show a proper preview."],
@@ -550,9 +552,60 @@ export function analyze(html, ctx = {}) {
   else if (landmarks.length >= 2) set("landmarks", "warn", `${landmarks.join(", ")} (missing: ${["header","nav","main","footer"].filter((t) => !landmarks.includes(t)).join(", ")})`);
   else set("landmarks", "fail", landmarks.length ? landmarks.join(", ") : "no semantic landmarks");
 
-  const favicon = linkTags.find((t) => /rel\s*=\s*["'][^"']*icon/i.test(t));
-  if (favicon) set("favicon", "pass", (attr(favicon, "href") || "declared").slice(0, 70));
-  else set("favicon", "fail", "no rel=icon declared");
+  // Favicon: declaration alone is not enough (v1.19.1). Bing and older
+  // browsers read /favicon.ico directly; iOS reads apple-touch-icon;
+  // Android/install prompts read manifest icons. ctx.faviconFiles is
+  // probed by the fetcher (content-type + magic bytes — SPA fallbacks
+  // answer 200 + index.html for missing files, which is NOT an icon).
+  // Per-part null = unverifiable (WAF/timeout): never penalised, the
+  // same unknown principle as every other check. No probe at all
+  // (proxy path, autofix) keeps the old declared-or-not grading.
+  {
+    const iconLink = linkTags.find((tag) => {
+      const rel = (attr(tag, "rel") || "").toLowerCase();
+      if (!rel.split(/\s+/).includes("icon")) return false;
+      // <link rel=icon href=data:,> is the "no favicon, stop asking"
+      // idiom (example.com) — an empty data URI is not an icon.
+      const href = (attr(tag, "href") || "").trim();
+      return href !== "" && !/^data:[;,]?$/i.test(href);
+    });
+    const appleDeclared = linkTags.some((tag) =>
+      (attr(tag, "rel") || "").toLowerCase().split(/\s+/).includes("apple-touch-icon"));
+    const ff = ctx.faviconFiles ?? null;
+    if (!ff) {
+      if (iconLink) set("favicon", "pass", `${(attr(iconLink, "href") || "declared").slice(0, 60)} (declared; icon files not probed on this path)`);
+      else set("favicon", "fail", "no rel=icon declared");
+    } else {
+      const missing = [];
+      if (!iconLink) missing.push("no rel=icon declared");
+      if (ff.ico === false) missing.push("/favicon.ico missing (Bing/older browsers show a default or stale icon)");
+      const appleOk = appleDeclared || ff.appleTouch === true;
+      if (!appleOk && ff.appleTouch === false) missing.push("apple-touch-icon missing (iOS home-screen icon)");
+      let manifestOk = false;
+      if (ff.manifest) {
+        const sizes = ff.manifest.sizes || [];
+        manifestOk = ff.manifest.found && sizes.some((s) => s >= 192) && sizes.some((s) => s >= 512);
+        if (!manifestOk) missing.push(ff.manifest.found
+          ? `manifest icons incomplete (sizes: ${sizes.join(", ") || "none"}; want 192 + 512)`
+          : "no web manifest with 192 + 512 icons");
+      }
+      const unverifiable = [ff.ico, ff.appleTouch].filter((v) => v === null).length
+        + (ff.manifest === null ? 1 : 0);
+      const present = [
+        iconLink && "rel=icon declared",
+        ff.ico === true && "/favicon.ico present",
+        appleOk && "apple-touch-icon present",
+        manifestOk && "manifest 192+512 icons",
+      ].filter(Boolean).join(", ");
+      if (!iconLink && ff.ico !== true) {
+        set("favicon", "fail", missing.join("; ") || "no favicon");
+      } else if (missing.length === 0) {
+        set("favicon", "pass", present + (unverifiable ? ` (${unverifiable} part(s) unverifiable, not penalised)` : ""));
+      } else {
+        set("favicon", "warn", `${present || "partial"}; missing: ${missing.join("; ")}`);
+      }
+    }
+  }
 
   // AI search / training crawler policy (robots.txt)
   const robotsGroups = ctx.robotsTxt ? parseRobots(ctx.robotsTxt.text || "") : null;
