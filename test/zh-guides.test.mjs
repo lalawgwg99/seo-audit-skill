@@ -11,7 +11,7 @@ const read = (p) => readFileSync(new URL(p, root), "utf8");
 const index = read("index.html");
 const zh = read("zh/index.html");
 const sitemap = read("sitemap.xml");
-const guides = ["guide/seo-checklist.html", "guide/security-headers.html", "guide/seo-aeo-geo.html"];
+const guides = ["guide/seo-checklist.html", "guide/security-headers.html", "guide/seo-aeo-geo.html", "guide/website-health-check.html", "guide/seo-common-mistakes.html", "guide/website-security-check.html"];
 
 test("zh page exists, is Traditional Chinese, defaults to zh", () => {
   assert.ok(existsSync(new URL("zh/index.html", root)));
@@ -130,4 +130,33 @@ test("header has exactly one language switch (toggle, no duplicate link)", () =>
     assert.ok(!header.includes('>English</a>'), "no duplicate English link in header");
   }
   assert.ok(!zh.includes("網址不存。"), "plain wording");
+});
+
+test("all guides cross-link each other and home lists all six", () => {
+  const slugs = guides.map((g) => g.replace("guide/", "").replace(".html", ""));
+  for (const g of guides) {
+    const html = read(g);
+    for (const s of slugs) {
+      if (g.includes(s)) continue;
+      assert.ok(html.includes(`href="${s}"`), `${g} -> ${s}`);
+    }
+  }
+  for (const s of slugs) {
+    assert.ok(index.includes(`href="guide/${s}"`), `index -> ${s}`);
+    assert.ok(zh.includes(`href="../guide/${s}"`), `zh -> ${s}`);
+    assert.ok(read("llms.txt").includes(`https://audit.taicalc.com/guide/${s}`), `llms -> ${s}`);
+  }
+});
+
+test("new guide FAQ schema matches visible FAQ text", () => {
+  for (const g of guides.slice(3)) {
+    const html = read(g);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">\n(.*)\n<\/script>/s)[1]);
+    const faq = ld["@graph"].find((x) => x["@type"] === "FAQPage");
+    assert.ok(faq.mainEntity.length >= 3, g);
+    for (const q of faq.mainEntity) {
+      assert.ok(html.includes(`<h3>${q.name}</h3>`), `${g} visible q`);
+      assert.ok(html.includes(q.acceptedAnswer.text), `${g} visible a`);
+    }
+  }
 });

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>網站安全檢查：被駭怎麼辦，先查哪幾件</title>
+<meta name="description" content="網站安全檢查白話版：被駭先做什麼、安全標頭、敏感檔案外露、弱密碼與更新、備份，逐件講怎麼查怎麼修。">
+<link rel="canonical" href="https://audit.taicalc.com/guide/website-security-check">
+<meta property="og:title" content="網站安全檢查：被駭怎麼辦，先查哪幾件">
+<meta property="og:description" content="被駭先別慌：止血順序和日常安全檢查，一篇講完。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://audit.taicalc.com/guide/website-security-check">
+<meta property="og:image" content="https://audit.taicalc.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="網站安全檢查：被駭怎麼辦，先查哪幾件">
+<meta name="twitter:description" content="被駭先別慌：止血順序和日常安全檢查，一篇講完。">
+<meta name="twitter:image" content="https://audit.taicalc.com/assets/og.png">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#0c0f0d">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"網站安全檢查：被駭怎麼辦，先查哪幾件","inLanguage":"zh-Hant","mainEntityOfPage":"https://audit.taicalc.com/guide/website-security-check"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"安全分數滿分，就不會被駭嗎？","acceptedAnswer":{"@type":"Answer","text":"不代表。滿分表示公開看得到的那層設定沒漏。程式漏洞、弱密碼、沒更新的外掛，外部檢查不一定看得出來，還是要靠更新和密碼習慣。"}},{"@type":"Question","name":"被駭了要不要跟客人講？","acceptedAnswer":{"@type":"Answer","text":"如果客人資料可能外流，要講，而且要快。講清發生什麼、你做了什麼、客人該改什麼密碼。隱瞞被發現，信任一次歸零。"}},{"@type":"Question","name":"怎麼查自己的站安不安全？","acceptedAnswer":{"@type":"Answer","text":"把網址貼到網站健檢工具，安全科會查標頭、敏感檔案外露、混合內容，逐項附證據。更深的滲透測試要找專業資安公司，工具不會假裝能做。"}}]}]}
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../zh/">SITE·HEALTH</a>
+  <nav class="cat-nav" aria-label="主導覽">
+    <a class="cat-btn cat-link" href="../zh/">網站健檢</a>
+    <a class="cat-btn cat-link" href="../zh/?cat=repo">倉庫健檢</a>
+    <a class="cat-btn cat-link" href="../zh/?cat=tools">小工具</a>
+    <a class="cat-btn cat-link is-active" href="seo-checklist" aria-current="page">指南</a>
+  </nav>
+  <span class="top-links">
+    <a href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener">GitHub</a>
+    <a href="../" aria-label="English">EN</a>
+  </span>
+</header>
+<main class="guide-main">
+  <h1>網站安全檢查</h1>
+  <p class="lede">網站被駭最怕兩件事：慌著亂改，把證據和備份一起弄丟；或以為沒事，客人資料繼續外流。這篇講被駭的止血順序，和平常該查的安全項目。想先看自己站公開看得到的安全設定，貼到<a href="../zh/">網站健檢工具</a>，安全那一科逐項列證據。標頭細節看<a href="security-headers">安全標頭指南</a>。</p>
+  <div class="guide-cta-block">
+    <p>不用先讀完。把網址貼進工具，先看你的站缺哪幾項，再回來照著修。</p>
+    <a class="cta-link" href="../zh/">檢測我的網站</a>
+  </div>
+  <details class="guide-toc guide-toc-fold">
+    <summary>目錄：共 7 項（點開跳到該項）</summary>
+    <ol>
+    <li><a href="#hacked-first">被駭了，先做這四步</a></li>
+    <li><a href="#headers">安全標頭：公開看得到的防線</a></li>
+    <li><a href="#exposed-files">敏感檔案外露：.env、備份檔、.git</a></li>
+    <li><a href="#passwords">弱密碼和沒開兩步驟</a></li>
+    <li><a href="#updates">程式和外掛沒更新</a></li>
+    <li><a href="#backup">備份：被駭時唯一的後悔藥</a></li>
+    <li><a href="#https">HTTPS 和混合內容</a></li>
+    </ol>
+  </details>
+
+  <h2 id="hacked-first">1. 被駭了，先做這四步</h2>
+  <p><strong>1. 先截圖留證據：</strong>異常畫面、跳轉網址、後台陌生帳號，先拍下來再動手。</p>
+  <p><strong>2. 改密碼：</strong>後台、主機、資料庫、FTP 全部換新密碼，開兩步驟驗證。駭客留的後門常藏在沒改的帳號裡。</p>
+  <p><strong>3. 用乾淨備份還原：</strong>還原到被駭之前的備份，不要在中毒的站上逐檔刪，刪不乾淨。</p>
+  <p><strong>4. 更新全部：</strong>架站程式、外掛、主題全部更新到最新。被駭最常見原因就是舊版漏洞沒補。</p>
+
+  <h2 id="headers">2. 安全標頭：公開看得到的防線</h2>
+  <p>安全標頭是伺服器回應裡的幾行設定，告訴瀏覽器怎麼保護客人：HSTS 強制加密連線、CSP 限制能載入的程式、X-Frame-Options 防別人把你的站嵌進假頁面。</p>
+  <p>缺了不會馬上被駭，但等於門沒上鎖。怎麼加看<a href="security-headers">安全標頭指南</a>，查自己的貼工具就好。</p>
+
+  <h2 id="exposed-files">3. 敏感檔案外露：.env、備份檔、.git</h2>
+  <p>有些檔案不該讓任何人下載：設定檔（.env 裡常有資料庫密碼和金鑰）、網站備份壓縮檔、.git 資料夾。這些被搜尋引擎或掃描程式找到，等於把鑰匙掛門口。</p>
+  <p><strong>怎麼查：</strong>工具的安全科會探測這些路徑存不存在，只報存在與否，不回傳內容。查到外露，立刻把檔案移出公開目錄並換掉裡面的密碼金鑰。</p>
+
+  <h2 id="passwords">4. 弱密碼和沒開兩步驟</h2>
+  <p>後台密碼用生日、公司電話、123456，是被駭的頭號原因之一。管理員帳號更要開兩步驟驗證，密碼被猜到也進不去。</p>
+  <p>離職員工的帳號記得關。很多站是被舊帳號進去的。</p>
+
+  <h2 id="updates">5. 程式和外掛沒更新</h2>
+  <p>架站程式和外掛的漏洞一公開，掃描程式就全網找舊版。更新不是新功能，是補洞。</p>
+  <p>開自動更新，或固定每月檢查一次。更新前先備份，更新壞了能還原。</p>
+
+  <h2 id="backup">6. 備份：被駭時唯一的後悔藥</h2>
+  <p>備份要放在站外（雲端硬碟、另一台主機），只放同一台主機，被駭時一起被刪。至少留一份被駭前幾天的版本。</p>
+  <p>沒備份的站被駭，只能重做。備份是便宜的保險。</p>
+
+  <h2 id="https">7. HTTPS 和混合內容</h2>
+  <p>網址是 https 但頁面裡載入 http 的圖片或程式，瀏覽器會警告甚至擋掉，客人看到警告就不敢留資料。</p>
+  <p><strong>怎麼查：</strong>工具會列出混合內容的來源。修法是把那些連結改成 https，或換掉來源。</p>
+
+  <div class="guide-cta-block">
+    <p><strong>修完想確認？</strong>把網址貼回工具複測，看哪幾項變成通過。</p>
+    <a class="cta-link" href="../zh/">檢測我的網站</a>
+  </div>
+  <h2>常見問題</h2>
+  <h3>安全分數滿分，就不會被駭嗎？</h3>
+  <p>不代表。滿分表示公開看得到的那層設定沒漏。程式漏洞、弱密碼、沒更新的外掛，外部檢查不一定看得出來，還是要靠更新和密碼習慣。</p>
+  <h3>被駭了要不要跟客人講？</h3>
+  <p>如果客人資料可能外流，要講，而且要快。講清發生什麼、你做了什麼、客人該改什麼密碼。隱瞞被發現，信任一次歸零。</p>
+  <h3>怎麼查自己的站安不安全？</h3>
+  <p>把網址貼到網站健檢工具，安全科會查標頭、敏感檔案外露、混合內容，逐項附證據。更深的滲透測試要找專業資安公司，工具不會假裝能做。</p>
+</main>
+<footer>
+  <span>SITE·HEALTH</span>
+  <a href="../zh/">網站健檢工具</a>
+  <a href="website-health-check">網站健檢怎麼做</a>
+  <a href="seo-checklist">SEO 檢查清單</a>
+  <a href="seo-common-mistakes">SEO 常見錯誤</a>
+  <a href="seo-aeo-geo">SEO、AEO、GEO</a>
+  <a href="security-headers">安全標頭指南</a>
+  <a href="../privacy">隱私</a>
+  <a href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener">GitHub</a>
+  <a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a>
+</footer>
+<script>if (matchMedia("(min-width: 761px)").matches) document.querySelector(".guide-toc-fold")?.setAttribute("open", "");</script>
+</body>
+</html>

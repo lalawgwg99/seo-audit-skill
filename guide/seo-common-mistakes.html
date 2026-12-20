@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO 常見錯誤：做了反而扣分的 8 件事</title>
+<meta name="description" content="SEO 常見錯誤白話整理：關鍵字堆砌、買連結、假評價標記、全站同標題、拿掉 noindex 等，做了反而扣分的事一次講清。">
+<link rel="canonical" href="https://audit.taicalc.com/guide/seo-common-mistakes">
+<meta property="og:title" content="SEO 常見錯誤：做了反而扣分的 8 件事">
+<meta property="og:description" content="好心做壞事的 SEO 錯誤，做了反而扣分，逐件講為什麼。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://audit.taicalc.com/guide/seo-common-mistakes">
+<meta property="og:image" content="https://audit.taicalc.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SEO 常見錯誤：做了反而扣分的 8 件事">
+<meta name="twitter:description" content="好心做壞事的 SEO 錯誤，做了反而扣分，逐件講為什麼。">
+<meta name="twitter:image" content="https://audit.taicalc.com/assets/og.png">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#0c0f0d">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"SEO 常見錯誤：做了反而扣分的 8 件事","inLanguage":"zh-Hant","mainEntityOfPage":"https://audit.taicalc.com/guide/seo-common-mistakes"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"SEO 做錯了，改回來排名會恢復嗎？","acceptedAnswer":{"@type":"Answer","text":"多數會，但要時間。先把錯誤拿掉（堆砌、假標記、買的連結），再把地基補好，然後等搜尋引擎重新抓取。被人工處置的要在 Search Console 申訴。"}},{"@type":"Question","name":"怎麼知道自己的站中了哪幾件？","acceptedAnswer":{"@type":"Answer","text":"把網址貼到網站健檢工具，報告會逐項列出證據。假標記、全站同標題、手機版問題這些都查得到。"}},{"@type":"Question","name":"請人做 SEO，怎麼判斷有沒有被騙？","acceptedAnswer":{"@type":"Answer","text":"問三件事：做什麼、為什麼、怎麼驗證。保證排名、賣秘訣、講不出驗證方式的，不要買。"}}]}]}
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../zh/">SITE·HEALTH</a>
+  <nav class="cat-nav" aria-label="主導覽">
+    <a class="cat-btn cat-link" href="../zh/">網站健檢</a>
+    <a class="cat-btn cat-link" href="../zh/?cat=repo">倉庫健檢</a>
+    <a class="cat-btn cat-link" href="../zh/?cat=tools">小工具</a>
+    <a class="cat-btn cat-link is-active" href="seo-checklist" aria-current="page">指南</a>
+  </nav>
+  <span class="top-links">
+    <a href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener">GitHub</a>
+    <a href="../" aria-label="English">EN</a>
+  </span>
+</header>
+<main class="guide-main">
+  <h1>SEO 常見錯誤</h1>
+  <p class="lede">SEO 做錯比沒做更傷：有些事短期看起來有效，長期被搜尋引擎降權；有些是好心補設定，卻把不該公開的頁面推上搜尋結果。這篇整理最常見的 8 件，逐件講為什麼扣分、正確做法是什麼。想先看自己的站中了哪幾件，貼到<a href="../zh/">網站健檢工具</a>查。地基清單看<a href="seo-checklist">SEO 檢查清單</a>。</p>
+  <div class="guide-cta-block">
+    <p>不用先讀完。把網址貼進工具，先看你的站缺哪幾項，再回來照著修。</p>
+    <a class="cta-link" href="../zh/">檢測我的網站</a>
+  </div>
+  <details class="guide-toc guide-toc-fold">
+    <summary>目錄：共 8 項（點開跳到該項）</summary>
+    <ol>
+    <li><a href="#keyword-stuffing">關鍵字堆砌</a></li>
+    <li><a href="#buy-links">買連結、交換連結農場</a></li>
+    <li><a href="#fake-schema">假評價、假問答標記</a></li>
+    <li><a href="#same-title">全站同一標題同一摘要</a></li>
+    <li><a href="#remove-noindex">把內部頁的 noindex 拿掉</a></li>
+    <li><a href="#geo-hype">買 GEO 秘訣、AI 能見度分數</a></li>
+    <li><a href="#thin-pages">批量產薄內容頁</a></li>
+    <li><a href="#ignore-mobile">只看電腦版，手機版沒人管</a></li>
+    </ol>
+  </details>
+
+  <h2 id="keyword-stuffing">1. 關鍵字堆砌</h2>
+  <p>把同一個詞塞滿標題和內文，例如「台北水電 台北水電推薦 台北水電維修」。搜尋引擎早就看得出來，客人看了也不信任。</p>
+  <p><strong>正確做法：</strong>標題寫給客人看，重要字自然出現一次就好。內文回答客人真的會問的問題。</p>
+
+  <h2 id="buy-links">2. 買連結、交換連結農場</h2>
+  <p>花錢買一堆網站連到你，短期排名可能動，Google 的垃圾連結政策明文禁止，抓到會降權，嚴重的整站消失。</p>
+  <p><strong>正確做法：</strong>寫客人願意分享的內容、把自己登錄到正規目錄、跟同業自然互連。慢，但不會一夜歸零。</p>
+
+  <h2 id="fake-schema">3. 假評價、假問答標記</h2>
+  <p>結構化資料裡寫五星評價，但頁面上根本沒有評價；或問答標記寫的跟頁面內容不一致。Google 官方明講標記必須跟可見內容一致，自家評價標自己也不會顯示星等，假的可能被人工處置。</p>
+  <p><strong>正確做法：</strong>標記只寫頁面上真的有的東西。沒有評價就不要標評價。</p>
+
+  <h2 id="same-title">4. 全站同一標題同一摘要</h2>
+  <p>每一頁標題都叫「公司名稱」，摘要全站同一句。搜尋引擎分不出哪頁講什麼，客人搜到也不知道點哪個。</p>
+  <p><strong>正確做法：</strong>每頁標題講清這頁賣什麼、幫誰，摘要每頁自己寫一句。</p>
+
+  <h2 id="remove-noindex">5. 把內部頁的 noindex 拿掉</h2>
+  <p>noindex 是「不要收錄這頁」的宣告，內部工具、含客戶資料的頁面靠它擋搜尋。有些檢查工具不分青紅皂白叫你拿掉，照做等於把個資送上 Google。</p>
+  <p><strong>正確做法：</strong>先分清這頁是要公開還是要隱私。要隱私的頁，noindex 留著，只查安全。原理看<a href="website-health-check">網站健檢怎麼做</a>的隱私段。</p>
+
+  <h2 id="geo-hype">6. 買 GEO 秘訣、AI 能見度分數</h2>
+  <p>有人賣「讓 ChatGPT 引用你的秘訣」和 AI 能見度分數。Google 官方明說沒有 GEO 秘訣，基礎 SEO 就是方法；llms.txt 官方也明言搜尋不使用。引用率沒有工具能精確量測，給你分數的多半是估計。</p>
+  <p><strong>正確做法：</strong>把地基打好：AI 爬蟲沒被擋、結構化資料完整、內容回答真問題。對照看<a href="seo-aeo-geo">SEO、AEO、GEO 白話講懂</a>。</p>
+
+  <h2 id="thin-pages">7. 批量產薄內容頁</h2>
+  <p>用 AI 一天產一百篇沒人看的文章灌頁面，以為頁面多排名就好。內容沒回答任何問題，搜尋引擎不會給流量，還拖慢整站被抓取的速度。</p>
+  <p><strong>正確做法：</strong>一篇回答一個客人真搜的問題，寫到客人看完不用再搜。寧可少而準。</p>
+
+  <h2 id="ignore-mobile">8. 只看電腦版，手機版沒人管</h2>
+  <p>多數客人用手機搜尋。字太小、按鈕太擠、要左右滑，客人直接離開，搜尋引擎也把手機版當主要版本看。</p>
+  <p><strong>正確做法：</strong>用手機打開自己的站走一遍：字至少 14px、按鈕至少 44px 高、內容不貼齊螢幕邊。</p>
+
+  <div class="guide-cta-block">
+    <p><strong>修完想確認？</strong>把網址貼回工具複測，看哪幾項變成通過。</p>
+    <a class="cta-link" href="../zh/">檢測我的網站</a>
+  </div>
+  <h2>常見問題</h2>
+  <h3>SEO 做錯了，改回來排名會恢復嗎？</h3>
+  <p>多數會，但要時間。先把錯誤拿掉（堆砌、假標記、買的連結），再把地基補好，然後等搜尋引擎重新抓取。被人工處置的要在 Search Console 申訴。</p>
+  <h3>怎麼知道自己的站中了哪幾件？</h3>
+  <p>把網址貼到網站健檢工具，報告會逐項列出證據。假標記、全站同標題、手機版問題這些都查得到。</p>
+  <h3>請人做 SEO，怎麼判斷有沒有被騙？</h3>
+  <p>問三件事：做什麼、為什麼、怎麼驗證。保證排名、賣秘訣、講不出驗證方式的，不要買。</p>
+</main>
+<footer>
+  <span>SITE·HEALTH</span>
+  <a href="../zh/">網站健檢工具</a>
+  <a href="website-health-check">網站健檢怎麼做</a>
+  <a href="seo-checklist">SEO 檢查清單</a>
+  <a href="seo-aeo-geo">SEO、AEO、GEO</a>
+  <a href="security-headers">安全標頭指南</a>
+  <a href="website-security-check">網站安全檢查</a>
+  <a href="../privacy">隱私</a>
+  <a href="https://github.com/lalawgwg99/seo-audit-skill" rel="noopener">GitHub</a>
+  <a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a>
+</footer>
+<script>if (matchMedia("(min-width: 761px)").matches) document.querySelector(".guide-toc-fold")?.setAttribute("open", "");</script>
+</body>
+</html>
