@@ -157,8 +157,6 @@ const I18N = {
     scopeTagsCrawl: (n, total) => `Sampled ${n} of ${total} pages · passive security check · design is a static estimate`,
     p0Title: "Fix list",
     p0None: "Nothing to fix. See below.",
-    summarySingle: (p0) => p0 ? `Fix these ${p0} most urgent items first` : "No urgent items — see the suggestions below",
-    summaryCrawl: (p0) => p0 ? `Fix these ${p0} most urgent items first` : "No urgent items — see the suggestions below",
     retest: "Re-test",
     tabP0: "P0 most urgent", tabP1: "P1 suggested", tabP2: "P2 later",
     techEvidence: "Technical evidence",
@@ -351,8 +349,6 @@ const I18N = {
     scopeTagsCrawl: (n, total) => `抽樣 ${n}/${total} 頁・被動安全檢查・設計為靜態估計`,
     p0Title: "先修清單",
     p0None: "沒有要修的，先看下面。",
-    summarySingle: (p0) => p0 ? `先修 ${p0} 件最急項目` : "沒有最急項目，先看下面建議",
-    summaryCrawl: (p0) => p0 ? `先修 ${p0} 件最急項目` : "沒有最急項目，先看下面建議",
     retest: "重測",
     tabP0: "P0 最急", tabP1: "P1 建議", tabP2: "P2 次要",
     techEvidence: "技術證據",
@@ -892,6 +888,44 @@ function animateCounts(root) {
     animateCount(el, Number(el.dataset.count)));
 }
 
+
+// Design rule (2026-12-21): a score needs a judgment sentence under it —
+// the most serious thing and what to fix first — plus the assumption
+// line (scope-tags) right below, so nobody has to guess what the number
+// means. Single page: most serious = highest-impact P0; fix first =
+// P0[0] (best impact per hour). Crawl: tiers are sorted by affected
+// pages, so P0[0] is both. No P0: name the next item; nothing at all:
+// say it is healthy.
+function judgmentLine(tiers, crawl = false) {
+  const zh = lang === "zh";
+  const p0 = tiers?.P0 || [];
+  const rest = [...(tiers?.P1 || []), ...(tiers?.P2 || [])];
+  if (!p0.length && !rest.length) {
+    return zh ? "沒有要修的急件——分數健康，維持就好。"
+      : "Nothing urgent to fix — scores are healthy; keep it up.";
+  }
+  if (!p0.length) {
+    const t = rest[0].title[lang];
+    return zh ? `沒有最急項目；下一件先看「${t}」。`
+      : `No urgent items; look at \u201c${t}\u201d next.`;
+  }
+  const first = p0[0];
+  const worst = crawl ? first
+    : [...p0].sort((a, b) => (b.impact || 0) - (a.impact || 0))[0];
+  const count = zh ? `共 ${p0.length} 件最急項目`
+    : `${p0.length} urgent item${p0.length === 1 ? "" : "s"}`;
+  if (worst.id === first.id) {
+    const pages = crawl && first.affectedPages
+      ? (zh ? `（影響 ${first.affectedPages} 頁）` : ` (affects ${first.affectedPages} page${first.affectedPages === 1 ? "" : "s"})`)
+      : "";
+    return zh ? `最嚴重的是「${worst.title.zh}」${pages}，先修它——${count}。`
+      : `Most serious: \u201c${worst.title.en}\u201d${pages} — fix it first (${count}).`;
+  }
+  return zh
+    ? `最嚴重的是「${worst.title.zh}」；先修「${first.title.zh}」（影響大、工時短）——${count}。`
+    : `Most serious: \u201c${worst.title.en}\u201d; fix \u201c${first.title.en}\u201d first (big impact, short job) — ${count}.`;
+}
+
 async function render(report) {
   await loadEngine();
   lastReport = report;
@@ -1025,10 +1059,9 @@ async function render(report) {
       (report.design ? ` · ${I18N[lang].designScoreLabel}: ${report.design.score ?? "—"}/100` : "")
     : "";
 
-  const p0Items = plan?.tiers?.P0 || [];
   $("summary-line").textContent = report.blockedByWaf
     ? $("grade").textContent
-    : I18N[lang].summarySingle(p0Items.length);
+    : judgmentLine(plan?.tiers);
   const intentBanner = $("intent-banner");
   if (intentBanner) {
     const intent = report.intent;
@@ -1203,8 +1236,7 @@ function renderCrawl(r) {
     animateCount($(id), value);
   }
   $("crawl-scope-tags").textContent = I18N[lang].scopeTagsCrawl(r.auditedPages, r.totalDiscovered);
-  const crawlP0 = r.actionPlan?.tiers?.P0 || [];
-  $("crawl-summary").textContent = I18N[lang].summaryCrawl(crawlP0.length);
+  $("crawl-summary").textContent = judgmentLine(r.actionPlan?.tiers, true);
   $("crawl-retest-summary").textContent = `${r.homeUrl} · ${I18N[lang].resultModeCrawl}`;
   $("crawl-worst-note").hidden = !(typeof r.minScore === "number" && r.minScore >= 90);
   $("crawl-url").textContent = r.homeUrl;

@@ -62,8 +62,10 @@ test("gemini-fixes: result page tabs, accordion, retest bar, unlock slot", () =>
   // job id only in the technical-evidence line, not the title row
   assert.doesNotMatch(app, /<span class="job-tag">/);
   assert.match(app, /techEvidence: "技術證據"/);
-  // summary does not repeat the three scores
-  assert.match(app, /summarySingle: \(p0\) => p0 \? `先修 \$\{p0\} 件最急項目`/);
+  // summary is a judgment sentence under the scores (2026-12-21 design
+  // rule), not a repeat of the three scores or a bare count
+  assert.match(app, /function judgmentLine\(tiers, crawl = false\)/);
+  assert.match(app, /最嚴重的是/);
 });
 
 test("gemini-fixes: evidence and titles in plain Chinese", () => {
