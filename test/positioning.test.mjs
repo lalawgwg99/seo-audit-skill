@@ -5,10 +5,10 @@ const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 const html = read("../index.html"), zh = read("../zh/index.html"), app = read("../assets/app.js");
 
 test("positioning: one line on home page, en and zh, static matches i18n", () => {
-  assert.match(app, /每件附證據，一鍵複製給 AI 修/);
-  assert.match(zh, /每件附證據，一鍵複製給 AI 修/);
-  assert.match(app, /fix list with evidence — copy it to your AI to fix/);
-  assert.match(html, /fix list with evidence — copy it to your AI to fix/);
+  assert.match(app, /每件附證據，施工單複製給 AI 修/);
+  assert.match(zh, /每件附證據，施工單複製給 AI 修/);
+  assert.match(app, /every issue with evidence, copy the fix list to your AI/);
+  assert.match(html, /every issue with evidence, copy the fix list to your AI/);
   assert.match(app, /不嚇人、不賣課/);
   assert.match(zh, /不嚇人、不賣課/);
   assert.match(app, /No scare tactics/);

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>網站安全檢查：被駭怎麼辦，先查哪幾件</title>
+<title>網站被駭了嗎？先查這幾件</title>
 <meta name="description" content="網站安全檢查白話版：被駭先做什麼、安全標頭、敏感檔案外露、弱密碼與更新、備份，逐件講怎麼查怎麼修。">
 <link rel="canonical" href="https://audit.taicalc.com/guide/website-security-check">
-<meta property="og:title" content="網站安全檢查：被駭怎麼辦，先查哪幾件">
+<meta property="og:title" content="網站被駭了嗎？先查這幾件">
 <meta property="og:description" content="被駭先別慌：止血順序和日常安全檢查，一篇講完。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://audit.taicalc.com/guide/website-security-check">
@@ -14,7 +14,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="網站安全檢查：被駭怎麼辦，先查哪幾件">
+<meta name="twitter:title" content="網站被駭了嗎？先查這幾件">
 <meta name="twitter:description" content="被駭先別慌：止血順序和日常安全檢查，一篇講完。">
 <meta name="twitter:image" content="https://audit.taicalc.com/assets/og.png?v=20261220">
 <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
@@ -25,7 +25,7 @@
 <meta name="theme-color" content="#0c0f0d">
 <link rel="stylesheet" href="../assets/style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"網站安全檢查：被駭怎麼辦，先查哪幾件","inLanguage":"zh-Hant","mainEntityOfPage":"https://audit.taicalc.com/guide/website-security-check"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"安全分數滿分，就不會被駭嗎？","acceptedAnswer":{"@type":"Answer","text":"不代表。滿分表示公開看得到的那層設定沒漏。程式漏洞、弱密碼、沒更新的外掛，外部檢查不一定看得出來，還是要靠更新和密碼習慣。"}},{"@type":"Question","name":"被駭了要不要跟客人講？","acceptedAnswer":{"@type":"Answer","text":"如果客人資料可能外流，要講，而且要快。講清發生什麼、你做了什麼、客人該改什麼密碼。隱瞞被發現，信任一次歸零。"}},{"@type":"Question","name":"怎麼查自己的站安不安全？","acceptedAnswer":{"@type":"Answer","text":"把網址貼到網站健檢工具，安全科會查標頭、敏感檔案外露、混合內容，逐項附證據。更深的滲透測試要找專業資安公司，工具不會假裝能做。"}}]}]}
+{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"網站被駭了嗎？先查這幾件","inLanguage":"zh-Hant","mainEntityOfPage":"https://audit.taicalc.com/guide/website-security-check"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"安全分數滿分，就不會被駭嗎？","acceptedAnswer":{"@type":"Answer","text":"不代表。滿分表示公開看得到的那層設定沒漏。程式漏洞、弱密碼、沒更新的外掛，外部檢查不一定看得出來，還是要靠更新和密碼習慣。"}},{"@type":"Question","name":"被駭了要不要跟客人講？","acceptedAnswer":{"@type":"Answer","text":"如果客人資料可能外流，要講，而且要快。講清發生什麼、你做了什麼、客人該改什麼密碼。隱瞞被發現，信任一次歸零。"}},{"@type":"Question","name":"怎麼查自己的站安不安全？","acceptedAnswer":{"@type":"Answer","text":"把網址貼到網站健檢工具，安全科會查標頭、敏感檔案外露、混合內容，逐項附證據。更深的滲透測試要找專業資安公司，工具不會假裝能做。"}}]}]}
 </script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-C1LRLC0LBD"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-C1LRLC0LBD');</script>
@@ -45,7 +45,7 @@
   </span>
 </header>
 <main class="guide-main">
-  <h1>網站安全檢查</h1>
+  <h1>網站被駭了嗎？</h1>
   <p class="lede">網站被駭最怕兩件事：慌著亂改，把證據和備份一起弄丟；或以為沒事，客人資料繼續外流。這篇講被駭的止血順序，和平常該查的安全項目。想先看自己站公開看得到的安全設定，貼到<a href="../zh/">網站健檢工具</a>，安全那一科逐項列證據。標頭細節看<a href="security-headers">安全標頭指南</a>。</p>
   <div class="guide-cta-block">
     <p>不用先讀完。把網址貼進工具，先看你的站缺哪幾項，再回來照著修。</p>

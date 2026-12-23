@@ -7,14 +7,14 @@ const desc = (html) => html.match(/<meta name="description" content="([^"]+)"/)[
 
 test("zh homepage title is Traditional Chinese high-intent", () => {
   const zh = read("zh/index.html");
-  assert.equal(title(zh), "AuditGo 網站健檢｜貼上網址，免費檢測 SEO、設計與安全問題");
+  assert.equal(title(zh), "AuditGo 網站健檢｜網站搜尋不到？貼網址免費查卡在哪");
   assert.match(desc(zh), /免費網站健檢工具/);
-  assert.match(zh, /og:title" content="AuditGo 網站健檢｜貼上網址，免費檢測 SEO、設計與安全問題"/);
+  assert.match(zh, /og:title" content="AuditGo 網站健檢｜網站搜尋不到？貼網址免費查卡在哪"/);
 });
 
 test("en homepage title carries search keywords", () => {
   const en = read("index.html");
-  assert.equal(title(en), "AuditGo — Free Website Health Check: SEO, Design & Security");
+  assert.equal(title(en), "AuditGo — Website Not Showing on Google? Free Health Check");
   assert.match(desc(en), /Free website checker/);
   assert.ok(desc(en).length <= 160);
 });

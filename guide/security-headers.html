@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>安全標頭白話版：HSTS、CSP 各擋什麼、怎麼加</title>
+<title>瀏覽器說網站不安全？安全標頭白話版</title>
 <meta name="description" content="安全標頭白話說明：HSTS、CSP、X-Frame-Options、X-Content-Type-Options、Referrer-Policy、Permissions-Policy，每個講擋什麼、怎麼查、怎麼加。">
 <link rel="canonical" href="https://audit.taicalc.com/guide/security-headers">
-<meta property="og:title" content="安全標頭白話版：HSTS、CSP 各擋什麼、怎麼加">
+<meta property="og:title" content="瀏覽器說網站不安全？安全標頭白話版">
 <meta property="og:description" content="每個安全標頭講擋什麼、怎麼查、怎麼加。加完貼回工具複測。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://audit.taicalc.com/guide/security-headers">
@@ -14,7 +14,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="安全標頭白話版：HSTS、CSP 各擋什麼、怎麼加">
+<meta name="twitter:title" content="瀏覽器說網站不安全？安全標頭白話版">
 <meta name="twitter:description" content="每個安全標頭講擋什麼、怎麼查、怎麼加。加完貼回工具複測。">
 <meta name="twitter:image" content="https://audit.taicalc.com/assets/og.png?v=20261220">
 <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="../assets/style.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"Article","headline":"安全標頭白話版：HSTS、CSP 各擋什麼、怎麼加","inLanguage":"zh-Hant","mainEntityOfPage":"https://audit.taicalc.com/guide/security-headers"},
+{"@type":"Article","headline":"瀏覽器說網站不安全？安全標頭白話版","inLanguage":"zh-Hant","mainEntityOfPage":"https://audit.taicalc.com/guide/security-headers"},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"安全標頭加了會不會把網站弄壞？","acceptedAnswer":{"@type":"Answer","text":"多數不會。HSTS、X-Content-Type-Options、Referrer-Policy、Permissions-Policy 加了通常沒副作用。CSP 要小心，寫太嚴會擋掉自己的圖片和程式，先用寬鬆版或 report-only 模式試。"}},
 {"@type":"Question","name":"安全分數滿分就代表網站不會被駭嗎？","acceptedAnswer":{"@type":"Answer","text":"不代表。安全標頭只是公開看得到的設定，滿分表示這層沒漏。程式漏洞、弱密碼、沒更新的套件，標頭看不出來。"}},
@@ -51,7 +51,7 @@
   </span>
 </header>
 <main class="guide-main">
-  <h1>安全標頭白話版</h1>
+  <h1>瀏覽器說網站不安全？</h1>
   <p class="lede">安全標頭是伺服器回應時附的一張小紙條，告訴瀏覽器「這個站要這樣保護」。加了客人完全無感，少了卻可能被鑽空子。先把網址貼到<a href="../zh/">網站健檢工具</a>看自己缺哪幾個，再回來照著補。</p>
 
   <div class="guide-cta-block">
