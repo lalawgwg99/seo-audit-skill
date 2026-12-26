@@ -142,3 +142,162 @@ export function leadCheck(html, { finalUrl = "" } = {}) {
     },
   };
 }
+
+// --- Taiwan local check ("台灣在地檢查") ------------------------------
+// Independent subject, never folded into the SEO total. Heuristic:
+// it reads the page HTML (plus an optional og:image reachability
+// probe: true = image fetched, false = missing/not an image,
+// null/undefined = not probed or unverifiable, never penalised).
+// It cannot simulate LINE's actual preview or cache, cannot see
+// external CSS font stacks, and does not judge whether the business
+// targets Taiwan — pages with no Chinese content get unknown items
+// excluded from the denominator instead of a fake low score.
+function metaProp(html, prop) {
+  const tags = html.match(/<meta\b[^>]*>/gi) || [];
+  for (const tag of tags) {
+    const p = attr(tag, "property") || attr(tag, "name");
+    if (p && p.toLowerCase() === prop) return attr(tag, "content");
+  }
+  return null;
+}
+
+export function taiwanCheck(html, { finalUrl = "", ogImageProbe = undefined, cssText = "" } = {}) {
+  const checks = [];
+  const add = (id, weight, status, evidence, en, zh, fixEn, fixZh) =>
+    checks.push({ id, weight, status, evidence, title: { en, zh }, fix: { en: fixEn, zh: fixZh } });
+  const text = html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ");
+  const cjk = (text.match(/[\u4e00-\u9fff]/g) || []).length;
+  const hasChinese = cjk >= 20;
+
+  // 1. LINE share image: LINE reads og:image like Facebook; a missing,
+  // relative or unreachable image means the shared link shows no card.
+  const ogImage = metaProp(html, "og:image");
+  const ogW = Number(metaProp(html, "og:image:width")) || 0;
+  const ogH = Number(metaProp(html, "og:image:height")) || 0;
+  if (!ogImage) {
+    add("tw-line-share", 3, "fail",
+      { en: "no og:image — links shared to LINE show no preview card", zh: "沒有 og:image，連結傳到 LINE 不會出現預覽卡" },
+      "LINE share image (og:image)", "LINE 分享圖（og:image）",
+      "Add og:image at 1200x630 with og:image:width/height declared. LINE caches previews, so test with a fresh URL parameter after fixing.",
+      "加上 1200×630 的 og:image 並宣告寬高。LINE 會快取預覽，修完用新參數網址測試。");
+  } else if (ogImageProbe === false) {
+    add("tw-line-share", 3, "fail",
+      { en: `og:image declared but the file could not be fetched as an image: ${ogImage}`, zh: `og:image 有宣告，但抓不到圖片檔：${ogImage}` },
+      "LINE share image (og:image)", "LINE 分享圖（og:image）",
+      "Fix the og:image URL so it returns a real image file (not a 404 or an HTML fallback page).",
+      "修好 og:image 網址，讓它回傳真正的圖片檔（不是 404 或 HTML 假頁）。");
+  } else {
+    const relative = !/^https?:\/\//i.test(ogImage);
+    const insecure = /^http:\/\//i.test(ogImage) && finalUrl.startsWith("https://");
+    const dimsOk = ogW >= 1200 && ogH >= 630;
+    const probeNote = ogImageProbe === true
+      ? { en: "image file fetched OK", zh: "圖片檔抓得到" }
+      : { en: "reachability not probed on this path (not penalised)", zh: "此路徑未探測圖片可達性（不扣分）" };
+    if (relative || insecure || !dimsOk) {
+      const why = relative ? { en: "relative URL (LINE may not resolve it)", zh: "相對路徑（LINE 可能解析不到）" }
+        : insecure ? { en: "http image on an https page", zh: "https 頁面卻用 http 圖片" }
+        : { en: `declared size ${ogW || "?"}x${ogH || "?"} (want 1200x630 declared)`, zh: `宣告尺寸 ${ogW || "?"}×${ogH || "?"}（應宣告 1200×630）` };
+      add("tw-line-share", 3, "warn",
+        { en: `${why.en}; ${probeNote.en}`, zh: `${why.zh}；${probeNote.zh}` },
+        "LINE share image (og:image)", "LINE 分享圖（og:image）",
+        "Use an absolute https og:image URL at 1200x630 and declare og:image:width/height.",
+        "og:image 用完整的 https 網址、1200×630，並宣告寬高。");
+    } else {
+      add("tw-line-share", 3, "pass",
+        { en: `og:image ${ogW}x${ogH} declared, absolute https; ${probeNote.en}. LINE's actual preview/cache is not simulated.`,
+          zh: `og:image 已宣告 ${ogW}×${ogH}、完整 https 網址；${probeNote.zh}。LINE 實際預覽與快取未模擬。` },
+        "LINE share image (og:image)", "LINE 分享圖（og:image）",
+        "Keep it. After changing the image, share a URL with a fresh parameter — LINE caches the old preview.",
+        "保持現狀。換圖後用新參數網址分享，LINE 會快取舊預覽。");
+    }
+  }
+
+  // 2. Language declaration: zh-Hant / zh-TW tells search and browsers
+  // this is Traditional Chinese for Taiwan, not generic/simplified.
+  // (?<![-\w]) so data-default-lang="zh" is not mistaken for lang.
+  const langAttr = (html.match(/<html\b[^>]*?(?<![-\w])lang\s*=\s*(?:"([^"]*)"|'([^']*)')/i) || []).slice(1).find(Boolean) || "";
+  if (!hasChinese && !/^zh/i.test(langAttr)) {
+    add("tw-lang", 2, "unknown",
+      { en: `lang="${langAttr || "(none)"}", little Chinese content — Taiwan targeting not judged`, zh: `lang="${langAttr || "（未宣告）"}"，中文內容少，不判斷是否主攻台灣` },
+      "Traditional Chinese declared (lang)", "宣告繁體中文（lang）",
+      "If this page targets Taiwan, declare lang=\"zh-Hant\" (or zh-TW).",
+      "若這頁主攻台灣，宣告 lang=\"zh-Hant\"（或 zh-TW）。");
+  } else if (/^zh-(hant|tw|hk|mo)\b/i.test(langAttr)) {
+    add("tw-lang", 2, "pass",
+      { en: `lang="${langAttr}" declares Traditional Chinese`, zh: `lang="${langAttr}" 已宣告繁體中文` },
+      "Traditional Chinese declared (lang)", "宣告繁體中文（lang）",
+      "Keep it.", "保持現狀。");
+  } else if (/^zh-(hans|cn|sg)\b/i.test(langAttr)) {
+    add("tw-lang", 2, "fail",
+      { en: `lang="${langAttr}" declares Simplified Chinese on a Chinese page`, zh: `lang="${langAttr}" 宣告的是簡體中文` },
+      "Traditional Chinese declared (lang)", "宣告繁體中文（lang）",
+      "For Taiwan readers declare lang=\"zh-Hant\" and use Traditional characters.",
+      "給台灣讀者看請宣告 lang=\"zh-Hant\" 並使用繁體字。");
+  } else {
+    add("tw-lang", 2, "warn",
+      { en: `lang="${langAttr || "(none)"}" does not declare Traditional Chinese (heuristic)`, zh: `lang="${langAttr || "（未宣告）"}" 沒宣告繁體中文（啟發式）` },
+      "Traditional Chinese declared (lang)", "宣告繁體中文（lang）",
+      "Declare lang=\"zh-Hant\" (or zh-TW) so search engines and browsers treat this as Traditional Chinese.",
+      "宣告 lang=\"zh-Hant\"（或 zh-TW），搜尋與瀏覽器才知道這是繁體中文。");
+  }
+
+  // 3. Traditional-Chinese font stack (heuristic: page HTML + inline
+  // styles only; external CSS is not read here, so "not found" is a
+  // warning to check, never a fail).
+  const tcFont = /noto\s*(sans|serif)\s*tc|microsoft\s*jhenghei|pingfang\s*tc|source\s*han\s*(sans|serif)\s*tw|dfkai-sb|pmingliu/i.test(html + "\n" + cssText);
+  if (!hasChinese) {
+    add("tw-font", 2, "unknown",
+      { en: "little Chinese content — font stack not judged", zh: "中文內容少，不判斷字型" },
+      "Traditional Chinese font stack", "繁中字型設定",
+      "If the page adds Chinese, include a TC font (Noto Sans TC / Microsoft JhengHei / PingFang TC) in the stack.",
+      "若頁面加中文，字型堆疊請含繁中字型（Noto Sans TC／微軟正黑體／蘋方繁）。");
+  } else if (tcFont) {
+    add("tw-font", 2, "pass",
+      { en: "TC font found in page HTML or same-origin CSS", zh: "頁面 HTML 或同源 CSS 有繁中字型" },
+      "Traditional Chinese font stack", "繁中字型設定",
+      "Keep the TC font in the stack so glyphs render in Traditional forms.",
+      "字型堆疊保留繁中字型，字形才會是繁體寫法。");
+  } else {
+    add("tw-font", 2, "warn",
+      { en: "no TC font name in page HTML or same-origin CSS (heuristic — cross-origin CSS is not read)", zh: "頁面 HTML 與同源 CSS 找不到繁中字型名（啟發式——跨域 CSS 未讀）" },
+      "Traditional Chinese font stack", "繁中字型設定",
+      "Check your CSS font stack includes Noto Sans TC, Microsoft JhengHei or PingFang TC; without it some devices fall back to Simplified glyph forms.",
+      "確認 CSS 字型堆疊有 Noto Sans TC、微軟正黑體或蘋方繁；沒有的話部分裝置會用簡體字形顯示。");
+  }
+
+  // 4. Taiwan contact channel: LINE link or a Taiwan-format phone.
+  const line = /href\s*=\s*["'][^"']*(lin\.ee|line\.me|page\.line\.me)/i.test(html);
+  const twPhone = /href\s*=\s*["']tel:\+?886/i.test(html)
+    || /href\s*=\s*["']tel:0[2-9]\d{7,9}/i.test(html);
+  const found = [line && "LINE", twPhone && "Taiwan phone (tel:)"].filter(Boolean);
+  if (found.length) {
+    add("tw-contact", 2, "pass",
+      { en: `found: ${found.join(", ")}`, zh: `找到：${found.join("、")}` },
+      "LINE / Taiwan phone contact", "LINE／台灣電話聯絡方式",
+      "Keep at least one tappable LINE or phone link visible on mobile.",
+      "手機上至少留一個點得下去的 LINE 或電話連結。");
+  } else if (hasChinese) {
+    add("tw-contact", 2, "warn",
+      { en: "no LINE link or Taiwan-format tel: link on this page (heuristic — contact may live on another page)", zh: "這頁沒有 LINE 連結或台灣格式電話連結（啟發式——聯絡方式可能在別頁）" },
+      "LINE / Taiwan phone contact", "LINE／台灣電話聯絡方式",
+      "Taiwan customers expect LINE or a tappable phone number. Add one where they can reach it in one tap.",
+      "台灣客人習慣 LINE 或點了就打的電話。在一鍵可達處加上。");
+  } else {
+    add("tw-contact", 2, "unknown",
+      { en: "little Chinese content — Taiwan contact not judged", zh: "中文內容少，不判斷台灣聯絡方式" },
+      "LINE / Taiwan phone contact", "LINE／台灣電話聯絡方式",
+      "If you sell to Taiwan, add a LINE link or tappable Taiwan phone number.",
+      "若賣給台灣客人，加 LINE 連結或點得下去的台灣電話。");
+  }
+
+  return {
+    score: scoreOf(checks),
+    checks,
+    ogImageProbe: ogImageProbe ?? null,
+    note: {
+      en: "Taiwan check is an independent heuristic subject, not part of the SEO total. It reads page HTML plus same-origin CSS (cross-origin CSS fonts are not seen), and LINE's actual preview/cache is not simulated — share the link to LINE once to confirm. Pages with little Chinese content are not judged on Taiwan targeting.",
+      zh: "台灣在地檢查是獨立科目、啟發式，不併入 SEO 總分。只讀頁面 HTML 與同源 CSS（跨域 CSS 的字型看不到），LINE 實際預覽與快取未模擬——自己傳一次到 LINE 確認最準。中文內容少的頁面不判斷是否主攻台灣。",
+    },
+  };
+}

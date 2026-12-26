@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.20.0 — 2026-12-27
+
+Moat items 2/4/5. (1) Work orders per AI tool: the fix list now
+formats for Claude (repo + tests, tagged task/rules/jobs), ChatGPT
+(no repo access — complete files/diffs, ask before inventing, one
+job at a time) or Cursor (editor-applied edits, @-mention files
+first). Switch on the result page (single + crawl), remembered on
+device; per-job and per-tier segment copy use the same format, and
+every format ends with a tick-off checklist + retest instruction.
+(2) Taiwan local check, an independent heuristic subject beside AI
+readiness and lead check, never folded into the SEO total: LINE
+share image (og:image declared 1200x630, absolute https, file
+actually fetched as an image — unverifiable probes never penalised),
+Traditional Chinese lang declaration, TC font stack (HTML +
+same-origin CSS), LINE / Taiwan phone contact. Pages with little
+Chinese content are not judged on Taiwan targeting. LINE's actual
+preview/cache is not simulated. (3) Score history trend: last 20
+runs per URL in this browser's localStorage only, never uploaded,
+with a trend line, a plain data table and a clear button.
+Calibration unchanged: example.com SEO 48 / design 75 / security 70
+(Taiwan 0 — no share image, other items not judged); our own site
+100/100/100, Taiwan 89 (no LINE/phone contact, honestly).
+
 ## 1.19.1 — 2026-12-20
 
 Favicon files, checked and shipped. The favicon check no longer

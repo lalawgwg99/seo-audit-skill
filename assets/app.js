@@ -1,5 +1,6 @@
 import { RECOMMENDATIONS, CONTACT_EMAIL } from "./config.js";
 import { buildShareData } from "./share-text.js";
+import { buildWorkOrder, buildJobOrder, AI_TOOLS, AI_TOOL_LABEL } from "./work-order.js";
 
 // The audit engine (~220KB of modules) is only needed after the user
 // runs an audit (rendering consequences, proxy fallback, autofix list),
@@ -50,7 +51,12 @@ const I18N = {
     sampleFix2: "No main heading (H1): visitors and Google cannot tell what the page is about.",
     sampleNote: "Real check of example.com: 10 P0 items, the two most urgent shown.",
     sampleBtn: "Full example report",
-    subjectsTitle: "AI readiness + lead check", layoutTitle: "Where issues live (schematic)",
+    subjectsTitle: "AI readiness + lead check + Taiwan check", taiwanSubject: "Taiwan local check",
+    aiToolLabel: "Fix list for which AI:", fixPromptFor: (t) => `Copy for ${t} to fix`,
+    trendTitle: "Score history (this device only)",
+    trendNote: "Stored only in this browser (localStorage), never uploaded. Clear it any time.",
+    trendOnce: "First check of this URL on this device — check again after fixing and the trend line appears here.",
+    trendClear: "Clear history for this URL", trendSeo: "SEO", trendDesign: "Design", trendSecurity: "Security", layoutTitle: "Where issues live (schematic)",
     aiSubject: "AI readiness", leadSubject: "Lead check (lost orders)",
     sampleDemoFold: "What the report looks like (tap to open)",
     sampleDemoBody: "Real check of example.com: SEO 48, design 75, security 70. A fix-first list of 10 P0 items, each with evidence; one tap copies the work order to your AI, then retest to see what got fixed. That is what you get — all free, no sign-up.",
@@ -242,7 +248,12 @@ const I18N = {
     sampleFix2: "沒有大標題（H1）：客人與 Google 都看不出這頁在講什麼。",
     sampleNote: "example.com 的真實檢測，共 10 件 P0，先秀最急兩件。",
     sampleBtn: "完整範例報告",
-    subjectsTitle: "AI 就緒度＋漏單檢查", layoutTitle: "問題在哪個區塊（示意圖）",
+    subjectsTitle: "AI 就緒度＋漏單檢查＋台灣在地檢查", taiwanSubject: "台灣在地檢查",
+    aiToolLabel: "施工單給哪個 AI：", fixPromptFor: (t) => `複製給 ${t} 照著修`,
+    trendTitle: "歷史趨勢（只存在這台裝置）",
+    trendNote: "只存在這台裝置的瀏覽器（localStorage），不上傳。隨時可清除。",
+    trendOnce: "這台裝置第一次測這個網址——修完再測一次，趨勢線就會出現在這裡。",
+    trendClear: "清除這個網址的歷史", trendSeo: "SEO", trendDesign: "設計", trendSecurity: "安全", layoutTitle: "問題在哪個區塊（示意圖）",
     aiSubject: "AI 就緒度", leadSubject: "漏單檢查",
     sampleDemoFold: "示範報告長這樣（點開）",
     sampleDemoBody: "example.com 真實檢測：SEO 48、設計 75、安全 70。先修清單 10 件 P0，每件附證據；施工單一鍵複製給 AI，修完回來複測看修好幾件。這就是你測完拿到的東西，全部免費、不用註冊。",
@@ -423,6 +434,25 @@ let lastCrawl = null;
 let auditMode = "single"; // "single" | "crawl"
 let intentChoice = "auto"; // "auto" | "public" | "private"
 let compareInfo = null; // { prev, date } from localStorage, set once per audit
+// Which AI the fix list ("施工單") is formatted for. Remembered on
+// this device only; formats differ because the tools work differently.
+let aiTool = (() => { try { const v = localStorage.getItem("site-health:ai-tool"); return AI_TOOLS.includes(v) ? v : "claude"; } catch { return "claude"; } })();
+function renderAiToolSwitch() {
+  document.querySelectorAll("[data-ai-tool-switch]").forEach((el) => {
+    el.innerHTML = AI_TOOLS.map((t) =>
+      `<button type="button" class="ai-tool-btn${t === aiTool ? " is-active" : ""}" data-ai-tool="${t}" aria-pressed="${t === aiTool}">${AI_TOOL_LABEL[t]}</button>`).join("");
+  });
+  for (const id of ["fixprompt-btn", "crawl-fixprompt-btn"]) {
+    const btn = $(id); if (btn) btn.textContent = I18N[lang].fixPromptFor(AI_TOOL_LABEL[aiTool]);
+  }
+}
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest?.("[data-ai-tool]");
+  if (!btn) return;
+  aiTool = btn.dataset.aiTool;
+  try { localStorage.setItem("site-health:ai-tool", aiTool); } catch { /* optional */ }
+  renderAiToolSwitch();
+});
 const $ = (id) => document.getElementById(id);
 
 function applyLang() {
@@ -432,6 +462,7 @@ function applyLang() {
     if (I18N[lang][key]) el.textContent = I18N[lang][key];
   });
   $("lang-toggle").textContent = lang === "zh" ? "EN" : "繁中";
+  renderAiToolSwitch();
   if (xSimReady) { renderXSimInputs(); runXSim(); if (lastXDraft) renderXDraft(lastXDraft); }
   if (lastReport) renderAutofix();
   if (lastCrawl) renderCrawl(lastCrawl);
@@ -657,14 +688,10 @@ const consequenceOf = (c) => c.consequence || engine?.consequenceFor(c.id) || nu
 // One self-contained segment per job: paste to any AI and it can fix
 // just this item. Tier segments bundle one priority level.
 function jobPrompt(c, siteUrl) {
-  const cons = consequenceOf(c);
-  return [
-    `Fix this one issue on ${siteUrl} (job ${c.jobId || ""}, ${c.tier}). Show the diff, do not change visible copy meaning, and report back by job id when done.`,
-    `Problem: ${c.title.en}${cons ? ` — if not fixed: ${cons.en}` : ""}`,
-    `Evidence: ${evText(c, "en")}`,
-    `How to fix: ${c.fix.en} (est. ${c.effortHours}h)`,
-    `Verify: ${c.verify?.en || "Re-run the audit; this check should pass."}`,
-  ].join("\n");
+  return buildJobOrder(c, (x) => evText(x, "en"), {
+    tool: aiTool, siteUrl, scope: `on ${siteUrl}`,
+    retestTail: I18N[lang].retestTail(retestLink(siteUrl)),
+  });
 }
 function planItemsOf(report) {
   const tiers = report?.actionPlan?.tiers || {};
@@ -692,10 +719,10 @@ document.addEventListener("click", async (e) => {
     text = jobPrompt(item, siteUrl);
   } else {
     const items = report.actionPlan?.tiers?.[tierBtn.dataset.copyTier] || [];
-    text = [
-      `Fix these ${tierBtn.dataset.copyTier} issues on ${siteUrl}, in job order. Show the diff for each, do not change visible copy meaning, report back by job id.`,
-      ...items.map((c) => "\n" + jobPrompt(c, siteUrl)),
-    ].join("\n");
+    text = buildWorkOrder(items, (x) => evText(x, "en"), {
+      tool: aiTool, siteUrl, scope: `on ${siteUrl} (${tierBtn.dataset.copyTier} segment)`,
+      retestTail: I18N[lang].retestTail(retestLink(siteUrl)),
+    });
   }
   await navigator.clipboard.writeText(text);
   const btn = jobBtn || tierBtn;
@@ -952,6 +979,7 @@ async function render(report) {
     .filter((c) => c.status === "fail" || c.status === "warn")
     .map((c) => ({ id: c.id, title: c.title }));
   renderDiff(report);
+  renderTrend(report);
   renderAutofix();
   $("print-meta").textContent = I18N[lang].printMeta(
     report.finalUrl, new Date().toLocaleDateString(lang === "zh" ? "zh-TW" : "en"));
@@ -1103,12 +1131,14 @@ async function render(report) {
   // Independent subjects: AI readiness + lead check (v1.19.0).
   // Shown beside the three scores; never folded into the SEO total.
   const subjRow = (c) => `<div class="check-row"><span class="st-${c.status}">${icon[c.status] || "i"}</span><span>${esc(c.title[lang])}</span><span class="evidence">${esc(evText(c))}</span></div>`;
-  const ai = report.aiReadiness, lead = report.lead;
+  const ai = report.aiReadiness, lead = report.lead, tw = report.taiwan;
   $("subjects-body").innerHTML =
     (ai ? `<p class="fix-head">${esc(I18N[lang].aiSubject)} ${ai.score ?? "—"}/100</p>
       <p class="fix-body">${esc(ai.note[lang])}</p>${ai.items.map(subjRow).join("")}` : "") +
     (lead ? `<p class="fix-head">${esc(I18N[lang].leadSubject)} ${lead.score ?? "—"}/100</p>
-      <p class="fix-body">${esc(lead.note[lang])}</p>${lead.checks.map(subjRow).join("")}` : "");
+      <p class="fix-body">${esc(lead.note[lang])}</p>${lead.checks.map(subjRow).join("")}` : "") +
+    (tw ? `<p class="fix-head">${esc(I18N[lang].taiwanSubject)} ${tw.score ?? "—"}/100</p>
+      <p class="fix-body">${esc(tw.note[lang])}</p>${tw.checks.map(subjRow).join("")}` : "");
   // Schematic layout map with issue pins (not a screenshot).
   const lm = report.layoutMap;
   if (lm) {
@@ -1294,17 +1324,15 @@ $("crawl-fixprompt-btn").addEventListener("click", async () => {
   if (!lastCrawl) return;
   const r = lastCrawl;
   const items = [...(r.actionPlan?.tiers?.P0 || []), ...(r.actionPlan?.tiers?.P1 || []),
-    ...(r.actionPlan?.tiers?.P2 || [])];
-  const lines = [
-    `Fix the issues below across ${r.homeUrl} (sampled ${r.auditedPages} of ${r.totalDiscovered} pages). Work in P0 -> P1 -> P2 order, show the diff for each, and do not change visible copy meaning.`,
-    ...items.slice(0, 15).map((c, i) =>
-      `${c.jobId || i + 1}. [${c.tier}] ${c.title.en} — affects ${c.affectedPages} sampled page(s), e.g. ${c.exampleUrl || ""}. Evidence: ${evText(c, "en")}. Fix: ${c.fix.en} (est. ${c.effortHours}h) Report back by job id when done.`),
-    "",
-    I18N[lang].retestTail(retestLink(r.homeUrl)),
-  ];
-  await navigator.clipboard.writeText(lines.join("\n"));
+    ...(r.actionPlan?.tiers?.P2 || [])].slice(0, 15);
+  const text = buildWorkOrder(items,
+    (c) => `${evText(c, "en")} (affects ${c.affectedPages} sampled page(s), e.g. ${c.exampleUrl || ""})`,
+    { tool: aiTool, siteUrl: r.homeUrl,
+      scope: `across ${r.homeUrl} (sampled ${r.auditedPages} of ${r.totalDiscovered} pages)`,
+      retestTail: I18N[lang].retestTail(retestLink(r.homeUrl)) });
+  await navigator.clipboard.writeText(text);
   $("crawl-fixprompt-btn").textContent = I18N[lang].copied;
-  setTimeout(() => { $("crawl-fixprompt-btn").textContent = I18N[lang].fixPrompt; }, 2000);
+  setTimeout(() => renderAiToolSwitch(), 2000);
 });
 $("crawl-share-btn").addEventListener("click", async () => {
   if (!lastCrawl) return;
@@ -1320,24 +1348,19 @@ $("crawl-download-json-btn").addEventListener("click", () => {
 $("fixprompt-btn").addEventListener("click", async () => {
   if (!lastReport) return;
   const r = lastReport;
-  const items = r.actionPlan
+  const items = (r.actionPlan
     ? [...r.actionPlan.tiers.P0, ...r.actionPlan.tiers.P1, ...r.actionPlan.tiers.P2]
-    : r.priorities.map((c) => ({ tier: "P1", ...c, verify: { en: "Re-run the audit; this check should pass." }, effortHours: 1 }));
-  const lines = [
-    `Fix the issues below on ${r.finalUrl} (stack: ${r.stack}, site type: ${r.siteType?.type || "other"}). Work in P0 -> P1 -> P2 order, show the diff for each, and do not change visible copy meaning. After each fix, verify as stated.`,
-    ...items.slice(0, 15).map((c, i) =>
-      `${c.jobId || i + 1}. [${c.tier}] ${c.title.en} — evidence: ${evText(c, "en")}. Fix: ${c.fix.en} Verify: ${c.verify.en} (est. ${c.effortHours}h) Report back by job id when done.`),
-    "",
-    I18N[lang].retestTail(retestLink(r.finalUrl)),
-    ...(r.growth ? [
-      "",
-      `Manual growth tasks (human work, not code fixes — do not auto-implement; flag for the site owner): ${r.growth.note.en}`,
-      ...r.growth.items.map((it, i) => `G${i + 1}. [manual] ${it.title.en} — ${it.body.en}`),
-    ] : []),
-  ];
-  await navigator.clipboard.writeText(lines.join("\n"));
+    : r.priorities.map((c) => ({ tier: "P1", ...c, verify: { en: "Re-run the audit; this check should pass." }, effortHours: 1 })))
+    .slice(0, 15);
+  const text = buildWorkOrder(items, (c) => evText(c, "en"), {
+    tool: aiTool, siteUrl: r.finalUrl,
+    scope: `on ${r.finalUrl} (stack: ${r.stack}, site type: ${r.siteType?.type || "other"})`,
+    retestTail: I18N[lang].retestTail(retestLink(r.finalUrl)),
+    growth: r.growth || null,
+  });
+  await navigator.clipboard.writeText(text);
   $("fixprompt-btn").textContent = I18N[lang].copied;
-  setTimeout(() => { $("fixprompt-btn").textContent = I18N[lang].fixPrompt; }, 2000);
+  setTimeout(() => renderAiToolSwitch(), 2000);
 });
 
 $("copy-btn").addEventListener("click", async () => {
@@ -1404,7 +1427,67 @@ function rememberScore(report) {
       };
     }
     localStorage.setItem(key, JSON.stringify(summary));
+    // History trend: append this run (scores only), keep last 20.
+    // Migrate the previous single summary as the first point so
+    // returning users see a line immediately. This device only.
+    const hKey = `site-health:history:${report.finalUrl}`;
+    let hist = [];
+    try { hist = JSON.parse(localStorage.getItem(hKey) || "[]"); } catch { hist = []; }
+    if (!Array.isArray(hist)) hist = [];
+    if (!hist.length && prev && typeof prev.score === "number" && prev.at !== summary.at) {
+      hist.push({ at: prev.at, score: prev.score, designScore: prev.designScore ?? null, securityScore: prev.securityScore ?? null });
+    }
+    hist.push({ at: summary.at, score: summary.score, designScore: summary.designScore, securityScore: summary.securityScore });
+    localStorage.setItem(hKey, JSON.stringify(hist.slice(-20)));
   } catch { /* private mode etc. — comparison is optional */ }
+}
+
+// Score history trend (this device only, never uploaded): SVG line
+// for SEO plus a plain table — numbers always readable without colour.
+function renderTrend(report) {
+  const body = $("trend-body");
+  if (!body || !report?.finalUrl) return;
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem(`site-health:history:${report.finalUrl}`) || "[]"); } catch { hist = []; }
+  if (!Array.isArray(hist)) hist = [];
+  const fmtDate = (at) => new Date(at).toLocaleDateString(lang === "zh" ? "zh-TW" : "en",
+    { month: "numeric", day: "numeric" });
+  let chart = "";
+  if (hist.length >= 2) {
+    const W = 360, H = 120, L = 30, R = 14, T = 14, B = 24;
+    const x = (i) => L + (i / (hist.length - 1)) * (W - L - R);
+    const y = (v) => T + (1 - Math.max(0, Math.min(100, v)) / 100) * (H - T - B);
+    const line = (keyName, color, dash) => {
+      const pts = hist.map((h, i) => typeof h[keyName] === "number" ? [x(i), y(h[keyName])] : null).filter(Boolean);
+      if (pts.length < 2) return "";
+      return `<polyline points="${pts.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="2"${dash ? ` stroke-dasharray="${dash}"` : ""}/>` +
+        pts.map(([a, b]) => `<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="3" fill="${color}"/>`).join("");
+    };
+    chart = `<svg class="trend-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(I18N[lang].trendTitle)}">
+      <line x1="${L}" y1="${y(100)}" x2="${W - R}" y2="${y(100)}" stroke="var(--line)"/>
+      <line x1="${L}" y1="${y(50)}" x2="${W - R}" y2="${y(50)}" stroke="var(--line)"/>
+      <line x1="${L}" y1="${y(0)}" x2="${W - R}" y2="${y(0)}" stroke="var(--muted)"/>
+      <text x="2" y="${y(100) + 4}" font-size="10" fill="var(--muted)">100</text>
+      <text x="8" y="${y(0) + 4}" font-size="10" fill="var(--muted)">0</text>
+      ${line("score", "var(--signal)")}${line("designScore", "var(--muted)", "4 3")}
+      <text x="${L}" y="${H - 6}" font-size="10" fill="var(--muted)">${esc(fmtDate(hist[0].at))}</text>
+      <text x="${W - R}" y="${H - 6}" font-size="10" fill="var(--muted)" text-anchor="end">${esc(fmtDate(hist[hist.length - 1].at))}</text>
+    </svg>
+    <p class="plan-legend"><span>${esc(I18N[lang].trendSeo)} —</span><span>${esc(I18N[lang].trendDesign)} - -</span></p>`;
+  }
+  const rows = hist.slice().reverse().map((h) =>
+    `<div class="check-row"><span>${esc(new Date(h.at).toLocaleString(lang === "zh" ? "zh-TW" : "en", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }))}</span><span class="evidence">${I18N[lang].trendSeo} ${h.score ?? "—"} · ${I18N[lang].trendDesign} ${h.designScore ?? "—"} · ${I18N[lang].trendSecurity} ${h.securityScore ?? "—"}</span></div>`).join("");
+  body.innerHTML = `
+    <p class="fix-body">${esc(hist.length >= 2 ? I18N[lang].trendNote : I18N[lang].trendOnce + " " + I18N[lang].trendNote)}</p>
+    ${chart}${rows}
+    ${hist.length ? `<p><button type="button" class="copy-tier-btn" id="trend-clear-btn">${esc(I18N[lang].trendClear)}</button></p>` : ""}`;
+  $("trend-clear-btn")?.addEventListener("click", () => {
+    try {
+      localStorage.removeItem(`site-health:history:${report.finalUrl}`);
+      localStorage.removeItem(`site-health:last:${report.finalUrl}`);
+    } catch { /* optional */ }
+    renderTrend(report);
+  });
 }
 
 window.addEventListener("beforeprint", () =>

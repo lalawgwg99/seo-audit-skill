@@ -233,6 +233,10 @@ J02. [P0] H1 heading — evidence: no H1. Fix: Add an H1 that states what the pa
       <summary id="diff-summary"></summary>
       <div id="diff-body"></div>
     </details>
+    <details id="trend-block" class="fold-block">
+      <summary data-i18n="trendTitle">Score history (this device only)</summary>
+      <div id="trend-body"></div>
+    </details>
     <details id="retest-block" class="fold-block">
       <summary data-i18n="retestBlockTitle">After fixing, come back and retest</summary>
       <p class="fix-body" data-i18n="retestBlockBody">Once the fix list or autofix PR is merged and deployed, open the retest link: this browser shows the before/after diff — score movement, how many got fixed, what still needs a human. Before deploy a retest still shows the old site; that is expected.</p>
@@ -240,6 +244,7 @@ J02. [P0] H1 heading — evidence: no H1. Fix: Add an H1 that states what the pa
     </details>
     <div id="p0-block">
       <h2 data-i18n="p0Title">Fix list</h2>
+      <p class="ai-tool-row"><span data-i18n="aiToolLabel">Fix list for which AI:</span><span class="ai-tool-switch" data-ai-tool-switch role="group" aria-label="AI tool"></span></p>
       <div id="plan-tabs" class="plan-tabs" role="tablist"></div>
       <ol id="p0-list" class="priorities"></ol>
       <p id="p0-none" class="all-pass" hidden data-i18n="p0None">Nothing to fix. See below.</p>
@@ -390,6 +395,7 @@ J02. [P0] H1 heading — evidence: no H1. Fix: Add an H1 that states what the pa
     <p class="primary-action"><button id="crawl-fixprompt-btn" type="button" data-i18n="fixPrompt">Copy for your AI to fix</button></p>
     <div id="crawl-p0-block">
       <h2 data-i18n="p0Title">Fix list</h2>
+      <p class="ai-tool-row"><span data-i18n="aiToolLabel">Fix list for which AI:</span><span class="ai-tool-switch" data-ai-tool-switch role="group" aria-label="AI tool"></span></p>
       <div id="crawl-plan-tabs" class="plan-tabs" role="tablist"></div>
       <ol id="crawl-p0-list" class="priorities"></ol>
       <p id="crawl-p0-none" class="all-pass" hidden data-i18n="p0None">Nothing to fix. See below.</p>

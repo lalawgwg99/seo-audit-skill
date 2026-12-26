@@ -54,6 +54,9 @@ test("growth checklist is wired into report, page, spec pack and CLI", () => {
   assert.match(read("index.html"), /id="growth-checklist"/);
   const app = read("assets/app.js");
   assert.match(app, /report\.growth/);
-  assert.match(app, /Manual growth tasks \(human work/);
+  // Spec-pack wording lives in the work-order formatter since the
+  // per-AI-tool formats (2026-12-27); app.js passes growth into it.
+  assert.match(app, /growth: r\.growth/);
+  assert.match(read("assets/work-order.js"), /Manual growth tasks \(human work/);
   assert.match(read("bin/seo-audit.mjs"), /report\.growth/);
 });

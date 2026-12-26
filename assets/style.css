@@ -694,3 +694,12 @@ body.has-result .guide-links,body.has-result .faq{display:none}
   width: 26px; height: 26px; border-radius: 50%; font-weight: 700; font-size: 14px;
   border: 1.5px solid currentColor; }
 .sample-demo-fold { margin-top: 10px; }
+
+/* AI-tool switch for the fix list + score history trend (2026-12-27). */
+.ai-tool-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 0;color:var(--muted);font-size:14px}
+.ai-tool-switch{display:inline-flex;gap:4px;flex-wrap:wrap}
+.ai-tool-btn{background:none;border:1px solid var(--line);color:var(--muted);min-height:44px;padding:0 14px;font-size:14px;cursor:pointer}
+.ai-tool-btn.is-active{color:var(--ink);font-weight:800;border-color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+.ai-tool-btn:hover{border-color:var(--signal);color:var(--ink)}
+.trend-svg{width:100%;max-width:520px;height:auto;display:block;margin:8px 0}
+@media print{.ai-tool-row{display:none !important}}

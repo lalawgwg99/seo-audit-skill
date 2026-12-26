@@ -353,6 +353,27 @@ export async function probeFaviconFiles(origin, html, finalUrl, resolveCheck) {
   return { ico, appleTouch, manifest };
 }
 
+// probeOgImage(html, finalUrl, resolveCheck) -> true|false|null
+// LINE/Facebook share cards die silently when og:image 404s or returns
+// an HTML fallback. Existence + image signature only (fetchIconFile);
+// null = unverifiable / no og:image, never scored as missing.
+export async function probeOgImage(html, finalUrl, resolveCheck) {
+  const tags = html.match(/<meta\b[^>]*>/gi) || [];
+  let content = null;
+  for (const tag of tags) {
+    const prop = (tag.match(/property\s*=\s*(?:"([^"]*)"|'([^']*)')/i) || []).slice(1).find(Boolean);
+    if (prop && prop.toLowerCase() === "og:image") {
+      content = (tag.match(/content\s*=\s*(?:"([^"]*)"|'([^']*)')/i) || []).slice(1).find(Boolean) || null;
+      break;
+    }
+  }
+  if (!content) return null;
+  let u;
+  try { u = new URL(content, finalUrl); } catch { return null; }
+  if (!/^https?:$/.test(u.protocol)) return null;
+  return fetchIconFile(u.toString(), resolveCheck);
+}
+
 // Probe well-known sensitive paths once per site: existence + content
 // signature only, content itself is never returned. SPA fallbacks that
 // answer 200 + index.html for every path do not match any signature.
@@ -534,11 +555,14 @@ export async function auditFetchedPage(page, opts = {}) {
     }
   }
 
-  const faviconFiles = await probeFaviconFiles(origin, page.html, page.finalUrl, opts.resolveCheck);
+  const [faviconFiles, ogImageProbe] = await Promise.all([
+    probeFaviconFiles(origin, page.html, page.finalUrl, opts.resolveCheck),
+    probeOgImage(page.html, page.finalUrl, opts.resolveCheck),
+  ]);
   const report = analyze(page.html, {
     url: rawUrl, finalUrl: page.finalUrl, status: page.status,
     redirectCount: page.redirectCount, loadMs: page.loadMs, htmlBytes: page.htmlBytes,
-    robotsTxt, sitemap, llmsTxt, faviconFiles,
+    robotsTxt, sitemap, llmsTxt, faviconFiles, ogImageProbe,
     intent: opts.intent, headers: page.headers || {},
   });
   const doProbe = opts.securityProbe !== false;

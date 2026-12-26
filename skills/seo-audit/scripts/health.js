@@ -21,6 +21,7 @@ import { securityChecks, securityScore, SECURITY_BOUNDARY } from "./security.js"
 import { siteTypeChecks } from "./site-type-checks.js";
 import { growthChecklist } from "./growth.js";
 import { detectDesignDirection } from "./intent.js";
+import { taiwanCheck } from "./subjects.js";
 
 export function enrichReport(report, html, { cssTexts = [], scriptTexts = [], renderedMetrics = null, headers = {}, sensitive = null, httpsRedirect = null, robotsTxt = null, llmsTxt = null } = {}) {
   const designDirection = detectDesignDirection(html, cssTexts);
@@ -73,6 +74,15 @@ export function enrichReport(report, html, { cssTexts = [], scriptTexts = [], re
 
   return {
     ...report,
+    // Taiwan font check re-run with same-origin CSS in hand (analyze
+    // only saw the HTML). Probe result carried over, never re-fetched.
+    taiwan: report.taiwan && cssTexts.length
+      ? taiwanCheck(html, {
+          finalUrl: report.finalUrl || report.url || "",
+          ogImageProbe: report.taiwan.ogImageProbe ?? undefined,
+          cssText: cssTexts.join("\n"),
+        })
+      : report.taiwan ?? null,
     reportVersion: 2,
     // Single-page scope, stated in every report: checks describe the
     // audited URL (plus its same-origin CSS/JS), never the whole site.

@@ -11,7 +11,7 @@
 // ctx.intent: "public" | "private" | undefined (auto-detect, see
 // src/intent.js). Private mode skips search/share checks entirely.
 import { detectIntent, intentNote, PRIVATE_SKIPPED_CHECKS, detectDesignDirection } from "./intent.js";
-import { aiReadiness, leadCheck } from "./subjects.js";
+import { aiReadiness, leadCheck, taiwanCheck } from "./subjects.js";
 import { buildLayoutMap } from "./layout-map.js";
 
 export const DIMENSIONS = [
@@ -900,6 +900,10 @@ export function analyze(html, ctx = {}) {
     // check runs in private mode too — lost orders matter there.
     aiReadiness: privateMode ? null : aiReadiness(checks),
     lead,
+    // Taiwan local check: independent heuristic subject, never in
+    // the SEO total; skipped in private mode (internal pages are
+    // not trying to be shared to LINE).
+    taiwan: privateMode ? null : taiwanCheck(html, { finalUrl, ogImageProbe: ctx.ogImageProbe }),
     layoutMap: buildLayoutMap(html, [...checks, ...lead.checks]),
     viaProxy: Boolean(ctx.viaProxy),
     auditedAt: new Date().toISOString(),
