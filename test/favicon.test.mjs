@@ -143,14 +143,14 @@ test("probe: declared apple/manifest hrefs are the ones fetched", async () => {
 
 test("own site ships the full icon set", async () => {
   const { readFileSync, existsSync } = await import("node:fs");
-  for (const f of ["favicon.ico", "apple-touch-icon.png", "assets/icon-192.png", "assets/icon-512.png", "site.webmanifest"]) {
+  for (const f of ["favicon.ico", "favicon.svg", "apple-touch-icon.png", "assets/icon-192.png", "assets/icon-512.png", "site.webmanifest"]) {
     assert.ok(existsSync(new URL(`../${f}`, import.meta.url)), f);
   }
   const manifest = JSON.parse(readFileSync(new URL("../site.webmanifest", import.meta.url), "utf8"));
   const sizes = manifest.icons.flatMap((i) => i.sizes.split(/\s+/));
   assert.ok(sizes.includes("192x192") && sizes.includes("512x512"));
   const index = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  for (const needle of ['rel="icon" href="favicon.ico"', 'rel="apple-touch-icon"', 'rel="manifest"']) {
+  for (const needle of ['rel="icon" href="favicon.ico"', 'rel="icon" href="favicon.svg" type="image/svg+xml"', 'rel="apple-touch-icon"', 'rel="manifest"']) {
     assert.ok(index.includes(needle), needle);
   }
 });
