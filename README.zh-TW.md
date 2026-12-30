@@ -107,6 +107,38 @@ Google Search Console 提交 sitemap、寫針對搜尋詞的文章、寫一篇
 資料只在本機）、定期抽樣＋分數下降提醒的 GitHub Actions 範本
 （`examples/github-actions/scheduled-audit.yml`）。
 
+## GitHub Action：網站壞掉 CI 直接擋
+
+部署後加一步，自動健檢正式頁面。分數低於你設的門檻、或出現
+致命問題（不小心加了 `noindex`、robots 擋 Googlebot、4xx、沒
+HTTPS），workflow 直接失敗——這些正是讓網站默默搜不到的錯。
+
+```yaml
+- uses: lalawgwg99/seo-audit-skill@main
+  with:
+    url: https://your-site.example/
+    min-score: "80"           # 可選，預設 80
+    lang: zh                  # 可選：en | zh
+    fail-on-fatal-cap: "true" # 可選
+```
+
+輸出：`score`、`report-path`（JSON 報告）。步驟摘要用白話寫
+分數、門檻與致命問題。
+
+## 把健檢框貼到你的網站
+
+接案者貼兩行，訪客就能在你網站上測自己的站。免費免註冊、
+沒有 cookie、沒有追蹤程式——框只負責帶著輸入的網址打開
+健檢頁，健檢頁不儲存網址。
+
+```html
+<div data-auditgo-embed data-lang="zh" data-ref="your-name"></div>
+<script async src="https://audit.taicalc.com/assets/embed.js"></script>
+```
+
+`data-lang` 選 `zh` 或 `en`；`data-ref` 填你的名字，會帶成
+`utm_source`，之後分得出是誰帶來的。
+
 ## 定期重測
 
 - **GitHub Actions**：把 `examples/github-actions/scheduled-audit.yml`

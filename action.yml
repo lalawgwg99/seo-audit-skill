@@ -1,0 +1,40 @@
+name: "AuditGo Website Health Check"
+description: "Audit a deployed page (SEO, design, security) and fail CI when the score drops or a fatal problem like accidental noindex appears."
+author: "lalawgwg99"
+branding:
+  icon: "check-circle"
+  color: "green"
+inputs:
+  url:
+    description: "URL of the deployed page to audit, e.g. https://example.com/"
+    required: true
+  min-score:
+    description: "Fail when the SEO score is below this (0-100). 85+ is good, 95+ is excellent."
+    required: false
+    default: "80"
+  lang:
+    description: "Report language for logs: en or zh (Traditional Chinese)."
+    required: false
+    default: "en"
+  fail-on-fatal-cap:
+    description: "Fail when a fatal cap is hit (accidental noindex, robots blocking Googlebot, 4xx, no HTTPS), even if the score passes."
+    required: false
+    default: "true"
+outputs:
+  score:
+    description: "SEO score of the audited page (0-100), empty when no score could be produced."
+    value: ${{ steps.audit.outputs.score }}
+  report-path:
+    description: "Path of the JSON report written by this action."
+    value: ${{ steps.audit.outputs.report-path }}
+runs:
+  using: "composite"
+  steps:
+    - id: audit
+      shell: bash
+      env:
+        AUDITGO_URL: ${{ inputs.url }}
+        AUDITGO_MIN_SCORE: ${{ inputs.min-score }}
+        AUDITGO_FAIL_ON_FATAL_CAP: ${{ inputs.fail-on-fatal-cap }}
+        AUDITGO_LANG: ${{ inputs.lang }}
+      run: node "$GITHUB_ACTION_PATH/bin/action-run.mjs"

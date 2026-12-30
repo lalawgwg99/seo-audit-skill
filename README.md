@@ -127,6 +127,40 @@ grant (`node bin/gsc.mjs auth`, data stays local), and a scheduled
 audit + score-drop alert GitHub Actions template
 (`examples/github-actions/scheduled-audit.yml`).
 
+## GitHub Action: fail CI when your site breaks
+
+Add one step after deploy. It audits the live page and fails the
+workflow when the score drops below your minimum or a fatal problem
+appears (accidental `noindex`, robots blocking Googlebot, 4xx, no
+HTTPS) — the mistakes that quietly make a site unfindable.
+
+```yaml
+- uses: lalawgwg99/seo-audit-skill@main
+  with:
+    url: https://your-site.example/
+    min-score: "80"          # optional, default 80
+    lang: en                 # optional: en | zh
+    fail-on-fatal-cap: "true" # optional
+```
+
+Outputs: `score`, `report-path` (JSON report). The step summary shows
+the score, threshold and any fatal caps in plain words.
+
+## Embed the checker on your site
+
+Freelancers and agencies: paste two lines and visitors can check
+their own site from your page. Free, no sign-up, no cookies, no
+tracking script — the widget only opens the checker with the typed
+URL, and the checker does not store it.
+
+```html
+<div data-auditgo-embed data-lang="en" data-ref="your-name"></div>
+<script async src="https://audit.taicalc.com/assets/embed.js"></script>
+```
+
+`data-lang` is `en` or `zh` (Traditional Chinese). `data-ref` is your
+name, carried as `utm_source` so referrals can be told apart.
+
 ## Scheduled re-checks
 
 - **GitHub Actions**: copy `examples/github-actions/scheduled-audit.yml`
